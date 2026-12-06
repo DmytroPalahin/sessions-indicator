@@ -136,33 +136,46 @@ change alters what they show.
 
 ## Commits
 
-Use [Conventional Commits](https://www.conventionalcommits.org/):
+A commit subject is one emoji for the type of the change, then the type with its scope in brackets, then a short
+summary in English, in the imperative, lower case, without a full stop. It follows
+[Conventional Commits](https://www.conventionalcommits.org/):
 
+```text
+🐛 fix(levels): keep the label when a level is faded
 ```
-<emoji> <type>(<scope>): <summary in the imperative, lower case, no full stop>
-```
 
-Every commit starts with the emoji of its type, so the history can be read at a glance:
+| Emoji | Type | Use it for | Example |
+| :---: | --- | --- | --- |
+| ✨ | `feat` | a new module or setting | `✨ feat(range): add the initial balance` |
+| 🐛 | `fix` | a bug fix | `🐛 fix(range): merge a label only with a range that still extends` |
+| ⚡ | `perf` | the same chart with less work | `⚡ perf(sessions): skip the rows that are off` |
+| ♻️ | `refactor` | restructured code, same behaviour | `♻️ refactor(range): run the three ranges on one engine` |
+| ✅ | `test` | tests only | `✅ test(workflows): check the promises of the Release job` |
+| 📝 | `docs` | documentation only, comments included | `📝 docs(faq): explain the missing history` |
+| 🎨 | `style` | formatting, no change of logic | `🎨 style(dashboard): align the comments of the table` |
+| 👷 | `build`, `ci` | `build`: the `Makefile`, the hooks, the dependencies; `ci`: the workflow, the check script, Dependabot | `👷 build(make): add a Makefile for the local checks` |
+| 🔧 | `chore` | configuration and housekeeping | `🔧 chore(git): update the .gitignore to my default file` |
+| 🚀 | `chore(release)` | a release commit | `🚀 chore(release): v4.5.0` |
+| ⏪ | `revert` | a revert | `⏪ revert(levels): restore the former label offset` |
 
-| Emoji | Type | Use it for |
-| ------- | ------ | ----------- |
-| ✨ | `feat` | a new module or setting |
-| 🐛 | `fix` | a bug fix |
-| ⚡ | `perf` | the same result with less work |
-| ♻️ | `refactor` | a change that neither fixes a bug nor adds a feature |
-| 📝 | `docs` | documentation only |
-| ✅ | `test` | tests only |
-| 👷 | `ci`, `build` | the workflow or the check script; `build` is a new version of a pinned tool |
-| 🔧 | `chore` | repository housekeeping |
-| 🚀 | `chore(release)` | a release commit |
+| Scope | What it covers |
+| --- | --- |
+| `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `dashboard`, `style` | the modules of the indicator; `range` is the opening range and the initial balance |
+| `vwap`, `alerts` | the two modules that are built but not released |
+| `check` | the check script and its tests |
+| `readme`, `contributing`, `changelog`, `settings`, `faq`, `testing`, `publishing`, `architecture` | the Markdown file of that name; `readme` is the three languages together |
+| `github` | the issue forms and the pull request template |
+| `make`, `hooks`, `deps`, `git` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock`, `.gitignore` and `.gitattributes` |
+| `workflows`, `rulesets`, `dependabot` | the tests that read the workflow, the rulesets, `dependabot.yml`; a change of the workflow itself needs no scope: `👷 ci: …` |
 
-One emoji per commit; a breaking change adds 💥 after it. Commits made before 2026-11-27 have none, and the
-history is not rewritten for it.
-
-Scopes are the modules: `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `vwap`, `dashboard`,
-`alerts`, `style`.
-
-Examples: `✨ feat(killzones): add a sixth slot`, `🐛 fix(levels): keep the label when a level is faded`.
+- One topic per commit: several small commits rather than one large one. A new input, then its own commit for
+  the documentation that describes it.
+- The same change in the three READMEs goes in one commit.
+- One emoji per commit, the same emoji for the same type every time. A breaking change, such as a removed
+  setting, adds 💥 after the emoji: `✨💥 feat(sessions): …`.
+- The body says why, and what was checked. Its last line links the issue: `Refs #12`, or `Closes #12` in the
+  commit that completes it.
+- Commits made before 2026-11-27 have no emoji, and published history is never rewritten to change a message.
 
 ## Pull requests
 

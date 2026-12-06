@@ -97,7 +97,7 @@ jobs:
           done
 
   # ─────────────────────────────────────────────────────────────────────────────
-  # JOB 4 — Create the GitHub Release (only on git tag push: v*.*.*)
+  # JOB 4 — Create the GitHub Release (only on a v*.*.* tag: pushed, or a manual run on it)
   # ─────────────────────────────────────────────────────────────────────────────
   release:
     name: "🚀 Release" # static: GitHub does not evaluate expressions in the name of a skipped job

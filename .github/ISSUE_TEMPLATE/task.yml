@@ -1,0 +1,31 @@
+name: Repository task
+description: The documentation, the check script, CI or the settings of the repository
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For work that changes no line of the indicator. Every change starts as an issue and reaches `main` through a pull request that closes it: see [CONTRIBUTING.md](https://github.com/DmytroPalahin/sessions-indicator/blob/main/CONTRIBUTING.md#branch-and-tag-rules).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing, and why does it matter?
+      description: What the repository does today, and what goes wrong because of it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change, and how to tell that it is done.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Documentation
+        - Check script and tests
+        - Makefile and git hooks
+        - CI, releases and Dependabot
+        - Rules and settings of the repository
+    validations:
+      required: true

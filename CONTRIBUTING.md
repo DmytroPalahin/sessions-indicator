@@ -20,6 +20,7 @@ its releases work. It doubles as my own checklist.
 | Report a bug | [Open a bug report](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose). Include the symbol, the timeframe and a screenshot. |
 | Propose a feature | [Open a feature request](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose). Describe the trading need first, the solution second. |
 | Fix or build something | Open an issue first, so the idea is discussed before the work, then send a pull request that closes it. |
+| Change the documentation, the tools or CI | [Open a repository task](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose), then send a pull request that closes it. |
 | Improve the docs | A typo or a broken link: a pull request is enough. Anything larger: an issue first. |
 
 ## Local development

@@ -153,6 +153,7 @@ To type the hours as you see them on your chart, untick *Hours are local* under 
 | ---------- | -------------------------- |
 | [docs/SETTINGS.md](docs/SETTINGS.md) | know what every input does and what its default is |
 | [docs/INITIAL-BALANCE.md](docs/INITIAL-BALANCE.md) | set up the initial balance for your market and read what it draws, by example |
+| [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) | see what each chart timeframe shows, from 1 minute to 4 hours, with snapshots |
 | [docs/FAQ.md](docs/FAQ.md) | fix "nothing is drawn" or "sessions are an hour off" |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | understand or change the code |
 | [docs/TESTING.md](docs/TESTING.md) | test a change before sending it |
@@ -176,20 +177,23 @@ To type the hours as you see them on your chart, untick *Hours are local* under 
 These come from how Pine Script and TradingView work. They are listed so that nothing surprises you.
 
 - Sessions, killzones, the opening range and the initial balance are intraday tools. They hide above the timeframe
-  set in *① General*. The ranges also need bars that fit their window: a chart whose bars open on the hour cannot
-  measure 09:30 – 10:30, so nothing is drawn there.
+  set in *① General*, 1 hour by default, because the bars of higher timeframes do not start where sessions start.
+  The ranges also need bars that fit their window: a chart whose bars open on the hour cannot measure
+  09:30 – 10:30, so nothing is drawn there. [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) shows every timeframe.
 - Levels far from price squeeze the candles, because TradingView fits every level of an indicator into the price
   scale. *⑪ Style → Hide levels farther than* removes them; so does *Scale price chart only* in the price-scale menu.
 - The dashboard clock follows the schedule, not the exchange calendar: it does not know about weekends and holidays.
   Like every script, it refreshes when the chart receives a tick.
 - Session averages are computed from the bars loaded on the chart.
-- A custom opening price needs a bar that opens at that time (or within one bar after it).
+- The midnight open and the custom open are read from the bar that opens at that time. On a chart with no such
+  bar the line shows the open of the next bar, which can be another price.
 
 ## Project status
 
 Version 4.5.0 is the current release and the version published on TradingView. It compiles and runs with no errors
-and no warnings, and it has been run on forex, crypto, futures and stock charts from 30 seconds to daily. The
-verification log in [docs/TESTING.md](docs/TESTING.md) lists what has been checked and what is still open.
+and no warnings, and it has been run on forex, crypto, futures and stock charts, on forex on every timeframe from
+1 second to weekly. The verification log in [docs/TESTING.md](docs/TESTING.md) lists what has been checked and what
+is still open.
 
 ## Roadmap
 

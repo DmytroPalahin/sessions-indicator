@@ -159,6 +159,7 @@ La documentation détaillée est rédigée en anglais.
 | ---------- | -------------------------- |
 | [docs/SETTINGS.md](docs/SETTINGS.md) | savoir ce que fait chaque paramètre et quelle est sa valeur par défaut |
 | [docs/INITIAL-BALANCE.md](docs/INITIAL-BALANCE.md) | régler l'initial balance pour votre marché et lire ce qu'il trace, par l'exemple |
+| [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) | voir ce que montre chaque unité de temps du graphique, de 1 minute à 4 heures, avec des captures |
 | [docs/FAQ.md](docs/FAQ.md) | régler « rien ne s'affiche » ou « les sessions sont décalées d'une heure » |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | comprendre ou modifier le code |
 | [docs/TESTING.md](docs/TESTING.md) | tester une modification avant de l'envoyer |
@@ -185,23 +186,25 @@ Elles découlent du fonctionnement de Pine Script et de TradingView. Elles sont 
 surprenne.
 
 - Les sessions, les killzones, l'opening range et l'initial balance sont des outils intrajournaliers. Ils se masquent
-  au-dessus de l'unité de temps définie dans *① General*. Les ranges demandent aussi des barres qui s'accordent
-  avec leur fenêtre : un graphique dont les barres ouvrent à l'heure pile ne peut pas mesurer 09:30 – 10:30, et rien
-  n'y est tracé.
+  au-dessus de l'unité de temps définie dans *① General*, 1 heure par défaut, car les barres des unités de temps
+  supérieures ne commencent pas là où commencent les sessions. Les ranges demandent aussi des barres qui
+  s'accordent avec leur fenêtre : un graphique dont les barres ouvrent à l'heure pile ne peut pas mesurer
+  09:30 – 10:30, et rien n'y est tracé. [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) montre chaque unité de temps.
 - Les niveaux éloignés du prix écrasent les bougies, car TradingView fait tenir tous les niveaux d'un indicateur dans
   l'échelle des prix. *⑪ Style → Hide levels farther than* les retire ; l'option *Scale price chart only* du menu de
   l'échelle des prix aussi.
 - L'horloge du tableau de bord suit l'horaire, pas le calendrier de la bourse : elle ignore les week-ends et les
   jours fériés. Comme tout script, elle se met à jour quand le graphique reçoit un tick.
 - Les moyennes des sessions sont calculées sur les barres chargées sur le graphique.
-- Un prix d'ouverture personnalisé nécessite une barre qui ouvre à cette heure (ou dans la barre qui suit).
+- L'ouverture de minuit et l'ouverture personnalisée sont lues sur la barre qui ouvre à cette heure. Sur un
+  graphique sans une telle barre, la ligne montre l'ouverture de la barre suivante, qui peut être un autre prix.
 
 ## État du projet
 
 La version 4.5.0 est la version actuelle, celle qui est publiée sur TradingView. Elle compile et fonctionne sans
-erreur ni avertissement, et elle a été exécutée sur des graphiques forex, crypto, futures et actions, de 30 secondes
-au journalier. Le journal de vérification de [docs/TESTING.md](docs/TESTING.md) indique ce qui a été vérifié et ce
-qui reste ouvert.
+erreur ni avertissement, et elle a été exécutée sur des graphiques forex, crypto, futures et actions, et sur le
+forex dans toutes les unités de temps, de 1 seconde à l'hebdomadaire. Le journal de vérification de
+[docs/TESTING.md](docs/TESTING.md) indique ce qui a été vérifié et ce qui reste ouvert.
 
 ## Feuille de route
 

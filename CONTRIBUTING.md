@@ -157,14 +157,148 @@ Examples: `✨ feat(killzones): add a sixth slot`, `🐛 fix(levels): keep the l
 
 ## Pull requests
 
-- Branch from `main`. Name the branch `feat/…`, `fix/…` or `docs/…`.
-- Keep one topic per pull request.
+Every change, the maintainer's included, starts as an issue and reaches `main` through a pull request: see
+[Branch and tag rules](#branch-and-tag-rules).
+
+- Branch from `main`. Name the branch `<type>/<what>`, with a type of [Commits](#commits): `feat/…`, `fix/…`,
+  `docs/…`, `ci/…`.
+- Keep one topic per pull request, and link its issue in the description: `Closes #12`.
 - Update `CHANGELOG.md` under **Unreleased**.
 - Update `docs/SETTINGS.md` when you add or change an input.
 - Change `README.ru.md` and `README.fr.md` together with `README.md`. The check script compares their sections,
   pictures and links with the English file.
 - Attach before / after screenshots for anything visible.
 - Fill in the pull request template, including the test rows you ran.
+
+## Branch and tag rules
+
+Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-other-features-in-your-repository/managing-rulesets/about-rulesets)
+of GitHub protect the repository. The files of [`.github/rulesets/`](.github/rulesets) are the reference; GitHub
+holds a copy of each.
+
+| Ruleset | Applies to | What it enforces |
+| --- | --- | --- |
+| [`main.json`](.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed, on a branch up to date with `main`; its commits are [signed](#signed-commits); no force push, no deletion |
+| [`release-tags.json`](.github/rulesets/release-tags.json) | the tags `v*` | a release tag is never moved or deleted |
+
+A change therefore takes the same path, whoever makes it:
+
+```sh
+gh issue create                          # 1. the issue: what is wrong or missing, and why
+git switch -c docs/fix-a-link            # 2. a branch, named <type>/<what>
+git commit -m "📝 docs(faq): fix a link"
+git push -u origin docs/fix-a-link       # 3. the branch on GitHub
+gh pr create --fill                      # 4. the pull request ("Closes #12" in its text): CI starts
+gh pr merge --merge --delete-branch      # 5. once CI is green: merge, delete the branch
+git switch main && git pull              # 6. main, with the merge
+```
+
+- `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with
+  `git switch -c <branch>`.
+- **CI** is the last job of [`ci.yml`](.github/workflows/ci.yml): it passes when every other job of the run passed,
+  and it is the only required check. The other jobs can be renamed or split freely; the tests check that the
+  ruleset and the workflow still name the same job, and that the workflow runs on every pull request.
+- **CI** must be reported by GitHub Actions (`integration_id` 15368 in the file is its application): a status of
+  the same name sent by another tool does not count.
+- The branch of a pull request must hold the last commit of `main`, so that **CI** has checked exactly what the
+  merge gives. When `main` moved in the meantime, `gh pr update-branch` or the button **Update branch** merges
+  `main` into the branch, and CI runs again.
+- No approving review is required: the repository has one maintainer, and GitHub does not let the author of a
+  pull request approve it. The checks take the place of the review.
+- The owner can merge a pull request before its checks pass (bypass "for pull requests only"): for an emergency,
+  not as a habit.
+- A merge commit keeps the commits of the branch, "Squash and merge" makes one of them. "Rebase and merge" is
+  switched off: GitHub cannot sign the commits it rewrites.
+- GitHub deletes the branch of a merged pull request (setting **Automatically delete head branches**).
+- A release tag that points to the wrong commit is not moved: the fix gets the next `PATCH` version.
+
+To change a rule: edit the file, merge it, then send it to GitHub.
+
+```sh
+gh api repos/DmytroPalahin/sessions-indicator/rulesets --jq '.[] | "\(.id) \(.name)"'                    # the id of each ruleset
+gh api -X PUT repos/DmytroPalahin/sessions-indicator/rulesets/<id> --input .github/rulesets/main.json  # update one
+gh api -X POST repos/DmytroPalahin/sessions-indicator/rulesets --input .github/rulesets/main.json      # create it (a new repository)
+```
+
+To check that GitHub still holds the rules of a file (`jq`: `brew install jq`):
+
+```sh
+# the copy of GitHub against the file: no output when they agree
+gh api repos/DmytroPalahin/sessions-indicator/rulesets/<id> --jq '{name, target, enforcement, conditions, bypass_actors, rules}' | jq -S . | diff - <(jq -S . .github/rulesets/main.json)
+```
+
+- GitHub writes every option of a rule in its copy, the ones a file leaves out too, with their default value. The
+  files therefore list them all: a line of the comparison is then a real difference.
+- The merge methods and the deletion of merged branches are settings of the repository, kept on GitHub only:
+
+```sh
+gh api repos/DmytroPalahin/sessions-indicator --jq '{allow_merge_commit, allow_squash_merge, allow_rebase_merge, delete_branch_on_merge}'   # read them
+gh api -X PATCH repos/DmytroPalahin/sessions-indicator -F allow_rebase_merge=false -F delete_branch_on_merge=true                          # set them
+```
+
+### Signed commits
+
+`main` only takes signed commits, which GitHub shows as **Verified**. Anyone can write a name and an email in a
+commit; a signature proves that the commit comes from the holder of a key.
+
+```sh
+gpg --list-secret-keys --keyid-format=long     # 1. the key: its id follows the "/" of the line "sec"
+git config --global user.signingkey <key id>   # 2. git signs with this key
+git config --global commit.gpgsign true        # 3. every commit is signed, without -S
+gpg --armor --export <key id>                  # 4. the public key, to add on GitHub: Settings > SSH and GPG keys > New GPG key
+git log --format='%h %G? %s' -5                # 5. check: G is a valid signature, N is none
+```
+
+- Steps 1 to 4 are done once per machine. Without a key yet, GitHub explains how to
+  [create one](https://docs.github.com/en/authentication/managing-commit-signature-verification/generating-a-new-gpg-key);
+  an SSH key can sign as well (`gpg.format ssh`).
+- The email of the key, the `user.email` of git and a verified email of the GitHub account must be the same:
+  otherwise GitHub shows **Unverified**, and the pull request cannot be merged.
+- GitHub signs the commits it makes itself: the merge commit of a pull request, a "Squash and merge", the commits
+  of Dependabot. Step 5 shows `E` for them, since the key of GitHub is not on the machine; on GitHub they are
+  **Verified**.
+- The release tags are not signed: their ruleset protects them.
+
+## Security settings
+
+Six settings of GitHub complete the rulesets. They are kept on GitHub only, not in a file: this table is their
+reference.
+
+| Setting | What it does | Where, in **Settings** |
+| --- | --- | --- |
+| Secret scanning | GitHub reads the repository, its history included, and opens an alert for each token or key it recognises | **Advanced Security > Secret Protection** |
+| Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
+| Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the scheduled run | **Advanced Security > Dependabot security updates** |
+| Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
+| Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more | **Actions > General > Workflow permissions** |
+| Allow GitHub Actions to create and approve pull requests: off | no workflow can open a pull request or approve one | **Actions > General > Workflow permissions** |
+
+- All six are free for a public repository. The security updates need **Dependabot alerts**, on as well.
+- **Private vulnerability reporting** is on too: it is how [SECURITY.md](SECURITY.md) asks for security problems
+  to be reported.
+- A refused push never reached GitHub: remove the secret from the file, `git commit --amend --all` when it is in
+  the last commit, then push again. A secret named by an alert is already public: revoke it at its service first,
+  then remove it.
+- The rule on pinned actions repeats on GitHub what the tests check before the push.
+- Each workflow also declares its permissions itself (`permissions: contents: read`, at the top of the file): the
+  setting of GitHub is the safety net for a workflow that would not.
+- The repository stores no secret: the workflows only use the token of their run, which expires when the job ends.
+- A pull request from a fork gets a read-only token, whatever its workflow asks for. The first pull request of a
+  new contributor waits for an approval before its workflow runs: the default of GitHub (**Actions > General**).
+
+To read them, and to apply them to a new repository:
+
+```sh
+gh api repos/DmytroPalahin/sessions-indicator --jq .security_and_analysis      # secret scanning, push protection, security updates
+gh api repos/DmytroPalahin/sessions-indicator/actions/permissions              # sha_pinning_required
+gh api repos/DmytroPalahin/sessions-indicator/actions/permissions/workflow     # the token of the workflows, pull requests by GitHub Actions
+gh api -X PUT repos/DmytroPalahin/sessions-indicator/vulnerability-alerts      # Dependabot alerts
+gh api -X PUT repos/DmytroPalahin/sessions-indicator/automated-security-fixes  # Dependabot security updates
+gh api -X PUT repos/DmytroPalahin/sessions-indicator/private-vulnerability-reporting
+gh api -X PATCH repos/DmytroPalahin/sessions-indicator -f "security_and_analysis[secret_scanning][status]=enabled" -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
+gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
+gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+```
 
 ## Releases (maintainers)
 

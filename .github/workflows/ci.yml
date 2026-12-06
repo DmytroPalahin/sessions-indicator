@@ -3,8 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
-  workflow_dispatch:
+  pull_request: # every pull request, without path filters: the ruleset of
+    branches: [main] # main requires the CI job below, which must report on each one
+  workflow_dispatch: # manual run from the Actions tab
 
 permissions:
   contents: read
@@ -19,9 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token of the run does not stay in .git/config
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       # uv reads the Python version from .python-version and the tools from uv.lock.
       - name: Install the tools
         run: uv sync --locked
@@ -33,3 +37,23 @@ jobs:
         run: uv run pytest
       - name: Check the indicator source
         run: uv run tools/check.py
+
+  # One result for the whole run: the check required to merge into main
+  ci:
+    name: "CI" # named in .github/rulesets/main.json: both change together
+    needs: [check]
+    if: always() # also when a job above failed or was cancelled
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job above passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::a job of this run did not pass: $result"
+              exit 1
+            fi
+          done

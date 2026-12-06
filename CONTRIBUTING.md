@@ -185,7 +185,7 @@ repository.
 
 ```sh
 make hooks                           # once per clone: install the hooks, then run them on every file
-uv run pre-commit run --all-files    # every hook on every file
+uv run pre-commit run --all-files    # every hook on every file, as CI does
 git commit --no-verify               # one commit without the hooks
 uv run pre-commit uninstall          # git no longer runs them
 ```
@@ -213,19 +213,74 @@ commit:
   `*.pine`; the `indicator` hook reports a tab, a trailing space or a missing final newline, and the fix is made in
   the editor.
 - The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at
-  the `rev` written in the file. The check script, Ruff, ty and pytest run with `uv run`, so the hooks, `make` and
-  CI use the same versions.
+  the `rev` written in the file: Dependabot proposes a new `rev` twice a month. The check script, Ruff, ty and
+  pytest run with `uv run`, so the hooks, `make` and CI use the same versions.
 - [actionlint](https://github.com/rhysd/actionlint) has a `rev` of its own: pre-commit builds it with Go at its
   first run, and downloads Go when the machine has none. [zizmor](https://docs.zizmor.sh/) and shellcheck are
   packages of `uv.lock`. actionlint starts through `uv run`, so it finds that shellcheck.
 - A finding of zizmor that is accepted keeps a comment on the line it points to, with the reason next to it:
   `# zizmor: ignore[<rule>]`. None is in place today.
+- CI runs every hook on every file; the check script, Ruff, ty and pytest there run through `make check` and
+  `make test`.
 - The first run of the hooks takes a minute or two: pre-commit downloads the two projects above and builds
   actionlint. Later runs take a few seconds.
 
-[Dependabot](.github/dependabot.yml) looks for new versions on the first day of each month: of the GitHub Actions
-in the workflow and of the tools pinned in `uv.lock`. It opens one pull request for the actions and one for the
-tools, CI runs on each, and a maintainer merges it.
+## Automation
+
+The checks of the repository run in three places, each one a safety net for the one before:
+
+| When | What runs | Configured in |
+| --- | --- | --- |
+| Before each commit, on the files of the commit | the [pre-commit hooks](#pre-commit-hooks), once `make hooks` has installed them | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) |
+| On every pull request, and on every push to `main` | **Indicator**: `make check`; **Tools**: the hooks on every file, then `make test`; **CI**: one result for the whole run, [required to merge](#branch-and-tag-rules) | [`ci.yml`](.github/workflows/ci.yml) |
+| On a version tag (`v*.*.*`) | the same jobs and, once they all passed, **Release**: the GitHub release, with the notes of `CHANGELOG.md` and the Pine source | [`ci.yml`](.github/workflows/ci.yml) |
+| On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python tools and the hooks | [`dependabot.yml`](.github/dependabot.yml) |
+
+- The local commands repeat CI: `make check` is the Indicator job, `make hooks` and `make test` are the Tools
+  job.
+- No job compiles the indicator: only TradingView can. The compile check and the chart matrix of
+  [docs/TESTING.md](docs/TESTING.md) stay manual, and a release needs both.
+- Every action of the workflow is pinned to a commit hash, with its version in a comment
+  (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot. `make test` checks
+  it, and GitHub refuses a run that calls an action by tag ([Security settings](#security-settings)).
+- `make test` also checks what would first show on the day of a release: the Release job waits for every check,
+  it is the only job that can write, and it links the page of the indicator that the README links.
+- The workflow is checked like the code: actionlint and zizmor are two of the [hooks](#pre-commit-hooks). A
+  mistake in the Release job, which only runs on a tag, shows before the tag.
+- In CI, zizmor receives the token of the run and asks GitHub two more things: whether an action has a known
+  vulnerability, and whether each commit hash belongs to the repository of its action. On a machine, without a
+  token, it skips both.
+- A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output.
+- The workflow can also be started by hand from the **Actions** tab.
+- The update on TradingView is not automated: TradingView offers no interface for it.
+  [docs/PUBLISHING.md](docs/PUBLISHING.md) lists its steps.
+
+## Dependencies
+
+The repository depends on three kinds of things, each pinned and updated in its own place:
+
+| Kind | What | Pinned in | Updated with |
+| --- | --- | --- | --- |
+| Tools | uv and GNU Make; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `setup-uv` and, for make and `gh`, the image of the runner | `brew upgrade uv`; GitHub updates the image of the runner |
+| Python packages | the `dev` tools: Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck. The check script itself needs none | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
+| GitHub Actions and hooks | the actions of the workflow, the general pre-commit hooks, actionlint | the workflow (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+
+- The indicator itself has nothing to pin: it imports no library, and TradingView compiles it as the version of
+  Pine Script named on its first lines (`//@version=6`).
+- Add or remove a development tool with `uv add --dev <package>` or `uv remove --dev <package>`: uv writes
+  `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand.
+- Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a
+  different environment on another machine.
+- CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches
+  `pyproject.toml` (`uv lock --check` tells the same locally).
+- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when
+  `dependabot.yml` itself changes on `main`. It proposes a version once it is 7 days old (`cooldown`; 3 days
+  without the option): a compromised release is usually withdrawn sooner. A dependency with a known vulnerability
+  does not wait, for these dates or for that week ([Security settings](#security-settings)). Its commits follow
+  the [convention](#commits): `👷 build(deps): bump …`. CI checks it like any other change. Merge it once its
+  checks are green.
+- To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make`, then commit `uv.lock`
+  (`👷 build(deps): upgrade the Python tools`).
 
 ## Screenshots
 
@@ -310,9 +365,10 @@ git switch main && git pull              # 6. main, with the merge
 
 - `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with
   `git switch -c <branch>`.
-- **CI** is the last job of [`ci.yml`](.github/workflows/ci.yml): it passes when every other job of the run passed,
-  and it is the only required check. The other jobs can be renamed or split freely; the tests check that the
-  ruleset and the workflow still name the same job, and that the workflow runs on every pull request.
+- **CI** is a job of [`ci.yml`](.github/workflows/ci.yml): it passes when the jobs it waits for, **Indicator** and
+  **Tools**, passed, and it is the only required check. The other jobs can be renamed or split freely; the tests
+  check that the ruleset and the workflow still name the same job, and that the workflow runs on every pull
+  request.
 - **CI** must be reported by GitHub Actions (`integration_id` 15368 in the file is its application): a status of
   the same name sent by another tool does not count.
 - The branch of a pull request must hold the last commit of `main`, so that **CI** has checked exactly what the

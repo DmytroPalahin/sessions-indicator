@@ -14,7 +14,7 @@ With every input at its default the chart shows the four main sessions and nothi
 | Input | Default | What it does |
 | ------- | --------- | -------------- |
 | History, days (0 = all) | `20` | Drawings older than this many days are skipped. `0` draws the whole loaded history. |
-| Hide sessions above, minutes | `60` | Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this value. |
+| Hide sessions above, minutes | `60` | Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this value, from `1` to `1440`. Above 1 hour the bars of most charts do not start where sessions start, so a box can only follow the bars: [TIMEFRAMES.md](TIMEFRAMES.md) shows every timeframe. |
 | Level labels offset, bars | `5` | How many bars to the right of the last bar the level lines end. Their labels sit at that end, so keep the right margin of the chart at least this wide. The lines of the opening range and of the initial balance end there too while they extend. |
 | My timezone | `Paris, Berlin, Madrid` | The timezone your own chart shows — the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in two places: the hours table (*⑩ Dashboard → Hours on my clock*), which shows every session on your clock, and every clock set to `My time`. Sessions are drawn in the right place whatever is chosen here. |
 
@@ -136,14 +136,18 @@ fainter than the current ones.
 | Day open | off | `D Open` |
 | Week open | off | `W Open` |
 | Month open | off | `M Open` |
-| Midnight open (00:00) | off | `00:00 Open` — the first bar of the calendar day on the clock below |
-| Custom open (hour, minute) | off, `8`, `30` | `08:30 Open` — the bar that opens at this time |
+| Midnight open (00:00) | off | `00:00 Open` — the bar that opens at 00:00 on the clock below |
+| Custom open (hour, minute) | off, `8`, `30` | `08:30 Open` — the bar that opens at this time on the clock below |
 | Midnight and custom clock | `New York` | — the city whose local time those two opens use |
 
 Day, week and month follow the trading calendar of the symbol. Midnight and the custom time follow the clock under
 them. Each row has its own colour next to the checkbox. The day, week and month opens are shown on chart
 timeframes lower than their period, like the levels of *⑥*; the midnight and the custom open need an intraday
 chart.
+
+When no bar opens at the time of the midnight or of the custom open, the line takes the open of the first bar that
+opens within one bar after it, and the label keeps the time. An `08:30 Open` on a 1-hour chart is the open of the
+09:00 bar. [TIMEFRAMES.md](TIMEFRAMES.md#opening-prices-at-a-time-with-no-bar) compares the timeframes.
 
 ![Killzones, previous day high and low, day open and midnight open](images/killzones-levels.png)
 
@@ -254,7 +258,7 @@ Both tools are drawn on every intraday timeframe, also above the limit of *① G
 | Show dashboard | off | Master switch. |
 | Position | `Top right` | Corner or side of the chart: `Top left`, `Top center`, `Top right`, `Middle left`, `Middle right`, `Bottom left`, `Bottom center` or `Bottom right`. |
 | Text size | `Small` | Size of the table text: `Tiny`, `Small`, `Normal` or `Large`. |
-| Average length | `20` | Number of completed sessions and days behind the `Avg` column. |
+| Average length | `20` | Number of completed sessions and days behind the `Avg` column. A chart that holds fewer sessions averages those it has: see [TIMEFRAMES.md](TIMEFRAMES.md#history-on-small-timeframes). |
 | Day range row | on | Adds the day range and its share of the average daily range. |
 | Hours on my clock | off | Shows the hours of every session in *① General → My timezone*. With the dashboard off it is a small table of its own, in the corner chosen in *Position*: session · hours on your clock, with enabled killzones listed under the sessions. With the dashboard on it is the *Hours* column. |
 

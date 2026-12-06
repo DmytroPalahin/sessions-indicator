@@ -27,7 +27,8 @@ will follow it there.
 - [ ] The compile check shows zero errors and zero warnings (see [TESTING.md](TESTING.md)).
 - [ ] The chart matrix in [TESTING.md](TESTING.md) is complete and logged.
 - [ ] `VERSION` in the script, the README badges and `CHANGELOG.md` show the new version.
-- [ ] The release is tagged in git: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
+- [ ] The release is merged, tagged and published on GitHub: see
+      [Make a release](../CONTRIBUTING.md#make-a-release).
 
 ## The chart is the picture
 

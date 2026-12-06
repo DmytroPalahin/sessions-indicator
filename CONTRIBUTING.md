@@ -471,16 +471,72 @@ gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions -F enab
 gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 ```
 
-## Releases (maintainers)
+## Changelog and releases
 
-1. Move the **Unreleased** entries of `CHANGELOG.md` under a new version heading with today's date.
-2. Set `VERSION` in the script, and the version badge and the status line in every README (`README.md`,
-   `README.ru.md`, `README.fr.md`).
-3. Run the full matrix of [docs/TESTING.md](docs/TESTING.md) and add a line to its verification log.
-4. Commit as `🚀 chore(release): vX.Y.Z`, tag `vX.Y.Z`, push with tags.
-5. Create the GitHub release from the tag with the changelog section as notes.
-6. Update the script on TradingView as described in [docs/PUBLISHING.md](docs/PUBLISHING.md).
-7. Retake the screenshots if the release changes how the chart looks.
+[CHANGELOG.md](CHANGELOG.md) lists what changes for someone who uses the indicator: a module, a setting, a
+default, what is drawn. Its format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+- With each change of the indicator, add a line under `## [Unreleased]`, in the group that fits: `Added`,
+  `Changed`, `Fixed` (or `Removed`).
+- Write the line for a trader who did not follow the work: what changes on the chart or in the settings, and
+  whether saved settings keep applying. The commits keep the details.
+- A change that touches no line of the indicator (documentation, tools, CI) is not listed: `[Unreleased]` then
+  stays empty.
+
+### Versions
+
+`MAJOR` when a setting is removed or renamed, so saved settings stop applying; `MINOR` for a new module, a new
+setting or a changed default; `PATCH` for a fix that adds no setting:
+
+| Version | Kind | Why |
+| --- | --- | --- |
+| `4.0.0` | MAJOR | the timezone of the whole indicator is removed and the settings change order: settings saved for 3.0.0 do not carry over |
+| `4.5.0` | MINOR | a new module, the initial balance |
+| `4.3.1` | PATCH | the same chart in about half the time: no setting changes |
+
+The version is written in `VERSION` of the script, in the badge and the status line of each README and in the
+heading of `CHANGELOG.md`. `make check` compares the script, the badges and the changelog; the Release job
+compares the tag with the script.
+
+### Make a release
+
+```sh
+# 1. on a branch, the files that name the version:
+#    - src/custom_sessions_indicator.pine: VERSION = "X.Y.Z"
+#    - CHANGELOG.md: the entries of "## [Unreleased]" move under "## [X.Y.Z] - YYYY-MM-DD"
+#    - README.md, README.ru.md, README.fr.md: the version badge and the status line
+#    - docs/TESTING.md: the full matrix is run on that file, with a line in the verification log
+#    - docs/PUBLISHING.md: the rows "Code" and "Last update" of its first table
+git switch -c release/vX.Y.Z
+make
+git commit --all -m "🚀 chore(release): vX.Y.Z"
+git push -u origin release/vX.Y.Z
+# 2. the pull request; once CI is green, merge it
+gh pr create --fill
+gh pr merge --merge --delete-branch
+# 3. tag the merge commit on main and push the tag
+git switch main && git pull
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z
+# -> GitHub Actions runs the checks again and publishes the release
+# 4. update the script on TradingView: docs/PUBLISHING.md
+```
+
+- The Release job stops when the tag is not the `VERSION` of the script at the tagged commit: a tag `v4.6.0` on a
+  script that declares `4.5.0` publishes nothing.
+- The notes of the release are the section of `CHANGELOG.md` for that version (`## [4.6.0] - …` for the tag
+  `v4.6.0`: the heading has no `v`), then the link to the page on TradingView and the link that compares the tag
+  with the release before it. Without such a section, the release only links to the file.
+- The Release job publishes with `gh release create`, the GitHub CLI of the runner: no third-party action runs in
+  the only job that can write. It stops when the tag is not on GitHub; it uploads the file to a draft, then
+  publishes it, so a failed upload leaves no release. A release that exists is not overwritten.
+- The release holds `custom_sessions_indicator.pine`, the script of that version: the file to paste into the Pine
+  Editor.
+- A release tag cannot be moved or deleted afterwards ([ruleset](#branch-and-tag-rules)): check `git log -1`
+  before `git tag`.
+- GitHub first, TradingView the same day: the release notes of the update on TradingView are the same section of
+  the changelog, in plain text and without links.
+- Retake the [screenshots](#screenshots) on the release branch if the release changes how the chart looks.
 
 ## License
 

@@ -31,16 +31,19 @@ body:
   - type: input
     id: timezone
     attributes:
-      label: Timezone selected in "① General"
-      placeholder: America/New_York
+      label: My timezone, in "① General"
+      description: And the timezone of your chart, if it is another one.
+      placeholder: Paris, Berlin, Madrid
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Indicator version
-      description: The VERSION line at the top of the script.
-      placeholder: 4.4.0
+      description: >-
+        The VERSION line at the top of the script. If you added the indicator from TradingView,
+        the date of the latest update shown on its page.
+      placeholder: 4.5.0
     validations:
       required: true
   - type: textarea

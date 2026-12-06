@@ -287,11 +287,13 @@ def test_doc_links_resolve_relative_targets(
     (tmp_path / "docs" / "images").mkdir(parents=True)
     (tmp_path / "docs" / "images" / "chart.png").write_bytes(b"png")
     (tmp_path / "docs" / "GUIDE.md").write_text(
-        "![chart](images/chart.png) and [the readme](../README.md#top)\n"
+        "![chart](images/chart.png) and [the readme](../README.md#quick-start)\n"
     )
     (tmp_path / "README.md").write_text(
-        "[guide](docs/GUIDE.md), [site](https://example.com), [top](#top),\n"
+        "[guide](docs/GUIDE.md), [site](https://example.com), [start](#quick-start),\n"
         '<img src="docs/images/chart.png"> <a href="mailto:a@example.com">mail</a>\n'
+        "[picture](docs/images/chart.png#a-picture-has-no-heading)\n"
+        "\n## Quick start\n"
     )
     monkeypatch.setattr(check, "ROOT", tmp_path)
     assert check.check_doc_links() == []
@@ -308,6 +310,52 @@ def test_doc_links_report_missing_targets(
         "README.md:2: link target not found: docs/GONE.md",
         "README.md:3: link target not found: missing.png",
     ]
+
+
+def test_doc_links_report_a_heading_that_does_not_exist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "GUIDE.md").write_text("# Guide\n\n## Setup\n")
+    (tmp_path / "README.md").write_text(
+        "## Install\n\n[here](#install), [renamed](#installation),\n"
+        "[guide](docs/GUIDE.md#setup), [gone](docs/GUIDE.md#first-run)\n"
+    )
+    monkeypatch.setattr(check, "ROOT", tmp_path)
+    assert check.check_doc_links() == [
+        "README.md:3: no heading for the anchor: #installation",
+        "README.md:4: no heading for the anchor: docs/GUIDE.md#first-run",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("heading", "anchor"),
+    [
+        ("Branch and tag rules", "branch-and-tag-rules"),
+        ("`make` commands", "make-commands"),
+        ("[4.5.0] - 2026-11-28", "450---2026-11-28"),
+        ("1. Static checks", "1-static-checks"),
+        (
+            "After a change of the Python tools (`tools/`, `tests/`)",
+            "after-a-change-of-the-python-tools-tools-tests",
+        ),
+        ("Démarrage rapide — étape 1", "démarrage-rapide--étape-1"),
+        ("Быстрый запуск", "быстрый-запуск"),
+        ("\U0001f680 CI/CD", "-cicd"),
+        ("See [the guide](docs/GUIDE.md)", "see-the-guide"),
+        ("snake_case names", "snake_case-names"),
+    ],
+)
+def test_heading_anchor_as_github_writes_it(heading: str, anchor: str):
+    assert check.heading_anchor(heading) == anchor
+
+
+def test_doc_anchors_number_repeated_headings_and_skip_code_blocks():
+    text = (
+        "# Title\n\n## Added\n\n```sh\n# a comment, not a heading\n```\n\n"
+        "## Added\n\n### Added\n"
+    )
+    assert check.doc_anchors(text) == {"title", "added", "added-1", "added-2"}
 
 
 # -----------------------------------------------------------------------------

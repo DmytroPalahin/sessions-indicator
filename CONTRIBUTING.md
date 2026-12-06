@@ -2,14 +2,26 @@
 
 Thank you for helping. This guide tells you how to report a problem, propose an idea and send a change.
 
+Its first sections are for everyone who wants to change the indicator. From
+[Python tools and uv](#python-tools-and-uv) on, it is the manual of the repository: how its checks, its rules and
+its releases work. It doubles as my own checklist.
+
+**Contents:** [Ways to contribute](#ways-to-contribute) · [Local development](#local-development) ·
+[Code style](#code-style) · [Screenshots](#screenshots) · [Commits](#commits) · [Pull requests](#pull-requests) ·
+[Python tools and uv](#python-tools-and-uv) · [Pre-commit hooks](#pre-commit-hooks) · [Automation](#automation) ·
+[Branch and tag rules](#branch-and-tag-rules) · [Security settings](#security-settings) ·
+[Dependencies](#dependencies) · [Changelog and releases](#changelog-and-releases) ·
+[Troubleshooting](#troubleshooting) · [License](#license)
+
 ## Ways to contribute
 
 | You want to | Do this |
 | ------------- | --------- |
 | Report a bug | [Open a bug report](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose). Include the symbol, the timeframe and a screenshot. |
 | Propose a feature | [Open a feature request](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose). Describe the trading need first, the solution second. |
-| Fix or build something | Open an issue first if the change is larger than a small fix, then send a pull request. |
-| Improve the docs | Send a pull request directly. |
+| Fix or build something | Open an issue first, so the idea is discussed before the work, then send a pull request that closes it. |
+| Change the documentation, the tools or CI | [Open a repository task](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose), then send a pull request that closes it. |
+| Improve the docs | A typo or a broken link: a pull request is enough. Anything larger: an issue first. |
 
 ## Local development
 
@@ -57,7 +69,7 @@ looks the way it does.
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `66 passed` |
+| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `78 passed` |
 | 11 | `uv run ruff check --fix tools tests` | only if step 10 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
 | 12 | `uv run ruff format tools tests` | only if step 10 reports a file to reformat | `1 file reformatted, 4 files left unchanged` |
 | 13 | `make` | once more before the commit: steps 6 and 10 in one command | as in steps 6 and 10 |
@@ -66,10 +78,11 @@ looks the way it does.
 
 | Command | What it does | What to expect |
 | --- | --- | --- |
-| `make cover` | the unit tests, with the coverage of `tools/` | `66 passed`, and a table with the `Cover` percentage and the `Missing` lines |
+| `make cover` | the unit tests, with the coverage of `tools/` | `78 passed`, and a table with the `Cover` percentage and the `Missing` lines |
 | `make clean` | deletes the caches and reports of the tools; `.venv` stays | the two commands it runs |
 
 A check that fails names the file and the line to look at; a missing tool gives a line that starts with `error:`.
+[Troubleshooting](#troubleshooting) gives the fix for each message.
 
 ## Code style
 
@@ -110,6 +123,79 @@ with these project rules.
 - Respect the timeframe gates: if a module cannot be right on a timeframe, it must draw nothing.
 - Count your drawings. The budget is 500 lines, 500 labels and 500 boxes for the whole script.
 - Print text in `inkOf(colour)`, not in the colour itself, so it stays readable on light and dark charts.
+
+## Screenshots
+
+The pictures in the READMEs and in `docs/SETTINGS.md` live in [docs/images](docs/images). Retake them when a
+change alters what they show.
+
+- Use a chart with this indicator only: no other indicators, no drawings, the light theme.
+- Symbol `OANDA:EURUSD`: 15 minutes for the session pictures and the dashboard, 5 minutes for killzones, the
+  opening range and the initial balance.
+- Keep TradingView's default right margin, so the pictures show what a new user sees.
+- Take the picture with TradingView's own snapshot (the camera icon → *Download image*), so the symbol, the
+  timeframe and the time are part of it.
+- Keep the file names, and name the settings you switched on in the caption.
+
+## Commits
+
+A commit subject is one emoji for the type of the change, then the type with its scope in brackets, then a short
+summary in English, in the imperative, lower case, without a full stop. It follows
+[Conventional Commits](https://www.conventionalcommits.org/):
+
+```text
+🐛 fix(levels): keep the label when a level is faded
+```
+
+| Emoji | Type | Use it for | Example |
+| :---: | --- | --- | --- |
+| ✨ | `feat` | a new module or setting | `✨ feat(range): add the initial balance` |
+| 🐛 | `fix` | a bug fix | `🐛 fix(range): merge a label only with a range that still extends` |
+| ⚡ | `perf` | the same chart with less work | `⚡ perf(sessions): skip the rows that are off` |
+| ♻️ | `refactor` | restructured code, same behaviour | `♻️ refactor(range): run the three ranges on one engine` |
+| ✅ | `test` | tests only | `✅ test(workflows): check the promises of the Release job` |
+| 📝 | `docs` | documentation only, comments included | `📝 docs(faq): explain the missing history` |
+| 🎨 | `style` | formatting, no change of logic | `🎨 style(dashboard): align the comments of the table` |
+| 👷 | `build`, `ci` | `build`: the `Makefile`, the hooks, the dependencies; `ci`: the workflow, the check script, Dependabot | `👷 build(make): add a Makefile for the local checks` |
+| 🔧 | `chore` | configuration and housekeeping | `🔧 chore(git): update the .gitignore to my default file` |
+| 🚀 | `chore(release)` | a release commit | `🚀 chore(release): v4.5.0` |
+| ⏪ | `revert` | a revert | `⏪ revert(levels): restore the former label offset` |
+
+| Scope | What it covers |
+| --- | --- |
+| `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `dashboard`, `style` | the modules of the indicator; `range` is the opening range and the initial balance |
+| `vwap`, `alerts` | the two modules that are built but not released |
+| `check` | the check script and its tests |
+| `readme`, `contributing`, `changelog`, `settings`, `faq`, `testing`, `publishing`, `architecture` | the Markdown file of that name; `readme` is the three languages together |
+| `github` | the issue forms and the pull request template |
+| `make`, `hooks`, `deps`, `git` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock`, `.gitignore` and `.gitattributes` |
+| `workflows`, `rulesets`, `dependabot` | the tests that read the workflow, the rulesets, `dependabot.yml`; a change of the workflow itself needs no scope: `👷 ci: …` |
+
+- One topic per commit: several small commits rather than one large one. A new input, then its own commit for
+  the documentation that describes it.
+- The same change in the three READMEs goes in one commit.
+- One emoji per commit, the same emoji for the same type every time. A breaking change, such as a removed
+  setting, adds 💥 after the emoji: `✨💥 feat(sessions): …`.
+- The body says why, and what was checked. Its last line links the issue: `Refs #12`, or `Closes #12` in the
+  commit that completes it.
+- Commits made before 2026-11-27 have no emoji, and published history is never rewritten to change a message.
+
+## Pull requests
+
+Every change reaches `main` through a pull request, the maintainer's included: see
+[Branch and tag rules](#branch-and-tag-rules). A change of the maintainer always starts as an issue; a contributor
+may skip the issue for a small fix.
+
+- Branch from `main`. Name the branch `<type>/<what>`, with a type of [Commits](#commits): `feat/…`, `fix/…`,
+  `docs/…`, `ci/…`.
+- Keep one topic per pull request, and link its issue in the description: `Closes #12`.
+- Update `CHANGELOG.md` under **Unreleased** when the indicator changes. A change of the documentation, the
+  tools or CI is not listed there.
+- Update `docs/SETTINGS.md` when you add or change an input.
+- Change `README.ru.md` and `README.fr.md` together with `README.md`. The check script compares their sections,
+  pictures and links with the English file.
+- Attach before / after screenshots for anything visible.
+- Fill in the pull request template, including the test rows you ran.
 
 ## Python tools and uv
 
@@ -152,8 +238,8 @@ repository.
 | `uv run ruff check --fix tools tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
 | `uv run ruff format tools tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 4 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `66 passed` |
-| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 61 deselected` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `78 passed` |
+| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 73 deselected` |
 | `python3 tools/check.py` | the check script on a machine without uv: it uses the standard library only | as `make check` |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
@@ -162,7 +248,7 @@ repository.
 | `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
 | `uv lock --upgrade` | newer versions of every package (`uv lock --upgrade-package ruff`: of one) | **writes** `uv.lock`: one `Updated <package> v… -> v…` line per package |
 | `uv add --dev <package>` | a new development tool (`uv remove --dev <package>`: the opposite) | **writes** `pyproject.toml` and `uv.lock` |
-| `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense) | `.venv` is created again from `uv.lock` |
+| `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense): see [Rebuilding the environment](#rebuilding-the-environment) | `.venv` is created again from `uv.lock` |
 
 ### Rules of the tools
 
@@ -254,91 +340,6 @@ The checks of the repository run in three places, each one a safety net for the 
 - The workflow can also be started by hand from the **Actions** tab.
 - The update on TradingView is not automated: TradingView offers no interface for it.
   [docs/PUBLISHING.md](docs/PUBLISHING.md) lists its steps.
-
-## Dependencies
-
-The repository depends on three kinds of things, each pinned and updated in its own place:
-
-| Kind | What | Pinned in | Updated with |
-| --- | --- | --- | --- |
-| Tools | uv and GNU Make; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `setup-uv` and, for make and `gh`, the image of the runner | `brew upgrade uv`; GitHub updates the image of the runner |
-| Python packages | the `dev` tools: Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck. The check script itself needs none | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
-| GitHub Actions and hooks | the actions of the workflow, the general pre-commit hooks, actionlint | the workflow (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
-
-- The indicator itself has nothing to pin: it imports no library, and TradingView compiles it as the version of
-  Pine Script named on its first lines (`//@version=6`).
-- Add or remove a development tool with `uv add --dev <package>` or `uv remove --dev <package>`: uv writes
-  `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand.
-- Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a
-  different environment on another machine.
-- CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches
-  `pyproject.toml` (`uv lock --check` tells the same locally).
-- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when
-  `dependabot.yml` itself changes on `main`. It proposes a version once it is 7 days old (`cooldown`; 3 days
-  without the option): a compromised release is usually withdrawn sooner. A dependency with a known vulnerability
-  does not wait, for these dates or for that week ([Security settings](#security-settings)). Its commits follow
-  the [convention](#commits): `👷 build(deps): bump …`. CI checks it like any other change. Merge it once its
-  checks are green.
-- To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make`, then commit `uv.lock`
-  (`👷 build(deps): upgrade the Python tools`).
-
-## Screenshots
-
-The pictures in the READMEs and in `docs/SETTINGS.md` live in [docs/images](docs/images). Retake them when a
-change alters what they show.
-
-- Use a chart with this indicator only: no other indicators, no drawings, the light theme.
-- Symbol `OANDA:EURUSD`: 15 minutes for the session pictures and the dashboard, 5 minutes for killzones, the
-  opening range and the initial balance.
-- Keep TradingView's default right margin, so the pictures show what a new user sees.
-- Take the picture with TradingView's own snapshot (the camera icon → *Download image*), so the symbol, the
-  timeframe and the time are part of it.
-- Keep the file names, and name the settings you switched on in the caption.
-
-## Commits
-
-Use [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-<emoji> <type>(<scope>): <summary in the imperative, lower case, no full stop>
-```
-
-Every commit starts with the emoji of its type, so the history can be read at a glance:
-
-| Emoji | Type | Use it for |
-| ------- | ------ | ----------- |
-| ✨ | `feat` | a new module or setting |
-| 🐛 | `fix` | a bug fix |
-| ⚡ | `perf` | the same result with less work |
-| ♻️ | `refactor` | a change that neither fixes a bug nor adds a feature |
-| 📝 | `docs` | documentation only |
-| ✅ | `test` | tests only |
-| 👷 | `ci`, `build` | the workflow or the check script; `build` is a new version of a pinned tool |
-| 🔧 | `chore` | repository housekeeping |
-| 🚀 | `chore(release)` | a release commit |
-
-One emoji per commit; a breaking change adds 💥 after it. Commits made before 2026-11-27 have none, and the
-history is not rewritten for it.
-
-Scopes are the modules: `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `vwap`, `dashboard`,
-`alerts`, `style`.
-
-Examples: `✨ feat(killzones): add a sixth slot`, `🐛 fix(levels): keep the label when a level is faded`.
-
-## Pull requests
-
-Every change, the maintainer's included, starts as an issue and reaches `main` through a pull request: see
-[Branch and tag rules](#branch-and-tag-rules).
-
-- Branch from `main`. Name the branch `<type>/<what>`, with a type of [Commits](#commits): `feat/…`, `fix/…`,
-  `docs/…`, `ci/…`.
-- Keep one topic per pull request, and link its issue in the description: `Closes #12`.
-- Update `CHANGELOG.md` under **Unreleased**.
-- Update `docs/SETTINGS.md` when you add or change an input.
-- Change `README.ru.md` and `README.fr.md` together with `README.md`. The check script compares their sections,
-  pictures and links with the English file.
-- Attach before / after screenshots for anything visible.
-- Fill in the pull request template, including the test rows you ran.
 
 ## Branch and tag rules
 
@@ -471,6 +472,33 @@ gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions -F enab
 gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 ```
 
+## Dependencies
+
+The repository depends on three kinds of things, each pinned and updated in its own place:
+
+| Kind | What | Pinned in | Updated with |
+| --- | --- | --- | --- |
+| Tools | uv and GNU Make; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `setup-uv` and, for make and `gh`, the image of the runner | `brew upgrade uv`; GitHub updates the image of the runner |
+| Python packages | the `dev` tools: Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck. The check script itself needs none | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
+| GitHub Actions and hooks | the actions of the workflow, the general pre-commit hooks, actionlint | the workflow (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+
+- The indicator itself has nothing to pin: it imports no library, and TradingView compiles it as the version of
+  Pine Script named on its first lines (`//@version=6`).
+- Add or remove a development tool with `uv add --dev <package>` or `uv remove --dev <package>`: uv writes
+  `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand.
+- Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a
+  different environment on another machine.
+- CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches
+  `pyproject.toml` (`uv lock --check` tells the same locally).
+- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when
+  `dependabot.yml` itself changes on `main`. It proposes a version once it is 7 days old (`cooldown`; 3 days
+  without the option): a compromised release is usually withdrawn sooner. A dependency with a known vulnerability
+  does not wait, for these dates or for that week ([Security settings](#security-settings)). Its commits follow
+  the [convention](#commits): `👷 build(deps): bump …`. CI checks it like any other change. Merge it once its
+  checks are green.
+- To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make`, then commit `uv.lock`
+  (`👷 build(deps): upgrade the Python tools`).
+
 ## Changelog and releases
 
 [CHANGELOG.md](CHANGELOG.md) lists what changes for someone who uses the indicator: a module, a setting, a
@@ -537,6 +565,68 @@ git push origin vX.Y.Z
 - GitHub first, TradingView the same day: the release notes of the update on TradingView are the same section of
   the changelog, in plain text and without links.
 - Retake the [screenshots](#screenshots) on the release branch if the release changes how the chart looks.
+
+## Troubleshooting
+
+A check that fails names the file and the line to look at, and `make` ends with a line such as
+`make: *** [check] Error 1`. For the indicator on a chart, see [docs/FAQ.md](docs/FAQ.md).
+
+### The indicator and its checks
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `FAIL  whitespace: …` or `FAIL  indentation: …`, in `make check` | a tab, a space at the end of a line, a wrapped line or an indent that is not a multiple of four in the Pine source. The lines under the message give the line numbers: correct them in the editor, since no hook repairs the Pine source |
+| `FAIL  names: …` | two functions or methods share a name, or one has the name of a built-in method. TradingView would compile it as an overload, which cannot read global variables (error `CE10182`): rename it |
+| `FAIL  plots: …` | the script has more than 64 plot-like calls, the limit of TradingView: draw with lines, labels or boxes instead |
+| `FAIL  version: …` | `VERSION` in the script, the badge of a README and the headings of `CHANGELOG.md` do not name the same version: a release changes them together ([Make a release](#make-a-release)) |
+| `FAIL  docs: …`, with `link target not found` | a link or a picture of a Markdown file points to a file that does not exist, often after a rename: correct the link on the line named |
+| `FAIL  docs: …`, with `no heading for the anchor` | a link points to a heading that does not exist, often after a section was renamed. The anchor is the heading in lower case, with hyphens for spaces and without punctuation |
+| `FAIL  translations: …` | `README.ru.md` or `README.fr.md` has other sections, pictures or local links than `README.md`: change the three files together |
+| `error: 'uv' not found` | uv is not installed: [Prerequisites](#prerequisites) |
+| `make check` passes, and the Pine Editor shows an error | the check script reads the text, it does not compile: only TradingView does. The message of the editor gives the line; [docs/TESTING.md](docs/TESTING.md) describes the two steps of the compile check |
+
+### Python, the hooks and the editor
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Ruff lists a problem, in `make test` | `uv run ruff check --fix tools tests` fixes what is safe, `uv run ruff format tools tests` the formatting ([steps 11 and 12](#after-a-change-of-the-python-tools-tools-tests)) |
+| `Failed` and `files were modified by this hook`, on `git commit` | a hook repaired the file: look at the change (`git diff`), `git add` the file and commit again |
+| `indicator … Failed`, on `git commit` | the check script found a problem in the Pine source or in a Markdown file: the lines under it are those of `make check`, see the table above |
+| `actionlint … Failed`, on `git commit` | a mistake in the workflow: each message gives the file, the line and the column, and ends with its rule in brackets (`[expression]`, `[job-needs]`, `[shellcheck]`). A code such as `SC2086` is a rule of shellcheck: `https://www.shellcheck.net/wiki/SC2086` explains it |
+| `zizmor … Failed`, on `git commit` | a security finding in the workflow, `dependabot.yml` or `.pre-commit-config.yaml`: the message gives the rule in brackets, the line, and a link to the page of the rule. Fix it, or accept it with `# zizmor: ignore[<rule>]` and the reason, on the line it points to |
+| The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
+| `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |
+| `ModuleNotFoundError`, or import errors that make no sense | the environment is out of date or damaged: `uv sync`; if that is not enough, [rebuild it](#rebuilding-the-environment) |
+| `Failed to uninstall package … due to missing RECORD file` | files of `.venv` were changed by something other than uv, often the sync of a cloud folder: [rebuild the environment](#rebuilding-the-environment) |
+
+### GitHub
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request |
+| `git push` is refused, and the message names a secret with its `commit` and its `path` | push protection found a token or a key in the commits ([Security settings](#security-settings)); nothing reached GitHub. Remove it from the file, then `git commit --amend --all` when it is in the last commit, and push again |
+| A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `ci.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
+| `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash. On GitHub, a run with such an action is refused ([Security settings](#security-settings)) |
+| A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
+| A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed, or GitHub does not know its key ([Signed commits](#signed-commits)): sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
+| The **Release** job failed at "Check that the tag names the version of the script" | the tag is on a commit whose script declares another `VERSION`: nothing was published. The tag cannot be moved or deleted; make the release again under the next `PATCH` version, with the script, the changelog and the tag in agreement |
+| The **Release** job failed later: the tag is on GitHub, without a release | after a network error, **Re-run failed jobs** is enough. Otherwise publish by hand from the tagged commit: `git switch --detach vX.Y.Z`, write the notes in `notes.md`, then `gh release create vX.Y.Z src/custom_sessions_indicator.pine --title vX.Y.Z --notes-file notes.md --verify-tag`. A fix of the workflow does not reach the tag: the run of a tag reads the workflow of its commit |
+| A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [X.Y.Z] - …`, the tag without its `v`. Copy the section into the notes of the release on GitHub (**Edit release**) |
+| Dependabot opened no pull request on the 1st or the 15th | no new version is 7 days old yet, or its last pull request is still open. **Insights > Dependency graph > Dependabot** shows the last run of each ecosystem and its log |
+| A shared link of the repository still shows the former preview | the site keeps its own copy for days: Telegram refreshes it through `@WebpageBot`, LinkedIn through its [Post Inspector](https://www.linkedin.com/post-inspector/) |
+
+### Rebuilding the environment
+
+`.venv/` holds nothing of yours: uv creates it again from `uv.lock`, with the same versions. From the repository
+root:
+
+```sh
+rm -rf .venv   # 1. delete the environment
+uv sync        # 2. create it again from uv.lock
+```
+
+The hooks keep working: `make hooks` installed them for `.venv/bin/python`, which `uv sync` puts back. If the
+editor loses the interpreter, select `.venv/bin/python` again.
 
 ## License
 

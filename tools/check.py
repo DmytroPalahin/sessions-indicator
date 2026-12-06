@@ -18,6 +18,8 @@ from collections import defaultdict
 from pathlib import Path
 import re
 import sys
+import unicodedata
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "src" / "custom_sessions_indicator.pine"
@@ -27,6 +29,9 @@ CHANGELOG = ROOT / "CHANGELOG.md"
 DOC_GLOBS = ("*.md", "docs/*.md", ".github/*.md")
 # A Markdown link or picture, or an HTML src / href attribute.
 DOC_LINK = re.compile(r"\]\(([^)\s]+)\)|\b(?:src|href)=\"([^\"]+)\"")
+# A Markdown heading, and a fenced code block: there "#" starts a comment, not a heading.
+DOC_HEADING = re.compile(r"^#{1,6} +(.+?) *$", flags=re.MULTILINE)
+DOC_CODE_BLOCK = re.compile(r"^```.*?^```", flags=re.MULTILINE | re.DOTALL)
 
 LICENSE_LINE = (
     "// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 "
@@ -349,21 +354,52 @@ def check_version(lines: list[str]) -> list[str]:
     return problems
 
 
+def heading_anchor(heading: str) -> str:
+    """Anchor GitHub gives a heading: lower case, hyphens for spaces, no punctuation."""
+    text = re.sub(r"\]\([^)]*\)", "]", heading.lower())  # a link keeps its text only
+    kept = (
+        char for char in text if char in " -_" or unicodedata.category(char)[0] in "LMN"
+    )
+    return "".join(kept).replace(" ", "-")
+
+
+def doc_anchors(text: str) -> set[str]:
+    """Anchors of the headings of a Markdown text; a repeated heading gets -1, -2..."""
+    found: set[str] = set()
+    for heading in DOC_HEADING.findall(DOC_CODE_BLOCK.sub("", text)):
+        base = heading_anchor(heading)
+        name = base
+        number = 0
+        while name in found:
+            number += 1
+            name = f"{base}-{number}"
+        found.add(name)
+    return found
+
+
 def check_doc_links() -> list[str]:
-    """Every relative link and picture in the Markdown files must point at a file of the repository."""
+    """Every relative link and picture in the Markdown files must point at a file of the repository,
+    and a link to a heading of a Markdown file must find that heading."""
     problems = []
+    anchors: dict[Path, set[str]] = {}
     for pattern in DOC_GLOBS:
         for doc in sorted(ROOT.glob(pattern)):
             text = doc.read_text(encoding="utf-8")
             for match in DOC_LINK.finditer(text):
                 target = match.group(1) or match.group(2)
-                if target.startswith("#") or re.match(r"[a-z][a-z0-9+.-]*:", target):
-                    continue  # an anchor on the same page, or an absolute URL
-                if not (doc.parent / target.split("#", 1)[0]).exists():
-                    line = text.count("\n", 0, match.start()) + 1
-                    problems.append(
-                        f"{doc.relative_to(ROOT)}:{line}: link target not found: {target}"
-                    )
+                if re.match(r"[a-z][a-z0-9+.-]*:", target):
+                    continue  # an absolute URL
+                path, _, fragment = target.partition("#")
+                file = doc.parent / path if path else doc
+                line = text.count("\n", 0, match.start()) + 1
+                where = f"{doc.relative_to(ROOT)}:{line}"
+                if not file.exists():
+                    problems.append(f"{where}: link target not found: {target}")
+                elif fragment and file.suffix == ".md":
+                    if file not in anchors:
+                        anchors[file] = doc_anchors(file.read_text(encoding="utf-8"))
+                    if unquote(fragment) not in anchors[file]:
+                        problems.append(f"{where}: no heading for the anchor: {target}")
     return problems
 
 
@@ -445,7 +481,9 @@ def main() -> int:
     report.check(
         "version: script, README badges and changelog agree", check_version(lines)
     )
-    report.check("docs: local links and pictures resolve", check_doc_links())
+    report.check(
+        "docs: local links, pictures and links to headings resolve", check_doc_links()
+    )
     report.check(
         "translations: every README has the sections and links of README.md",
         check_translations(),

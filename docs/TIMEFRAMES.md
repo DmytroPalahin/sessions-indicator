@@ -18,7 +18,7 @@ stay.
 | Previous week high and low, week open | every timeframe lower than a week |
 | Previous month high and low, month open | every timeframe lower than a month |
 | Midnight open, custom open, day separators, weekday labels | every intraday timeframe, also above the limit |
-| Dashboard | every timeframe. Above the limit the *Range* and *Avg* of the sessions and of the ranges show `—`; the *Day* row stays |
+| Dashboard | every timeframe. Above the limit the *Range* and *Avg* of the sessions and of the ranges show `—`; the *Day* row stays, and on a weekly or a monthly chart it measures the bar of the chart instead of the day |
 
 ## Bars that fit a window
 
@@ -43,6 +43,9 @@ the symbol.
 | Crypto, `BINANCE:BTCUSDT` | 00:00 UTC | on the hour | 00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC |
 | CME futures, `CME_MINI:ES1!` | 18:00 in New York | on the hour | 18:00, 22:00, 02:00, 06:00, 10:00, 14:00 in New York |
 | US stocks, regular hours, `NASDAQ:AAPL` | 09:30 in New York | at half past | 09:30, 13:30 in New York |
+
+A trading day that starts at a quarter past moves the smaller grids too. `NSE:NIFTY` opens at 09:15 in Kolkata,
+so its 30-minute bars open at :15 and :45, and a window that starts on the hour needs 15 minutes or lower there.
 
 The default sessions are 08:00 – 16:00 in Tokyo, London and New York. None of the four grids of 4-hour bars has a
 bar at all three of these moments, and that is why sessions are hidden above 1 hour by default.
@@ -184,7 +187,7 @@ enough history.
 | ---------- | ----- |
 | Sessions, killzones, the opening range and the initial balance, all exact | 30 minutes or lower |
 | Sessions on a higher timeframe | 1 hour, when the hours of the sessions are on the hour and the hourly bars of the symbol open on the hour |
-| A window that starts at half past, such as 09:30 | 30 minutes or lower; on US stocks with regular hours 1 hour fits too |
+| A window that starts at half past, such as 09:30 | 30 minutes or lower; on US stocks with regular hours 1 hour fits too, for a window that is a whole hour long |
 | Averages over the full *Average length* | a timeframe whose bars reach that many days back: see [above](#history-on-small-timeframes) |
 | Levels only: previous day, week and month, the opens | any timeframe lower than the period |
 | Sessions on 2 to 4 hours all the same | raise *① General → Hide sessions above, minutes* to `240` and read the boxes as approximate |

@@ -69,7 +69,7 @@ looks the way it does.
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `78 passed` |
+| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `80 passed` |
 | 11 | `uv run ruff check --fix tools tests` | only if step 10 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
 | 12 | `uv run ruff format tools tests` | only if step 10 reports a file to reformat | `1 file reformatted, 4 files left unchanged` |
 | 13 | `make` | once more before the commit: steps 6 and 10 in one command | as in steps 6 and 10 |
@@ -78,7 +78,7 @@ looks the way it does.
 
 | Command | What it does | What to expect |
 | --- | --- | --- |
-| `make cover` | the unit tests, with the coverage of `tools/` | `78 passed`, and a table with the `Cover` percentage and the `Missing` lines |
+| `make cover` | the unit tests, with the coverage of `tools/` | `80 passed`, and a table with the `Cover` percentage and the `Missing` lines |
 | `make clean` | deletes the caches and reports of the tools; `.venv` stays | the two commands it runs |
 
 A check that fails names the file and the line to look at; a missing tool gives a line that starts with `error:`.
@@ -243,8 +243,8 @@ repository.
 | `uv run ruff check --fix tools tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
 | `uv run ruff format tools tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 4 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `78 passed` |
-| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 73 deselected` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `80 passed` |
+| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 75 deselected` |
 | `python3 tools/check.py` | the check script on a machine without uv: it uses the standard library only | as `make check` |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
@@ -528,15 +528,17 @@ setting or a changed default; `PATCH` for a fix that adds no setting:
 | `4.3.1` | PATCH | the same chart in about half the time: no setting changes |
 
 The version is written in `VERSION` of the script, in the badge and the status line of each README and in the
-heading of `CHANGELOG.md`. `make check` compares the script, the badges and the changelog; the Release job
-compares the tag with the script.
+heading of `CHANGELOG.md`. `make check` compares the script with the badges, looks for the version among the
+headings of the changelog unless `[Unreleased]` is the first of them, and wants a link at the end of the changelog
+for every heading; the Release job compares the tag with the script.
 
 ### Make a release
 
 ```sh
 # 1. on a branch, the files that name the version:
 #    - src/custom_sessions_indicator.pine: VERSION = "X.Y.Z"
-#    - CHANGELOG.md: the entries of "## [Unreleased]" move under "## [X.Y.Z] - YYYY-MM-DD"
+#    - CHANGELOG.md: the entries of "## [Unreleased]" move under "## [X.Y.Z] - YYYY-MM-DD"; at the end of
+#      the file, a link for [X.Y.Z], and [Unreleased] compares from vX.Y.Z
 #    - README.md, README.ru.md, README.fr.md: the version badge and the status line
 #    - docs/TESTING.md: the full matrix is run on that file, with a line in the verification log
 #    - docs/PUBLISHING.md: the rows "Code" and "Last update" of its first table
@@ -583,7 +585,7 @@ A check that fails names the file and the line to look at, and `make` ends with 
 | `FAIL  whitespace: …` or `FAIL  indentation: …`, in `make check` | a tab, a space at the end of a line, a wrapped line or an indent that is not a multiple of four in the Pine source. The lines under the message give the line numbers: correct them in the editor, since no hook repairs the Pine source |
 | `FAIL  names: …` | two functions or methods share a name, or one has the name of a built-in method. TradingView would compile it as an overload, which cannot read global variables (error `CE10182`): rename it |
 | `FAIL  plots: …` | the script has more than 64 plot-like calls, the limit of TradingView: draw with lines, labels or boxes instead |
-| `FAIL  version: …` | `VERSION` in the script, the badge of a README and the headings of `CHANGELOG.md` do not name the same version: a release changes them together ([Make a release](#make-a-release)) |
+| `FAIL  version: …` | `VERSION` in the script, the badge of a README and the headings of `CHANGELOG.md` do not name the same version, or a heading of the changelog has no link at the end of the file: a release changes them together ([Make a release](#make-a-release)) |
 | `FAIL  docs: …`, with `link target not found` | a link or a picture of a Markdown file points to a file that does not exist, often after a rename: correct the link on the line named |
 | `FAIL  docs: …`, with `no heading for the anchor` | a link points to a heading that does not exist, often after a section was renamed. The anchor is the heading in lower case, with hyphens for spaces and without punctuation |
 | `FAIL  translations: …` | `README.ru.md` or `README.fr.md` has other sections, pictures or local links than `README.md`: change the three files together |

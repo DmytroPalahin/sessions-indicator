@@ -21,7 +21,8 @@ documentation, and CI runs it on every pull request. It checks:
 - inline input rows with a title on their first input only (TradingView warning `CW10026`);
 - every function and method has its own name (an overload cannot read globals, error `CE10182`);
 - the number of plot-like calls against the limit of 64;
-- the version in the script, the README badge and the changelog agree;
+- the version in the script, the README badge and the changelog agree, and every version heading of the
+  changelog has its link at the end of the file;
 - every local link and picture in the documentation points at a file that exists, and every link to a heading
   finds that heading;
 - the Russian and the French README have the sections, pictures and local links of the English one.

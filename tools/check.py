@@ -32,6 +32,8 @@ DOC_LINK = re.compile(r"\]\(([^)\s]+)\)|\b(?:src|href)=\"([^\"]+)\"")
 # A Markdown heading, and a fenced code block: there "#" starts a comment, not a heading.
 DOC_HEADING = re.compile(r"^#{1,6} +(.+?) *$", flags=re.MULTILINE)
 DOC_CODE_BLOCK = re.compile(r"^```.*?^```", flags=re.MULTILINE | re.DOTALL)
+# a link definition at the end of the changelog: [4.5.0]: https://…
+CHANGELOG_LINK = re.compile(r"^\[([^\]]+)\]: (\S+)$", flags=re.MULTILINE)
 
 LICENSE_LINE = (
     "// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 "
@@ -320,6 +322,23 @@ def check_plot_budget(lines: list[str]) -> list[str]:
     return []
 
 
+def changelog_link_problems(text: str, headings: list[str]) -> list[str]:
+    """Headings of the changelog without a link, and an [Unreleased] link that starts at an older version."""
+    links = dict(CHANGELOG_LINK.findall(text))
+    problems = [
+        f"CHANGELOG.md: the heading [{name}] has no link at the end of the file"
+        for name in headings
+        if name not in links
+    ]
+    released = [name for name in headings if name != "Unreleased"]
+    unreleased = links.get("Unreleased")
+    if unreleased and released and not unreleased.endswith(f"/v{released[0]}...HEAD"):
+        problems.append(
+            f"CHANGELOG.md: the link of [Unreleased] must compare v{released[0]} with HEAD"
+        )
+    return problems
+
+
 def check_version(lines: list[str]) -> list[str]:
     problems = []
     declared = next(
@@ -340,15 +359,13 @@ def check_version(lines: list[str]) -> list[str]:
         and f"version-{version}-" not in readme.read_text(encoding="utf-8")
     )
     if CHANGELOG.exists():
-        headings = re.findall(
-            r"^## \[([^\]]+)\]",
-            CHANGELOG.read_text(encoding="utf-8"),
-            flags=re.MULTILINE,
-        )
+        changelog = CHANGELOG.read_text(encoding="utf-8")
+        headings = re.findall(r"^## \[([^\]]+)\]", changelog, flags=re.MULTILINE)
         if not headings:
             problems.append("CHANGELOG.md has no version headings")
         elif version not in headings and headings[0] != "Unreleased":
             problems.append(f"CHANGELOG.md has no entry for {version}")
+        problems.extend(changelog_link_problems(changelog, headings))
     else:
         problems.append("CHANGELOG.md is missing")
     return problems

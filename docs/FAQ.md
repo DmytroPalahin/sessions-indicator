@@ -26,8 +26,9 @@ Asia 00:00 – 08:00, Frankfurt 08:00 – 09:00, London 09:00 – 17:00 and New 
 
 ## I picked my timezone and the hours in the settings did not change
 
-They stay as they are on purpose. *My timezone* does not rewrite the session rows and does not move anything on
-the chart: a session row keeps the local time of its city, which is what keeps it in the right place all year.
+They stay as they are on purpose. *My timezone* does not rewrite the session rows and, with the default settings,
+does not move anything on the chart: a session row keeps the local time of its city, which is what keeps it in
+the right place all year.
 What changes is the hours table, when *⑩ Dashboard → Hours on my clock* is ticked. If you would rather type the
 hours as you see them on your chart, see the next entry.
 
@@ -48,10 +49,11 @@ its own city, and why *My timezone* has to be picked once by hand.
 
 ## What is *My timezone* for?
 
-For two things: the hours table (the *Hours* column when the dashboard is on), and every clock set to `My time`.
-Sessions, killzones and opens are drawn in the right place whatever it is set to, so there is nothing to break
-by leaving it alone. Its default, Paris, is only a starting value: pick your own, and press **Defaults → Save as
-default** if you want TradingView to remember it.
+For three things: the hours table (the *Hours* column when the dashboard is on), every clock set to `My time`,
+and every session row once *Hours are local* is unticked. With the default settings the last two are not in use:
+sessions, killzones and opens are drawn in the right place whatever it is set to, so there is nothing to break by
+leaving it alone. Its default, Paris, is only a starting value: pick your own, and press
+**Defaults → Save as default** if you want TradingView to remember it.
 
 ## How do I see the session hours on my own clock?
 
@@ -61,7 +63,8 @@ dashboard on, the hours are a column of the dashboard instead.
 ## A session is shifted by an hour
 
 - The city of the row is not the one you mean: `Frankfurt` and `London` are an hour apart.
-- The row has the city `My time` and *My timezone* is not the timezone of your chart.
+- The row has the city `My time`, or *Hours are local* is unticked, and *My timezone* is not the timezone of
+  your chart.
 - The city changed its clocks and yours did not, or the other way round — see the next entry.
 
 ## The sessions move on my chart for a few weeks in spring and autumn
@@ -89,22 +92,24 @@ A session starts on the first bar that opens inside the window and ends when the
 1-hour chart a 09:30 start can only be shown from the 10:00 bar, and on a 45-minute chart a session can start or
 end up to 45 minutes late. Its high, its low and its range are then those of the bars in the box, not of the hours
 in the settings. Use a timeframe whose bars open at the start and at the end of the session: 30 minutes or lower
-fits every default. [TIMEFRAMES.md](TIMEFRAMES.md#timeframes-that-do-not-fit) shows the difference in numbers.
+fits every default on a chart whose bars open on the hour and the half hour.
+[TIMEFRAMES.md](TIMEFRAMES.md#timeframes-that-do-not-fit) shows the difference in numbers.
 
 ## The candles got squeezed after I switched on weekly or monthly levels
 
 TradingView fits every line an indicator draws into the price scale. A monthly high far above price therefore
 compresses the candles. Two ways out:
 
-- *⑪ Style → Hide levels farther than, × ADR* — set it to `2` or `3` and distant levels are not drawn;
+- *⑪ Style → Hide levels farther than, × ADR* — set it to `2` or `3` and distant levels of *⑥* and *⑦* are not
+  drawn;
 - right-click the price scale and tick **Scale price chart only** — the scale then ignores all indicators.
 
 ## The level labels are cut off at the right edge
 
 By default a level label sits at the right end of its line — over it, or under it for a low — and that end is
-*① General → Level labels offset, bars* after the last bar (5 by default). The label is complete as long as the right
-margin of the chart is at least that wide; TradingView's default margin is 10 bars. If you made the margin
-narrower, drag the chart to the left or lower the offset.
+one bar more than *① General → Level labels offset, bars* after the last bar: six bars with the default `5`. The
+label is complete as long as the right margin of the chart is at least that wide; TradingView's default margin is
+10 bars. If you made the margin narrower, drag the chart to the left or lower the offset.
 
 With *⑪ Style → Level labels position* set to `After the line` the text follows the line instead. It then needs
 room for the whole text after the line end, which the default margin does not give to longer labels such as
@@ -153,8 +158,8 @@ computed values.
 
 ## The "Avg" column is empty
 
-The average needs at least one completed session on the chart. On timeframes above the session limit there are no
-sessions to average.
+A cell shows `—` when there is nothing to average. The average needs at least one completed session on the
+chart, and on timeframes above the session limit there are no sessions to average.
 
 ## The ranges and the averages change when I switch the timeframe
 
@@ -274,7 +279,7 @@ you open the dialog at least once a day. The list is dropped, and the current ve
 - you sign out of TradingView;
 - you clear the cached data of the TradingView site.
 
-Each browser and the desktop app keep their own copy. Adding your own saved script from *My scripts* gave the
+Each browser and the desktop app keep their own copy. Adding your own saved script from *My scripts* gives the
 newest version at once.
 
 Settings you changed by hand stay as you set them; *Settings → Defaults → Reset settings* brings back the defaults

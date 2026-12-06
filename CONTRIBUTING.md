@@ -11,41 +11,65 @@ Thank you for helping. This guide tells you how to report a problem, propose an 
 | Fix or build something | Open an issue first if the change is larger than a small fix, then send a pull request. |
 | Improve the docs | Send a pull request directly. |
 
-## Development setup
+## Local development
 
-You need a TradingView account (the free plan is enough) and [uv](https://docs.astral.sh/uv/) for the tools.
+### Prerequisites
 
-```bash
-git clone https://github.com/DmytroPalahin/sessions-indicator.git
-```
+- A TradingView account: the free plan is enough. The Pine Editor of TradingView is the only compiler of Pine
+  Script.
+- [uv](https://docs.astral.sh/uv/) for the Python tools (`brew install uv`). The first `uv run` creates the
+  environment in `.venv`, with the Python version of `.python-version` (uv downloads it if it is missing) and the
+  package versions of `uv.lock`: there is nothing to install by hand.
+- GNU Make for the `make` shortcuts (preinstalled on macOS and on most Linux systems). Each shortcut stands for
+  one or a few `uv` commands, listed under [Python tools and uv](#python-tools-and-uv): the repository works
+  without make.
+- For a pull request: git with a [signing key](#signed-commits). The [GitHub CLI](https://cli.github.com/) (`gh`)
+  is optional: the website does the same.
 
-```bash
-cd sessions-indicator
-```
+### First run, step by step
 
-```bash
-uv sync
-```
+Every command, in the order to run it, with what a successful run prints. All of them run from the repository
+root.
 
-`uv sync` installs the Python version named in `.python-version` (3.12) and the tools pinned in `uv.lock` into
-`.venv`.
-Then:
+#### Once
 
-```bash
-uv run tools/check.py
-```
-
-The check script uses the standard library only, so `python3 tools/check.py` works without uv as well.
-
-The loop while developing:
-
-1. Edit [src/custom_sessions_indicator.pine](src/custom_sessions_indicator.pine) in your editor.
-2. Run `uv run tools/check.py`.
-3. Paste the file into the TradingView Pine Editor and press **Add to chart**.
-4. Walk through the relevant rows of [docs/TESTING.md](docs/TESTING.md).
+| Step | Command | What it does | What to expect |
+| :---: | --- | --- | --- |
+| 1 | `git clone https://github.com/DmytroPalahin/sessions-indicator.git`, then `cd sessions-indicator` | copies the repository | the folder `sessions-indicator` |
+| 2 | `make help` | lists every command | the list; nothing runs |
+| 3 | `uv sync` | creates `.venv`: Python and the packages of `uv.lock`. Optional: the first `make` does the same | `Resolved … packages`, then the packages it installs |
+| 4 | `make hooks` | installs the git hooks: before each commit, git checks the files of the commit (see [Pre-commit hooks](#pre-commit-hooks)) | `pre-commit installed at .git/hooks/pre-commit`, then one `Passed` line per hook |
 
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before the first change. It is short and it explains why the code
 looks the way it does.
+
+#### After every change of the indicator
+
+| Step | Command | What it does | What to expect |
+| :---: | --- | --- | --- |
+| 5 | edit [src/custom_sessions_indicator.pine](src/custom_sessions_indicator.pine) | the indicator is this one file | — |
+| 6 | `make check` | the static checks of the Pine source and of the documentation | one `ok` line per check, then `All 12 checks passed` |
+| 7 | paste the file into the Pine Editor of TradingView, then **Add to chart** | the compiler of TradingView reads it | no errors and no warnings |
+| 8 | the relevant rows of [docs/TESTING.md](docs/TESTING.md) | the behaviour on real charts | every row as its *Expected* column says |
+| 9 | a branch, `git commit`, `git push`, a pull request ([the six steps](#branch-and-tag-rules)) | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 6 and 10 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request |
+
+#### After a change of the Python tools (`tools/`, `tests/`)
+
+| Step | Command | What it does | What to expect |
+| :---: | --- | --- | --- |
+| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `63 passed` |
+| 11 | `uv run ruff check --fix tools tests` | only if step 10 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
+| 12 | `uv run ruff format tools tests` | only if step 10 reports a file to reformat | `1 file reformatted, 4 files left unchanged` |
+| 13 | `make` | once more before the commit: steps 6 and 10 in one command | as in steps 6 and 10 |
+
+#### When needed
+
+| Command | What it does | What to expect |
+| --- | --- | --- |
+| `make cover` | the unit tests, with the coverage of `tools/` | `63 passed`, and a table with the `Cover` percentage and the `Missing` lines |
+| `make clean` | deletes the caches and reports of the tools; `.venv` stays | the two commands it runs |
+
+A check that fails names the file and the line to look at; a missing tool gives a line that starts with `error:`.
 
 ## Code style
 
@@ -87,36 +111,74 @@ with these project rules.
 - Count your drawings. The budget is 500 lines, 500 labels and 500 boxes for the whole script.
 - Print text in `inkOf(colour)`, not in the colour itself, so it stays readable on light and dark charts.
 
-## Python tools
+## Python tools and uv
 
-The only Python in the repository is [tools/check.py](tools/check.py) and its tests in
-[tests/test_check.py](tests/test_check.py). When you change either, run:
+The only Python in the repository is [tools/check.py](tools/check.py), the check script of the indicator, and the
+tests of [tests/](tests). They form a [uv](https://docs.astral.sh/uv/) project. Four things describe it:
 
-```bash
-uv run ruff check tools tests
-```
+| File | Role | In git |
+| --- | --- | :---: |
+| `pyproject.toml` | the `dev` tools (Ruff, ty, pytest, pre-commit, zizmor, shellcheck) and their settings; the check script itself needs no package | yes |
+| `uv.lock` | the exact version of every package, written by uv: never edited by hand | yes |
+| `.python-version` | the Python version of the environment (3.12) | yes |
+| `.venv/` | the environment itself: Python and the installed packages | no |
 
-```bash
-uv run ruff format tools tests
-```
+Every command runs from the repository root. `uv run` first brings `.venv` in line with `uv.lock` (it creates it
+the first time), then runs the command in it: there is no environment to activate.
 
-```bash
-uv run ty check
-```
+### `make` commands
 
-```bash
-uv run pytest
-```
+Each command of `make` is a shortcut for uv commands: day to day, `make` is enough. Only `make hooks` may modify a
+file: when a hook repairs one.
 
+| `make` command | What it runs |
+| --- | --- |
+| `make check` | `uv run tools/check.py` |
+| `make test` | `uv run ruff check tools tests`, then `uv run ruff format --check tools tests`, then `uv run ty check`, then `uv run pytest -q` |
+| `make` | `make check`, then `make test` |
+| `make cover` | `uv run pytest -q --cov` |
+| `make hooks` | `uv run pre-commit install`, then `uv run pre-commit run --all-files` |
+| `make clean` | deletes `.pytest_cache`, `.ruff_cache`, `.coverage`, `htmlcov` and the `__pycache__` folders |
+| `make help` | lists these commands |
+
+### uv commands without a `make` shortcut
+
+These are run directly, when the case in the second column comes up. Those marked **writes** modify files of the
+repository.
+
+| Command | When | What to expect |
+| --- | --- | --- |
+| `uv sync` | first use, or after a pull that changed `uv.lock`. Optional: `uv run` does the same | `Resolved … packages`, then the packages installed, or `Checked … packages` when nothing was missing |
+| `uv run ruff check --fix tools tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
+| `uv run ruff format tools tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 4 files left unchanged` |
+| `uv run ty check` | the types alone | `All checks passed!` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `63 passed` |
+| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 58 deselected` |
+| `python3 tools/check.py` | the check script on a machine without uv: it uses the standard library only | as `make check` |
+| `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
+| `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
+| `uv run python --version` | which Python the environment uses | `Python 3.12.x` |
+| `uv tree --depth 1` | the packages of the project and their versions | a tree: `ruff v0.17.6 (group: dev)`... |
+| `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
+| `uv lock --upgrade` | newer versions of every package (`uv lock --upgrade-package ruff`: of one) | **writes** `uv.lock`: one `Updated <package> v… -> v…` line per package |
+| `uv add --dev <package>` | a new development tool (`uv remove --dev <package>`: the opposite) | **writes** `pyproject.toml` and `uv.lock` |
+| `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense) | `.venv` is created again from `uv.lock` |
+
+### Rules of the tools
+
+- `ruff check` only reports: `make test` and CI never modify a file. `ruff check --fix` repairs what is safe (the
+  `ruff-check` hook runs it that way).
 - The settings of Ruff, ty, pytest and coverage are in `pyproject.toml`. Its rules are those of my uv template,
   the same in every Python project of mine and in my editor: they are not adapted here. An exception for one line
   is written on that line, with its reason.
 - Types are written out: every function has typed arguments and a typed return (the `ANN` rules of Ruff), and ty
   checks them. A warning of ty fails the check.
-- pytest turns every warning into an error. `uv run pytest --cov` adds the coverage of `tools/`, with the lines
-  that no test runs.
+- pytest turns every warning into an error.
 - The script writes its output with `say()`: the Ruff rules keep `print` for tests.
 - A new check comes with tests: one input that passes and one for every problem it can report.
+- The tests of [tests/test_rulesets.py](tests/test_rulesets.py) and
+  [tests/test_workflows.py](tests/test_workflows.py) read the files of `.github/`: the rulesets and the workflow
+  must name the same job, and every action must be pinned to a commit.
 - CI runs the same commands on every pull request.
 
 [Dependabot](.github/dependabot.yml) looks for new versions on the first day of each month: of the GitHub Actions

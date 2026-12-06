@@ -27,8 +27,8 @@ cd sessions-indicator
 uv sync
 ```
 
-`uv sync` installs the Python version named in `.python-version` (3.12, the only one `pyproject.toml` allows) and
-the tools pinned in `uv.lock` into `.venv`.
+`uv sync` installs the Python version named in `.python-version` (3.12) and the tools pinned in `uv.lock` into
+`.venv`.
 Then:
 
 ```bash
@@ -93,20 +93,31 @@ The only Python in the repository is [tools/check.py](tools/check.py) and its te
 [tests/test_check.py](tests/test_check.py). When you change either, run:
 
 ```bash
-uv run ruff check
+uv run ruff check tools tests
 ```
 
 ```bash
-uv run ruff format
+uv run ruff format tools tests
+```
+
+```bash
+uv run ty check
 ```
 
 ```bash
 uv run pytest
 ```
 
-The settings of ruff, pytest and coverage are in `pyproject.toml`. The script writes its output with `say()`:
-the ruff rules keep `print` for tests. A new check comes with tests: one input that
-passes and one for every problem it can report. CI runs the same commands on every push and pull request.
+- The settings of Ruff, ty, pytest and coverage are in `pyproject.toml`. Its rules are those of my uv template,
+  the same in every Python project of mine and in my editor: they are not adapted here. An exception for one line
+  is written on that line, with its reason.
+- Types are written out: every function has typed arguments and a typed return (the `ANN` rules of Ruff), and ty
+  checks them. A warning of ty fails the check.
+- pytest turns every warning into an error. `uv run pytest --cov` adds the coverage of `tools/`, with the lines
+  that no test runs.
+- The script writes its output with `say()`: the Ruff rules keep `print` for tests.
+- A new check comes with tests: one input that passes and one for every problem it can report.
+- CI runs the same commands on every pull request.
 
 [Dependabot](.github/dependabot.yml) looks for new versions on the first day of each month: of the GitHub Actions
 in the workflow and of the tools pinned in `uv.lock`. It opens one pull request for the actions and one for the

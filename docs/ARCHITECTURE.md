@@ -261,14 +261,14 @@ a bar's high and low only ever widen.
 
 The engine reports events on every bar: zones that started or ended, session levels that broke, previous highs and
 lows that broke, opening range breakouts. An alerts module that turned them into `alertcondition()` entries and
-`alert()` messages was built and tried on a live chart, then left out of the first release to keep it focused. It
-lives on the `feature/alerts` branch. The event outputs stay in the engine, so bringing alerts back means adding one
+`alert()` messages was built and tried on a live chart, then left out of the first release to keep it focused. The
+commit [`2a83708`](https://github.com/DmytroPalahin/sessions-indicator/tree/2a83708), in the history of `main`, holds it. The event outputs stay in the engine, so bringing alerts back means adding one
 region and one group of inputs, and naming the alerts in the conditions of the pipeline (decision 15).
 
 ## Parked: session VWAP
 
 A VWAP that restarts at each session, day, week or month, with optional bands, was part of versions 1.0 to 1.4.
-It is taken out for now and lives on the `feature/vwap` branch. It needs nothing from the engine but the list of
+It is taken out for now; the tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) holds the code. It needs nothing from the engine but the list of
 sessions that started on the bar, which `runZones` still returns, so bringing it back means one group of inputs,
 one step in the pipeline and three plots.
 

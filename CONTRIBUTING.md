@@ -181,6 +181,48 @@ repository.
   must name the same job, and every action must be pinned to a commit.
 - CI runs the same commands on every pull request.
 
+## Pre-commit hooks
+
+```sh
+make hooks                           # once per clone: install the hooks, then run them on every file
+uv run pre-commit run --all-files    # every hook on every file
+git commit --no-verify               # one commit without the hooks
+uv run pre-commit uninstall          # git no longer runs them
+```
+
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) lists what git runs before each commit, on the files of the
+commit:
+
+| Hook | What it checks | Repairs the file |
+| --- | --- | :---: |
+| `check-yaml`, `check-toml`, `check-json` | the syntax of the workflow, the issue forms, `dependabot.yml`, `pyproject.toml` and the rulesets | no |
+| `check-merge-conflict`, `check-case-conflict` | a `<<<<<<<` left in a file; two names that differ only by case (one file on macOS) | no |
+| `check-added-large-files` | a new file over 1 MB (the pictures of `docs/images/` weigh up to 330 kB) | no |
+| `detect-private-key` | a private key (SSH, TLS) | no |
+| `end-of-file-fixer`, `trailing-whitespace` | one newline at the end of a file, no space at the end of a line (in Markdown, two spaces are a line break and stay); never in the Pine source | yes |
+| `actionlint` | the workflow, when the commit has it: its syntax, its expressions (`${{ … }}`), the names of the jobs it waits for, and the shell of its `run` steps, read by shellcheck | no |
+| `indicator` | the checks of `make check`, when the commit has the Pine source, the check script, a Markdown file or a file of `docs/` | no |
+| `ruff-check`, `ruff-format` | lint and formatting of `tools/` and `tests/`, with the Ruff of `uv.lock` | yes |
+| `ty` | the types of `tools/` and `tests/`, when the commit has one of their files, `pyproject.toml` or `uv.lock` | no |
+| `pytest` | the unit tests, when the commit has a file of `tools/` or `tests/`, a workflow, a ruleset, `pyproject.toml` or `uv.lock` | no |
+| `zizmor` | the security of the workflow, of `dependabot.yml` and of `.pre-commit-config.yaml`: an action called by tag, a token left in `.git/config`, permissions wider than needed, an expression injected into a script | no |
+
+- A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the
+  change with `git diff`, `git add` the file and commit again.
+- No hook modifies the Pine source: the indicator changes by hand only. The two hooks that repair files skip
+  `*.pine`; the `indicator` hook reports a tab, a trailing space or a missing final newline, and the fix is made in
+  the editor.
+- The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at
+  the `rev` written in the file. The check script, Ruff, ty and pytest run with `uv run`, so the hooks, `make` and
+  CI use the same versions.
+- [actionlint](https://github.com/rhysd/actionlint) has a `rev` of its own: pre-commit builds it with Go at its
+  first run, and downloads Go when the machine has none. [zizmor](https://docs.zizmor.sh/) and shellcheck are
+  packages of `uv.lock`. actionlint starts through `uv run`, so it finds that shellcheck.
+- A finding of zizmor that is accepted keeps a comment on the line it points to, with the reason next to it:
+  `# zizmor: ignore[<rule>]`. None is in place today.
+- The first run of the hooks takes a minute or two: pre-commit downloads the two projects above and builds
+  actionlint. Later runs take a few seconds.
+
 [Dependabot](.github/dependabot.yml) looks for new versions on the first day of each month: of the GitHub Actions
 in the workflow and of the tools pinned in `uv.lock`. It opens one pull request for the actions and one for the
 tools, CI runs on each, and a maintainer merges it.

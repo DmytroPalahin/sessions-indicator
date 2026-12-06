@@ -156,6 +156,7 @@ To type the hours as you see them on your chart, untick *Hours are local* under 
 | [docs/FAQ.md](docs/FAQ.md) | fix "nothing is drawn" or "sessions are an hour off" |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | understand or change the code |
 | [docs/TESTING.md](docs/TESTING.md) | test a change before sending it |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | set up the tools, send a change, or see how the checks and the releases of the repository work |
 | [docs/PUBLISHING.md](docs/PUBLISHING.md) | publish a release on TradingView |
 | [CHANGELOG.md](CHANGELOG.md) | see what changed between versions |
 | [SUPPORT.md](SUPPORT.md) | ask a question or report a problem |
@@ -218,7 +219,8 @@ Have an idea? [Open a feature request](https://github.com/DmytroPalahin/sessions
 
 ## Contributing and support
 
-Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): every change, mine
+included, goes through an issue and a pull request, and `make` runs the checks that CI runs.
 For help see [SUPPORT.md](SUPPORT.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License

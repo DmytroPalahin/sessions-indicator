@@ -162,6 +162,7 @@ La documentation détaillée est rédigée en anglais.
 | [docs/FAQ.md](docs/FAQ.md) | régler « rien ne s'affiche » ou « les sessions sont décalées d'une heure » |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | comprendre ou modifier le code |
 | [docs/TESTING.md](docs/TESTING.md) | tester une modification avant de l'envoyer |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | installer les outils, envoyer une modification, ou voir comment fonctionnent les vérifications et les versions du dépôt |
 | [docs/PUBLISHING.md](docs/PUBLISHING.md) | publier une version sur TradingView |
 | [CHANGELOG.md](CHANGELOG.md) | voir ce qui a changé d'une version à l'autre |
 | [SUPPORT.md](SUPPORT.md) | poser une question ou signaler un problème |
@@ -233,7 +234,9 @@ Une idée ? [Ouvrez une demande de fonctionnalité](https://github.com/DmytroPal
 ## Contribution et support
 
 Les rapports de bugs, les idées et les pull requests sont les bienvenus. Commencez par
-[CONTRIBUTING.md](CONTRIBUTING.md). Pour obtenir de l'aide, voyez [SUPPORT.md](SUPPORT.md). Merci de respecter le
+[CONTRIBUTING.md](CONTRIBUTING.md) : chaque modification, les miennes comprises, passe par une issue et une pull
+request, et `make` lance les vérifications que lance la CI. Pour obtenir de l'aide, voyez
+[SUPPORT.md](SUPPORT.md). Merci de respecter le
 [Code de conduite](CODE_OF_CONDUCT.md).
 
 ## Licence

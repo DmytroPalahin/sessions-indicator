@@ -160,6 +160,7 @@ TradingView не сообщает индикатору, какой часово�
 | [docs/FAQ.md](docs/FAQ.md) | что делать, если ничего не рисуется или сессии сдвинуты на час |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | как устроен код |
 | [docs/TESTING.md](docs/TESTING.md) | как проверить изменение |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | настроить инструменты, отправить изменение, узнать, как устроены проверки и релизы репозитория |
 | [docs/PUBLISHING.md](docs/PUBLISHING.md) | как опубликовать релиз на TradingView |
 | [CHANGELOG.md](CHANGELOG.md) | что менялось между версиями |
 | [SUPPORT.md](SUPPORT.md) | где задать вопрос или сообщить о проблеме |
@@ -223,7 +224,8 @@ TradingView не сообщает индикатору, какой часово�
 
 ## Участие и поддержка
 
-Сообщения об ошибках, идеи и pull request приветствуются. Начните с [CONTRIBUTING.md](CONTRIBUTING.md).
+Сообщения об ошибках, идеи и pull request приветствуются. Начните с [CONTRIBUTING.md](CONTRIBUTING.md): каждое
+изменение, включая мои, проходит через issue и pull request, а `make` запускает те же проверки, что и CI.
 Где получить помощь, написано в [SUPPORT.md](SUPPORT.md). Пожалуйста, соблюдайте
 [Code of Conduct](CODE_OF_CONDUCT.md).
 

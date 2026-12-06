@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*.*.*"] # a version tag starts the Release job, after the checks
   pull_request: # every pull request, without path filters: the ruleset of
     branches: [main] # main requires the CI job below, which must report on each one
   workflow_dispatch: # manual run from the Actions tab
@@ -10,43 +11,78 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
+env:
+  UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
+  SOURCE: src/custom_sessions_indicator.pine
+
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Static checks
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 1 — The indicator: static checks of the Pine source and of the documentation
+  # ─────────────────────────────────────────────────────────────────────────────
+  indicator:
+    name: "📈 Indicator"
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # the token of the run does not stay in .git/config
+
       - name: Install uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
-      # uv reads the Python version from .python-version and the tools from uv.lock.
-      - name: Install the tools
-        run: uv sync --locked
-      - name: Lint the Python tools
-        run: uv run ruff check --no-fix tools tests
-      - name: Check the formatting of the Python tools
-        run: uv run ruff format --check tools tests
-      - name: Check the types of the Python tools
-        run: uv run ty check
-      - name: Test the check script
-        run: uv run pytest
-      - name: Check the indicator source
-        run: uv run tools/check.py
 
-  # One result for the whole run: the check required to merge into main
+      - name: Check the Pine source and the documentation
+        run: make check
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 2 — Python tools (tools/): pre-commit hooks; lint, formatting, types and unit tests
+  # ─────────────────────────────────────────────────────────────────────────────
+  tools:
+    name: "🐍 Tools"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+
+      - name: Pre-commit hooks, on every file
+        env:
+          # indicator: run by the job above; the others: run by make test, the next step
+          SKIP: indicator,ruff-check,ruff-format,ty,pytest
+          # with a token, zizmor also asks GitHub: a known vulnerability in an action, a
+          # commit hash that is not of the repository of the action
+          GH_TOKEN: ${{ github.token }}
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+
+      - name: Lint, formatting, types and unit tests
+        run: make test
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 3 — One result for the whole run: the check required to merge into main
+  # ─────────────────────────────────────────────────────────────────────────────
   ci:
     name: "CI" # named in .github/rulesets/main.json: both change together
-    needs: [check]
+    needs: [indicator, tools]
     if: always() # also when a job above failed or was cancelled
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - name: Every job above passed
         env:
@@ -59,3 +95,74 @@ jobs:
               exit 1
             fi
           done
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 4 — Create the GitHub Release (only on git tag push: v*.*.*)
+  # ─────────────────────────────────────────────────────────────────────────────
+  release:
+    name: "🚀 Release" # static: GitHub does not evaluate expressions in the name of a skipped job
+    needs: [indicator, tools] # no release when a check of the run failed
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write # creates the release and uploads the Pine source
+
+    env:
+      # the page of the indicator, linked under the notes; the tests compare it with README.md
+      TRADINGVIEW: https://www.tradingview.com/script/aK5XyDPb-Sessions-Killzones-Opening-Range-and-Dashboard-with-Auto-DST/
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      - name: Check that the tag names the version of the script
+        run: |
+          # the tag vX.Y.Z belongs on a commit whose Pine source declares VERSION = "X.Y.Z"
+          version=$(sed -n 's/^const string VERSION *= *"\([0-9.]*\)".*/\1/p' "$SOURCE")
+          echo "tag: $GITHUB_REF_NAME, VERSION in the script: $version"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error file=$SOURCE::The tag is $GITHUB_REF_NAME, but the script declares VERSION $version"
+            exit 1
+          fi
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          # section "## [X.Y.Z] - <date>" of CHANGELOG.md (the tag without its "v"), up to the
+          # next "## [" heading, without the empty lines at its start and at its end
+          awk -v version="${GITHUB_REF_NAME#v}" '
+            index($0, "## [" version "]") == 1 { on = 1; next }
+            on && /^## \[/                     { exit }
+            on && /^[ \t]*$/                   { gap = gap "\n"; next }
+            on                                 { printf "%s%s\n", (seen ? gap : ""), $0; gap = ""; seen = 1 }
+          ' CHANGELOG.md > changes.md
+          if ! grep -q '[^[:space:]]' changes.md; then
+            echo "See [CHANGELOG.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)." > changes.md
+          fi
+          # the release before this one, for the link that compares the two; none on the first
+          previous=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          {
+            cat changes.md
+            echo
+            echo "**On TradingView:** $TRADINGVIEW"
+            if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
+              echo
+              echo "**Full changelog:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...$GITHUB_REF_NAME"
+            fi
+          } > notes.md
+          cat notes.md
+
+      # `gh`, the GitHub CLI of the runner, publishes the release: no third-party action runs
+      # in this job, the only one that can write. With a file, gh creates a draft, uploads
+      # it, then publishes it: a failed upload leaves no release. It refuses a tag that
+      # already has a release.
+      - name: Create GitHub Release
+        run: |
+          # --verify-tag: gh stops when the tag is not on GitHub, and never creates one
+          gh release create "$GITHUB_REF_NAME" "$SOURCE" \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

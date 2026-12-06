@@ -2,14 +2,24 @@
 
 Thank you for helping. This guide tells you how to report a problem, propose an idea and send a change.
 
+Its first sections are for everyone who wants to change the indicator. From
+[Python tools and uv](#python-tools-and-uv) on, it is the manual of the repository: how its checks, its rules and
+its releases work. It doubles as my own checklist.
+
+**Contents:** [Ways to contribute](#ways-to-contribute) · [Local development](#local-development) ·
+[Code style](#code-style) · [Screenshots](#screenshots) · [Commits](#commits) · [Pull requests](#pull-requests) ·
+[Python tools and uv](#python-tools-and-uv) · [Pre-commit hooks](#pre-commit-hooks) · [Automation](#automation) ·
+[Branch and tag rules](#branch-and-tag-rules) · [Security settings](#security-settings) ·
+[Dependencies](#dependencies) · [Changelog and releases](#changelog-and-releases) · [License](#license)
+
 ## Ways to contribute
 
 | You want to | Do this |
 | ------------- | --------- |
 | Report a bug | [Open a bug report](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose). Include the symbol, the timeframe and a screenshot. |
 | Propose a feature | [Open a feature request](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose). Describe the trading need first, the solution second. |
-| Fix or build something | Open an issue first if the change is larger than a small fix, then send a pull request. |
-| Improve the docs | Send a pull request directly. |
+| Fix or build something | Open an issue first, so the idea is discussed before the work, then send a pull request that closes it. |
+| Improve the docs | A typo or a broken link: a pull request is enough. Anything larger: an issue first. |
 
 ## Local development
 
@@ -110,6 +120,66 @@ with these project rules.
 - Respect the timeframe gates: if a module cannot be right on a timeframe, it must draw nothing.
 - Count your drawings. The budget is 500 lines, 500 labels and 500 boxes for the whole script.
 - Print text in `inkOf(colour)`, not in the colour itself, so it stays readable on light and dark charts.
+
+## Screenshots
+
+The pictures in the READMEs and in `docs/SETTINGS.md` live in [docs/images](docs/images). Retake them when a
+change alters what they show.
+
+- Use a chart with this indicator only: no other indicators, no drawings, the light theme.
+- Symbol `OANDA:EURUSD`: 15 minutes for the session pictures and the dashboard, 5 minutes for killzones, the
+  opening range and the initial balance.
+- Keep TradingView's default right margin, so the pictures show what a new user sees.
+- Take the picture with TradingView's own snapshot (the camera icon → *Download image*), so the symbol, the
+  timeframe and the time are part of it.
+- Keep the file names, and name the settings you switched on in the caption.
+
+## Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<emoji> <type>(<scope>): <summary in the imperative, lower case, no full stop>
+```
+
+Every commit starts with the emoji of its type, so the history can be read at a glance:
+
+| Emoji | Type | Use it for |
+| ------- | ------ | ----------- |
+| ✨ | `feat` | a new module or setting |
+| 🐛 | `fix` | a bug fix |
+| ⚡ | `perf` | the same result with less work |
+| ♻️ | `refactor` | a change that neither fixes a bug nor adds a feature |
+| 📝 | `docs` | documentation only |
+| ✅ | `test` | tests only |
+| 👷 | `ci`, `build` | the workflow or the check script; `build` is a new version of a pinned tool |
+| 🔧 | `chore` | repository housekeeping |
+| 🚀 | `chore(release)` | a release commit |
+
+One emoji per commit; a breaking change adds 💥 after it. Commits made before 2026-11-27 have none, and the
+history is not rewritten for it.
+
+Scopes are the modules: `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `vwap`, `dashboard`,
+`alerts`, `style`.
+
+Examples: `✨ feat(killzones): add a sixth slot`, `🐛 fix(levels): keep the label when a level is faded`.
+
+## Pull requests
+
+Every change reaches `main` through a pull request, the maintainer's included: see
+[Branch and tag rules](#branch-and-tag-rules). A change of the maintainer always starts as an issue; a contributor
+may skip the issue for a small fix.
+
+- Branch from `main`. Name the branch `<type>/<what>`, with a type of [Commits](#commits): `feat/…`, `fix/…`,
+  `docs/…`, `ci/…`.
+- Keep one topic per pull request, and link its issue in the description: `Closes #12`.
+- Update `CHANGELOG.md` under **Unreleased** when the indicator changes. A change of the documentation, the
+  tools or CI is not listed there.
+- Update `docs/SETTINGS.md` when you add or change an input.
+- Change `README.ru.md` and `README.fr.md` together with `README.md`. The check script compares their sections,
+  pictures and links with the English file.
+- Attach before / after screenshots for anything visible.
+- Fill in the pull request template, including the test rows you ran.
 
 ## Python tools and uv
 
@@ -255,91 +325,6 @@ The checks of the repository run in three places, each one a safety net for the 
 - The update on TradingView is not automated: TradingView offers no interface for it.
   [docs/PUBLISHING.md](docs/PUBLISHING.md) lists its steps.
 
-## Dependencies
-
-The repository depends on three kinds of things, each pinned and updated in its own place:
-
-| Kind | What | Pinned in | Updated with |
-| --- | --- | --- | --- |
-| Tools | uv and GNU Make; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `setup-uv` and, for make and `gh`, the image of the runner | `brew upgrade uv`; GitHub updates the image of the runner |
-| Python packages | the `dev` tools: Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck. The check script itself needs none | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
-| GitHub Actions and hooks | the actions of the workflow, the general pre-commit hooks, actionlint | the workflow (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
-
-- The indicator itself has nothing to pin: it imports no library, and TradingView compiles it as the version of
-  Pine Script named on its first lines (`//@version=6`).
-- Add or remove a development tool with `uv add --dev <package>` or `uv remove --dev <package>`: uv writes
-  `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand.
-- Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a
-  different environment on another machine.
-- CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches
-  `pyproject.toml` (`uv lock --check` tells the same locally).
-- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when
-  `dependabot.yml` itself changes on `main`. It proposes a version once it is 7 days old (`cooldown`; 3 days
-  without the option): a compromised release is usually withdrawn sooner. A dependency with a known vulnerability
-  does not wait, for these dates or for that week ([Security settings](#security-settings)). Its commits follow
-  the [convention](#commits): `👷 build(deps): bump …`. CI checks it like any other change. Merge it once its
-  checks are green.
-- To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make`, then commit `uv.lock`
-  (`👷 build(deps): upgrade the Python tools`).
-
-## Screenshots
-
-The pictures in the READMEs and in `docs/SETTINGS.md` live in [docs/images](docs/images). Retake them when a
-change alters what they show.
-
-- Use a chart with this indicator only: no other indicators, no drawings, the light theme.
-- Symbol `OANDA:EURUSD`: 15 minutes for the session pictures and the dashboard, 5 minutes for killzones, the
-  opening range and the initial balance.
-- Keep TradingView's default right margin, so the pictures show what a new user sees.
-- Take the picture with TradingView's own snapshot (the camera icon → *Download image*), so the symbol, the
-  timeframe and the time are part of it.
-- Keep the file names, and name the settings you switched on in the caption.
-
-## Commits
-
-Use [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-<emoji> <type>(<scope>): <summary in the imperative, lower case, no full stop>
-```
-
-Every commit starts with the emoji of its type, so the history can be read at a glance:
-
-| Emoji | Type | Use it for |
-| ------- | ------ | ----------- |
-| ✨ | `feat` | a new module or setting |
-| 🐛 | `fix` | a bug fix |
-| ⚡ | `perf` | the same result with less work |
-| ♻️ | `refactor` | a change that neither fixes a bug nor adds a feature |
-| 📝 | `docs` | documentation only |
-| ✅ | `test` | tests only |
-| 👷 | `ci`, `build` | the workflow or the check script; `build` is a new version of a pinned tool |
-| 🔧 | `chore` | repository housekeeping |
-| 🚀 | `chore(release)` | a release commit |
-
-One emoji per commit; a breaking change adds 💥 after it. Commits made before 2026-11-27 have none, and the
-history is not rewritten for it.
-
-Scopes are the modules: `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `vwap`, `dashboard`,
-`alerts`, `style`.
-
-Examples: `✨ feat(killzones): add a sixth slot`, `🐛 fix(levels): keep the label when a level is faded`.
-
-## Pull requests
-
-Every change, the maintainer's included, starts as an issue and reaches `main` through a pull request: see
-[Branch and tag rules](#branch-and-tag-rules).
-
-- Branch from `main`. Name the branch `<type>/<what>`, with a type of [Commits](#commits): `feat/…`, `fix/…`,
-  `docs/…`, `ci/…`.
-- Keep one topic per pull request, and link its issue in the description: `Closes #12`.
-- Update `CHANGELOG.md` under **Unreleased**.
-- Update `docs/SETTINGS.md` when you add or change an input.
-- Change `README.ru.md` and `README.fr.md` together with `README.md`. The check script compares their sections,
-  pictures and links with the English file.
-- Attach before / after screenshots for anything visible.
-- Fill in the pull request template, including the test rows you ran.
-
 ## Branch and tag rules
 
 Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-other-features-in-your-repository/managing-rulesets/about-rulesets)
@@ -470,6 +455,33 @@ gh api -X PATCH repos/DmytroPalahin/sessions-indicator -f "security_and_analysis
 gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
 gh api -X PUT repos/DmytroPalahin/sessions-indicator/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 ```
+
+## Dependencies
+
+The repository depends on three kinds of things, each pinned and updated in its own place:
+
+| Kind | What | Pinned in | Updated with |
+| --- | --- | --- | --- |
+| Tools | uv and GNU Make; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `setup-uv` and, for make and `gh`, the image of the runner | `brew upgrade uv`; GitHub updates the image of the runner |
+| Python packages | the `dev` tools: Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck. The check script itself needs none | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
+| GitHub Actions and hooks | the actions of the workflow, the general pre-commit hooks, actionlint | the workflow (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+
+- The indicator itself has nothing to pin: it imports no library, and TradingView compiles it as the version of
+  Pine Script named on its first lines (`//@version=6`).
+- Add or remove a development tool with `uv add --dev <package>` or `uv remove --dev <package>`: uv writes
+  `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand.
+- Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a
+  different environment on another machine.
+- CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches
+  `pyproject.toml` (`uv lock --check` tells the same locally).
+- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when
+  `dependabot.yml` itself changes on `main`. It proposes a version once it is 7 days old (`cooldown`; 3 days
+  without the option): a compromised release is usually withdrawn sooner. A dependency with a known vulnerability
+  does not wait, for these dates or for that week ([Security settings](#security-settings)). Its commits follow
+  the [convention](#commits): `👷 build(deps): bump …`. CI checks it like any other change. Merge it once its
+  checks are green.
+- To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make`, then commit `uv.lock`
+  (`👷 build(deps): upgrade the Python tools`).
 
 ## Changelog and releases
 

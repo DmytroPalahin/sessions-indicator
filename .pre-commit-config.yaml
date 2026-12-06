@@ -1,0 +1,79 @@
+# Checks that git runs before each commit, on the files of the commit. `make hooks` installs
+# them once per clone; CI runs them on every file of the repository.
+#
+# A hook that repairs a file (Ruff, end of file, trailing spaces) stops the commit: look at
+# the change, `git add` it and commit again. `git commit --no-verify` skips the hooks.
+# No hook modifies the Pine source: the indicator changes by hand only.
+
+minimum_pre_commit_version: "4.7.0"
+
+repos:
+  # General checks of the pre-commit project. Dependabot updates `rev`.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml                     # workflows, issue forms, dependabot.yml, this file
+      - id: check-toml                     # pyproject.toml
+      - id: check-json                     # the rulesets of .github/rulesets/
+      - id: check-merge-conflict           # <<<<<<< left in a file
+      - id: check-case-conflict            # readme.md and README.md: one file on macOS
+      - id: check-added-large-files
+        args: [--maxkb=1024]               # the pictures of docs/images/ weigh up to 330 kB
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: \.pine$
+      - id: trailing-whitespace
+        exclude: \.pine$
+        args: [--markdown-linebreak-ext=md]  # two spaces at the end of a Markdown line: a line break
+
+  # actionlint: the syntax and the expressions of the workflows, and the shell of their `run`
+  # steps. pre-commit builds it with Go, and downloads Go when the machine has none;
+  # Dependabot updates `rev`. Started through `uv run`, it finds the shellcheck of uv.lock:
+  # the same version of shellcheck reads the `run` steps on this machine and in CI.
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        name: actionlint (syntax, expressions and shell of the workflows)
+        entry: uv run --quiet actionlint
+
+  # The check script, Ruff, ty and pytest with the versions of uv.lock, as `make check`,
+  # `make test` and CI run them; zizmor with the version of uv.lock too.
+  - repo: local
+    hooks:
+      - id: indicator
+        name: indicator (static checks of the Pine source and of the documentation)
+        entry: uv run --quiet tools/check.py
+        language: unsupported
+        files: ^(src/|docs/|tools/check\.py$|.*\.md$)
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check (fixes what is safe)
+        entry: uv run --quiet ruff check --fix
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --quiet ruff format
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ty
+        name: ty check (types)
+        entry: uv run --quiet ty check
+        language: unsupported
+        files: ^(tools/|tests/|pyproject\.toml$|uv\.lock$)
+        pass_filenames: false
+      - id: pytest
+        name: pytest (unit tests of the check script, rulesets, workflows)
+        entry: uv run --quiet pytest -q
+        language: unsupported
+        files: ^(tools/|tests/|\.github/(rulesets|workflows)/|pyproject\.toml$|uv\.lock$)
+        pass_filenames: false
+      - id: zizmor
+        name: zizmor (security of the workflows, dependabot.yml and this file)
+        entry: uv run --quiet zizmor --no-progress .
+        language: unsupported
+        files: ^(\.github/(workflows/|dependabot\.yml$)|\.pre-commit-config\.yaml$|pyproject\.toml$|uv\.lock$)
+        pass_filenames: false

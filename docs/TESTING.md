@@ -6,11 +6,12 @@ manual matrix on real charts.
 ## 1. Static checks
 
 ```bash
-uv run tools/check.py
+make check
 ```
 
-The script needs only the Python standard library, so `python3 tools/check.py` works too. CI runs it on every push
-and pull request. It checks:
+`make check` runs `uv run tools/check.py`. The script needs only the Python standard library, so
+`python3 tools/check.py` works too. A git hook runs it before each commit that touches the source or the
+documentation, and CI runs it on every pull request. It checks:
 
 - the license header, `//@version=6` and the `indicator()` call;
 - the short title length (TradingView allows 10 characters);
@@ -26,9 +27,10 @@ and pull request. It checks:
 
 The check script has tests of its own in `tests/test_check.py`: every check is run on input that passes and on
 input for each problem it can report, and the whole script is run on this repository and on a broken copy.
+`make test` runs them, after Ruff and ty have read the script:
 
 ```bash
-uv run pytest
+make test
 ```
 
 ## 2. Compile check

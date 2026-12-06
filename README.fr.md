@@ -37,7 +37,7 @@ range asiatique (Asian range), killzones ICT, plus haut et plus bas de la veille
 (opening range breakout), balance initiale de la première heure (initial balance). Il réunit tout cela dans un seul
 script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure d'été.
 
-| № | Module | Ce que vous obtenez |
+| N° | Module | Ce que vous obtenez |
 | --- | -------- | -------------- |
 | ① | **General** | Profondeur de l'historique, limite d'unité de temps et votre propre fuseau horaire, pour que le tableau affiche chaque session à votre heure |
 | ② | **Sessions** | 5 emplacements : Asia, Frankfurt, London, New York et un de réserve, chacun à l'heure locale de sa ville. Le nom, les heures, la ville et la couleur se modifient |
@@ -46,7 +46,7 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | ⑤ | **Killzones** | 5 emplacements de plus avec leur propre apparence, préréglés sur les fenêtres habituelles Asia / London / New York |
 | ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML |
 | ⑦ | **Opening prices** | Ouverture du jour, de la semaine, du mois, de minuit et d'une heure de votre choix |
-| ⑧ | **Opening range et initial balance** | Un opening range et deux initial balances — la première heure de Francfort et celle de New York — chacun avec son interrupteur : boîte du range, lignes prolongées avec étiquettes, médiane, projections, taille du range par rapport à sa moyenne, marqueurs de cassure en option |
+| ⑧ | **Opening range and initial balance** | Un opening range et deux initial balances — la première heure de Francfort et celle de New York — chacun avec son interrupteur : boîte du range, lignes prolongées avec étiquettes, médiane, projections, taille du range par rapport à sa moyenne, marqueurs de cassure en option |
 | ⑨ | **Time tools** | Séparateurs de jours et étiquettes des jours de la semaine |
 | ⑩ | **Dashboard** | Quelle session est ouverte, ses heures à votre propre heure, temps restant ou temps avant l'ouverture, amplitude en cours face à sa moyenne, amplitude du jour face à l'ADR |
 | ⑪ | **Style** | Taille du texte, style et épaisseur des lignes, options des étiquettes, filtre des niveaux éloignés |
@@ -238,9 +238,8 @@ Une idée ? [Ouvrez une demande de fonctionnalité](https://github.com/DmytroPal
 
 Les rapports de bugs, les idées et les pull requests sont les bienvenus. Commencez par
 [CONTRIBUTING.md](CONTRIBUTING.md) : chaque modification, les miennes comprises, passe par une issue et une pull
-request, et `make` lance les vérifications que lance la CI. Pour obtenir de l'aide, voyez
-[SUPPORT.md](SUPPORT.md). Merci de respecter le
-[Code de conduite](CODE_OF_CONDUCT.md).
+request, et `make` lance les vérifications que lance la CI, sauf les hooks de pre-commit. Pour obtenir de l'aide,
+voyez [SUPPORT.md](SUPPORT.md). Merci de respecter le [Code de conduite](CODE_OF_CONDUCT.md).
 
 ## Licence
 

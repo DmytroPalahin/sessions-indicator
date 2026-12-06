@@ -224,8 +224,9 @@ Have an idea? [Open a feature request](https://github.com/DmytroPalahin/sessions
 ## Contributing and support
 
 Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): every change, mine
-included, goes through an issue and a pull request, and `make` runs the checks that CI runs.
-For help see [SUPPORT.md](SUPPORT.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+included, goes through an issue and a pull request, and `make` runs the checks that CI runs, apart from the
+pre-commit hooks. For help see [SUPPORT.md](SUPPORT.md). Please follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

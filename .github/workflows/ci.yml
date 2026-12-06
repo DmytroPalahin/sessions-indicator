@@ -30,9 +30,11 @@ jobs:
       - name: Install the tools
         run: uv sync --locked
       - name: Lint the Python tools
-        run: uv run ruff check --no-fix
+        run: uv run ruff check --no-fix tools tests
       - name: Check the formatting of the Python tools
-        run: uv run ruff format --check
+        run: uv run ruff format --check tools tests
+      - name: Check the types of the Python tools
+        run: uv run ty check
       - name: Test the check script
         run: uv run pytest
       - name: Check the indicator source

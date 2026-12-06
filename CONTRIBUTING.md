@@ -10,7 +10,8 @@ its releases work. It doubles as my own checklist.
 [Code style](#code-style) · [Screenshots](#screenshots) · [Commits](#commits) · [Pull requests](#pull-requests) ·
 [Python tools and uv](#python-tools-and-uv) · [Pre-commit hooks](#pre-commit-hooks) · [Automation](#automation) ·
 [Branch and tag rules](#branch-and-tag-rules) · [Security settings](#security-settings) ·
-[Dependencies](#dependencies) · [Changelog and releases](#changelog-and-releases) · [License](#license)
+[Dependencies](#dependencies) · [Changelog and releases](#changelog-and-releases) ·
+[Troubleshooting](#troubleshooting) · [License](#license)
 
 ## Ways to contribute
 
@@ -67,7 +68,7 @@ looks the way it does.
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `66 passed` |
+| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `78 passed` |
 | 11 | `uv run ruff check --fix tools tests` | only if step 10 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
 | 12 | `uv run ruff format tools tests` | only if step 10 reports a file to reformat | `1 file reformatted, 4 files left unchanged` |
 | 13 | `make` | once more before the commit: steps 6 and 10 in one command | as in steps 6 and 10 |
@@ -76,10 +77,11 @@ looks the way it does.
 
 | Command | What it does | What to expect |
 | --- | --- | --- |
-| `make cover` | the unit tests, with the coverage of `tools/` | `66 passed`, and a table with the `Cover` percentage and the `Missing` lines |
+| `make cover` | the unit tests, with the coverage of `tools/` | `78 passed`, and a table with the `Cover` percentage and the `Missing` lines |
 | `make clean` | deletes the caches and reports of the tools; `.venv` stays | the two commands it runs |
 
 A check that fails names the file and the line to look at; a missing tool gives a line that starts with `error:`.
+[Troubleshooting](#troubleshooting) gives the fix for each message.
 
 ## Code style
 
@@ -235,8 +237,8 @@ repository.
 | `uv run ruff check --fix tools tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
 | `uv run ruff format tools tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 4 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `66 passed` |
-| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 61 deselected` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `78 passed` |
+| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 73 deselected` |
 | `python3 tools/check.py` | the check script on a machine without uv: it uses the standard library only | as `make check` |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
@@ -245,7 +247,7 @@ repository.
 | `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
 | `uv lock --upgrade` | newer versions of every package (`uv lock --upgrade-package ruff`: of one) | **writes** `uv.lock`: one `Updated <package> v… -> v…` line per package |
 | `uv add --dev <package>` | a new development tool (`uv remove --dev <package>`: the opposite) | **writes** `pyproject.toml` and `uv.lock` |
-| `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense) | `.venv` is created again from `uv.lock` |
+| `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense): see [Rebuilding the environment](#rebuilding-the-environment) | `.venv` is created again from `uv.lock` |
 
 ### Rules of the tools
 
@@ -562,6 +564,68 @@ git push origin vX.Y.Z
 - GitHub first, TradingView the same day: the release notes of the update on TradingView are the same section of
   the changelog, in plain text and without links.
 - Retake the [screenshots](#screenshots) on the release branch if the release changes how the chart looks.
+
+## Troubleshooting
+
+A check that fails names the file and the line to look at, and `make` ends with a line such as
+`make: *** [check] Error 1`. For the indicator on a chart, see [docs/FAQ.md](docs/FAQ.md).
+
+### The indicator and its checks
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `FAIL  whitespace: …` or `FAIL  indentation: …`, in `make check` | a tab, a space at the end of a line, a wrapped line or an indent that is not a multiple of four in the Pine source. The lines under the message give the line numbers: correct them in the editor, since no hook repairs the Pine source |
+| `FAIL  names: …` | two functions or methods share a name, or one has the name of a built-in method. TradingView would compile it as an overload, which cannot read global variables (error `CE10182`): rename it |
+| `FAIL  plots: …` | the script has more than 64 plot-like calls, the limit of TradingView: draw with lines, labels or boxes instead |
+| `FAIL  version: …` | `VERSION` in the script, the badge of a README and the headings of `CHANGELOG.md` do not name the same version: a release changes them together ([Make a release](#make-a-release)) |
+| `FAIL  docs: …`, with `link target not found` | a link or a picture of a Markdown file points to a file that does not exist, often after a rename: correct the link on the line named |
+| `FAIL  docs: …`, with `no heading for the anchor` | a link points to a heading that does not exist, often after a section was renamed. The anchor is the heading in lower case, with hyphens for spaces and without punctuation |
+| `FAIL  translations: …` | `README.ru.md` or `README.fr.md` has other sections, pictures or local links than `README.md`: change the three files together |
+| `error: 'uv' not found` | uv is not installed: [Prerequisites](#prerequisites) |
+| `make check` passes, and the Pine Editor shows an error | the check script reads the text, it does not compile: only TradingView does. The message of the editor gives the line; [docs/TESTING.md](docs/TESTING.md) describes the two steps of the compile check |
+
+### Python, the hooks and the editor
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Ruff lists a problem, in `make test` | `uv run ruff check --fix tools tests` fixes what is safe, `uv run ruff format tools tests` the formatting ([steps 11 and 12](#after-a-change-of-the-python-tools-tools-tests)) |
+| `Failed` and `files were modified by this hook`, on `git commit` | a hook repaired the file: look at the change (`git diff`), `git add` the file and commit again |
+| `indicator … Failed`, on `git commit` | the check script found a problem in the Pine source or in a Markdown file: the lines under it are those of `make check`, see the table above |
+| `actionlint … Failed`, on `git commit` | a mistake in the workflow: each message gives the file, the line and the column, and ends with its rule in brackets (`[expression]`, `[job-needs]`, `[shellcheck]`). A code such as `SC2086` is a rule of shellcheck: `https://www.shellcheck.net/wiki/SC2086` explains it |
+| `zizmor … Failed`, on `git commit` | a security finding in the workflow, `dependabot.yml` or `.pre-commit-config.yaml`: the message gives the rule in brackets, the line, and a link to the page of the rule. Fix it, or accept it with `# zizmor: ignore[<rule>]` and the reason, on the line it points to |
+| The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
+| `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |
+| `ModuleNotFoundError`, or import errors that make no sense | the environment is out of date or damaged: `uv sync`; if that is not enough, [rebuild it](#rebuilding-the-environment) |
+| `Failed to uninstall package … due to missing RECORD file` | files of `.venv` were changed by something other than uv, often the sync of a cloud folder: [rebuild the environment](#rebuilding-the-environment) |
+
+### GitHub
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request |
+| `git push` is refused, and the message names a secret with its `commit` and its `path` | push protection found a token or a key in the commits ([Security settings](#security-settings)); nothing reached GitHub. Remove it from the file, then `git commit --amend --all` when it is in the last commit, and push again |
+| A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `ci.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
+| `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash. On GitHub, a run with such an action is refused ([Security settings](#security-settings)) |
+| A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
+| A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed, or GitHub does not know its key ([Signed commits](#signed-commits)): sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
+| The **Release** job failed at "Check that the tag names the version of the script" | the tag is on a commit whose script declares another `VERSION`: nothing was published. The tag cannot be moved or deleted; make the release again under the next `PATCH` version, with the script, the changelog and the tag in agreement |
+| The **Release** job failed later: the tag is on GitHub, without a release | after a network error, **Re-run failed jobs** is enough. Otherwise publish by hand from the tagged commit: `git switch --detach vX.Y.Z`, write the notes in `notes.md`, then `gh release create vX.Y.Z src/custom_sessions_indicator.pine --title vX.Y.Z --notes-file notes.md --verify-tag`. A fix of the workflow does not reach the tag: the run of a tag reads the workflow of its commit |
+| A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [X.Y.Z] - …`, the tag without its `v`. Copy the section into the notes of the release on GitHub (**Edit release**) |
+| Dependabot opened no pull request on the 1st or the 15th | no new version is 7 days old yet, or its last pull request is still open. **Insights > Dependency graph > Dependabot** shows the last run of each ecosystem and its log |
+| A shared link of the repository still shows the former preview | the site keeps its own copy for days: Telegram refreshes it through `@WebpageBot`, LinkedIn through its [Post Inspector](https://www.linkedin.com/post-inspector/) |
+
+### Rebuilding the environment
+
+`.venv/` holds nothing of yours: uv creates it again from `uv.lock`, with the same versions. From the repository
+root:
+
+```sh
+rm -rf .venv   # 1. delete the environment
+uv sync        # 2. create it again from uv.lock
+```
+
+The hooks keep working: `make hooks` installed them for `.venv/bin/python`, which `uv sync` puts back. If the
+editor loses the interpreter, select `.venv/bin/python` again.
 
 ## License
 

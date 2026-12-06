@@ -219,8 +219,8 @@ periods, opening prices and the opening range keep their settings.
 
 ### Removed
 
-- **Session VWAP** — the line, its anchors and its bands — is taken out for now. The code is kept on the
-  `feature/vwap` branch.
+- **Session VWAP** — the line, its anchors and its bands — is taken out for now. The code is kept in the
+  tag `v1.4.0`, the last version that had it.
 
 ### Added
 
@@ -308,6 +308,7 @@ by hand stay in those rows, so check the *② Sessions* group after updating, or
 
 - The default slots are in time order: Asia, Frankfurt, London, New York, Sydney. The `Custom` preset is gone;
   every slot can still be renamed and retimed.
+- Sydney is teal by default: Frankfurt took its purple.
 - Session labels are hidden by default. Switch them on in *③ Session display → Label*.
 - The *Timezone* setting is now called *Timezone of session times*, and its tooltip says that it is the timezone the
   times are written in, not the timezone of the user.
@@ -355,7 +356,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.0...HEAD
+[4.5.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.3.1...v4.4.0
 [4.3.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.3.0...v4.3.1
 [4.3.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.2.0...v4.3.0

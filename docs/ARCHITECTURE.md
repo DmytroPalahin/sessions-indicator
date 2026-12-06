@@ -166,6 +166,12 @@ a window is measured only on bars that fit it: the window has to be a whole numb
 open a whole number of bars after its start. A 30-minute window on 1-hour bars, or 09:30 – 10:30 on bars that open
 on the hour, is left alone.
 
+Sessions and killzones have no second gate. A bar belongs to a window when it opens inside it (`time()` with the
+session string), so on bars that do not fit a window the box follows the bars. The first gate is what keeps this
+off the chart: above one hour the bars of most symbols start somewhere else than the sessions do. The midnight
+and the custom open (`opensAt`) take the first bar within one bar after their time. [TIMEFRAMES.md](TIMEFRAMES.md)
+shows the result on every timeframe.
+
 ### 7. Breaks and breakouts are defined once
 
 - A **session level** or a **previous high / low** is broken by a trade-through: `high > level` or `low < level`.

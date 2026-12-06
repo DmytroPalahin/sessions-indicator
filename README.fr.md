@@ -210,9 +210,11 @@ qui reste ouvert.
 - Une seule étiquette pour les niveaux au même prix, au lieu de deux étiquettes superposées
 - Quand la liste des niveaux est pleine, retirer d'abord les niveaux cassés, pas ceux encore valides
 - VWAP de session, recalculé à chaque session, jour, semaine ou mois — module écrit et testé sur des graphiques
-  réels, conservé sur la branche `feature/vwap` jusqu'à une prochaine version
+  réels, présent dans les versions 1.0 à 1.4 : le tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) en garde le code jusqu'à
+  une prochaine version
 - Alertes sur le début d'une session, la cassure d'un niveau et la cassure de l'opening range — module écrit et testé
-  sur un graphique réel, conservé sur la branche `feature/alerts` jusqu'à une prochaine version
+  sur un graphique réel, jamais publié : le commit [`2a83708`](https://github.com/DmytroPalahin/sessions-indicator/tree/2a83708) en garde le code jusqu'à une
+  prochaine version
 
 Une idée ? [Ouvrez une demande de fonctionnalité](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose).
 

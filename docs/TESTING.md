@@ -74,13 +74,13 @@ Run before every release. Add the indicator to the chart and walk through the ro
 | 9 | *Keep past periods* on | Earlier days keep their lines, ending at the day boundary |
 | 10 | *⑦ Opening prices* on | Each line starts on the right bar and matches that bar's open |
 | 11 | *⑧ Show opening range* on, stock chart | Box for 09:30–10:00, lines for six hours with `ORH`, `ORL`, `OR 50%` and `OR ×1` at their right end; with *Breakout markers* ticked, one triangle per side at most |
-| 12 | *(reserved for the session VWAP, which is parked on the `feature/vwap` branch)* | — |
+| 12 | *(reserved for the session VWAP, whose code the tag `v1.4.0` holds)* | — |
 | 13 | *⑨ Time tools* on | One separator and one weekday label per day |
 | 14 | *⑩ Dashboard* on | Status matches the clock; ranges match the labels on the chart |
 | 15 | 4-hour chart | No sessions, killzones or opening range; previous week and month levels remain |
 | 16 | Daily chart | Only previous week and month levels and week / month opens remain |
 | 17 | Bar Replay | Drawings build up bar by bar and match the non-replay chart |
-| 18 | *(reserved for alerts, which are parked on the `feature/alerts` branch)* | — |
+| 18 | *(reserved for alerts, whose code the commit `2a83708` holds)* | — |
 | 19 | History = `0` on a 1-minute chart | The script loads without a runtime error |
 | 20 | Light and dark chart themes | All text is readable: with *Label text adapts to the chart background* on, every text colour has a contrast of 4.5 : 1 or more against the chart background |
 | 21 | Regular-hours chart (stock or futures, RTH) | The New York session is drawn every day, although no bar separates two days |

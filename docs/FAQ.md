@@ -209,8 +209,9 @@ Check these in order.
 
 ## Does the indicator have alerts?
 
-Not in this version. Alerts for session starts, broken levels and opening range breakouts are written and kept on
-the `feature/alerts` branch of the repository; they may return in a later release. Until then TradingView's own
+Not in this version. Alerts for session starts, broken levels and opening range breakouts were written and tried,
+but never released: the commit [`2a83708`](https://github.com/DmytroPalahin/sessions-indicator/tree/2a83708) of the repository holds them, and they may return
+in a later release. Until then TradingView's own
 price alert works for any level: right-click the chart at that price and choose **Add alert**.
 
 ## Where can I read the high and low of a session as numbers?
@@ -222,8 +223,8 @@ finished session. The high and low of a session that is still running are in Tra
 
 ## Where did the session VWAP go?
 
-It is taken out of the indicator for now. The code is kept on the `feature/vwap` branch of the repository and may
-return in a later release.
+It is taken out of the indicator for now. It was part of versions 1.0 to 1.4: the tag
+[`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) of the repository holds the code, and it may return in a later release.
 
 ## Can I use a 24-hour session?
 

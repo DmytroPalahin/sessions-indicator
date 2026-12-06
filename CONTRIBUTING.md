@@ -132,6 +132,11 @@ change alters what they show.
 - Use a chart with this indicator only: no other indicators, no drawings, the light theme.
 - Symbol `OANDA:EURUSD`: 15 minutes for the session pictures and the dashboard, 5 minutes for killzones, the
   opening range and the initial balance.
+- The five `timeframe-*.png` pictures of [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) use the same settings on 1, 5
+  and 15 minutes, 1 hour and 4 hours: the defaults with *③ Session display → Label* = `Name + range`, and for
+  4 hours also *① General → Hide sessions above, minutes* = `240`. The 1-hour and the 4-hour chart are zoomed in
+  until the labels do not overlap, and the 1-minute chart is scrolled back to a session. Retake the five
+  together, so that the same day is on all of them, and update the numbers the page quotes.
 - Keep TradingView's default right margin, so the pictures show what a new user sees.
 - Take the picture with TradingView's own snapshot (the camera icon → *Download image*), so the symbol, the
   timeframe and the time are part of it.
@@ -166,7 +171,7 @@ summary in English, in the imperative, lower case, without a full stop. It follo
 | `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `dashboard`, `style` | the modules of the indicator; `range` is the opening range and the initial balance |
 | `vwap`, `alerts` | the two modules that are built but not released |
 | `check` | the check script and its tests |
-| `readme`, `contributing`, `changelog`, `settings`, `faq`, `testing`, `publishing`, `architecture` | the Markdown file of that name; `readme` is the three languages together |
+| `readme`, `contributing`, `changelog`, `settings`, `faq`, `timeframes`, `testing`, `publishing`, `architecture` | the Markdown file of that name; `readme` is the three languages together |
 | `github` | the issue forms and the pull request template |
 | `make`, `hooks`, `deps`, `git` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock`, `.gitignore` and `.gitattributes` |
 | `workflows`, `rulesets`, `dependabot` | the tests that read the workflow, the rulesets, `dependabot.yml`; a change of the workflow itself needs no scope: `👷 ci: …` |

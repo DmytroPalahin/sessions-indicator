@@ -23,8 +23,8 @@ instead. You can expect a first answer within a week.
 
 ## How the repository is protected
 
-- `main` only changes through a pull request whose checks passed and whose commits are signed; release tags can be
-  neither moved nor deleted.
+- `main` only changes through a pull request whose commits are signed, and its checks have to pass first: only
+  the owner can merge before they do, for an emergency. Release tags can be neither moved nor deleted.
 - The workflow runs with a read-only token, and every action it calls is pinned to a commit. Only the job that
   publishes a release can write, and it calls no third-party action.
 - GitHub scans the repository for secrets and refuses a push that carries one. The repository stores none.

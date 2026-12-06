@@ -70,7 +70,7 @@ looks the way it does.
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
 | 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `80 passed` |
-| 11 | `uv run ruff check --fix tools tests` | only if step 10 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
+| 11 | `uv run ruff check --fix tools tests` | only if step 10 reports a lint problem: fixes what can be fixed safely | `Found 1 error (1 fixed, 0 remaining).`; what it cannot fix stays listed, to correct by hand |
 | 12 | `uv run ruff format tools tests` | only if step 10 reports a file to reformat | `1 file reformatted, 4 files left unchanged` |
 | 13 | `make` | once more before the commit: steps 6 and 10 in one command | as in steps 6 and 10 |
 
@@ -171,10 +171,10 @@ summary in English, in the imperative, lower case, without a full stop. It follo
 | `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `dashboard`, `style` | the modules of the indicator; `range` is the opening range and the initial balance |
 | `vwap`, `alerts` | the two modules that are built but not released |
 | `check` | the check script and its tests |
-| `readme`, `contributing`, `changelog`, `settings`, `faq`, `timeframes`, `testing`, `publishing`, `architecture` | the Markdown file of that name; `readme` is the three languages together |
+| `readme`, `contributing`, `changelog`, `settings`, `faq`, `timeframes`, `testing`, `publishing`, `architecture`, `security` | the Markdown file of that name, and so on for the other pages; `readme` is the three languages together |
 | `github` | the issue forms and the pull request template |
 | `make`, `hooks`, `deps`, `git` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock`, `.gitignore` and `.gitattributes` |
-| `workflows`, `rulesets`, `dependabot` | the tests that read the workflow, the rulesets, `dependabot.yml`; a change of the workflow itself needs no scope: `👷 ci: …` |
+| `workflows`, `rulesets`, `dependabot` | the tests that read the workflow, the files of the rulesets, `dependabot.yml`; a change of the workflow itself needs no scope: `👷 ci: …` |
 
 - One topic per commit: several small commits rather than one large one. A new input, then its own commit for
   the documentation that describes it.
@@ -183,7 +183,8 @@ summary in English, in the imperative, lower case, without a full stop. It follo
   setting, adds 💥 after the emoji: `✨💥 feat(sessions): …`.
 - The body says why, and what was checked. Its last line links the issue: `Refs #12`, or `Closes #12` in the
   commit that completes it.
-- Commits made before 2026-11-27 have no emoji, and published history is never rewritten to change a message.
+- Commits older than this rule, which dates from 27 November 2026, have no emoji, and published history is never
+  rewritten to change a message.
 
 ## Pull requests
 
@@ -192,7 +193,7 @@ Every change reaches `main` through a pull request, the maintainer's included: s
 may skip the issue for a small fix.
 
 - Branch from `main`. Name the branch `<type>/<what>`, with a type of [Commits](#commits): `feat/…`, `fix/…`,
-  `docs/…`, `ci/…`.
+  `docs/…`, `ci/…`. The branch of a release is the one exception: `release/vX.Y.Z`.
 - Keep one topic per pull request, and link its issue in the description: `Closes #12`.
 - Update `CHANGELOG.md` under **Unreleased** when the indicator changes. A change of the documentation, the
   tools or CI is not listed there.
@@ -209,7 +210,7 @@ tests of [tests/](tests). They form a [uv](https://docs.astral.sh/uv/) project. 
 
 | File | Role | In git |
 | --- | --- | :---: |
-| `pyproject.toml` | the `dev` tools (Ruff, ty, pytest, pre-commit, zizmor, shellcheck) and their settings; the check script itself needs no package | yes |
+| `pyproject.toml` | the `dev` tools (Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck) and their settings; the check script itself needs no package | yes |
 | `uv.lock` | the exact version of every package, written by uv: never edited by hand | yes |
 | `.python-version` | the Python version of the environment (3.12) | yes |
 | `.venv/` | the environment itself: Python and the installed packages | no |
@@ -240,7 +241,7 @@ repository.
 | Command | When | What to expect |
 | --- | --- | --- |
 | `uv sync` | first use, or after a pull that changed `uv.lock`. Optional: `uv run` does the same | `Resolved … packages`, then the packages installed, or `Checked … packages` when nothing was missing |
-| `uv run ruff check --fix tools tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
+| `uv run ruff check --fix tools tests` | `make test` reports a lint problem | **writes**: `Found 1 error (1 fixed, 0 remaining).`, or `All checks passed!` |
 | `uv run ruff format tools tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 4 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
 | `uv run pytest` | the unit tests alone, with one line per test file | `80 passed` |
@@ -295,14 +296,14 @@ commit:
 | `indicator` | the checks of `make check`, when the commit has the Pine source, the check script, a Markdown file or a file of `docs/` | no |
 | `ruff-check`, `ruff-format` | lint and formatting of `tools/` and `tests/`, with the Ruff of `uv.lock` | yes |
 | `ty` | the types of `tools/` and `tests/`, when the commit has one of their files, `pyproject.toml` or `uv.lock` | no |
-| `pytest` | the unit tests, when the commit has a file of `tools/` or `tests/`, a workflow, a ruleset, `pyproject.toml` or `uv.lock` | no |
+| `pytest` | the unit tests, when the commit has a file of `tools/` or `tests/`, a workflow, a ruleset, `README.md` (a test compares its TradingView link with the Release job), `pyproject.toml` or `uv.lock` | no |
 | `zizmor` | the security of the workflow, of `dependabot.yml` and of `.pre-commit-config.yaml`: an action called by tag, a token left in `.git/config`, permissions wider than needed, an expression injected into a script | no |
 
 - A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the
   change with `git diff`, `git add` the file and commit again.
-- No hook modifies the Pine source: the indicator changes by hand only. The two hooks that repair files skip
-  `*.pine`; the `indicator` hook reports a tab, a trailing space or a missing final newline, and the fix is made in
-  the editor.
+- No hook modifies the Pine source: the indicator changes by hand only. `end-of-file-fixer` and
+  `trailing-whitespace` skip `*.pine`, and the two Ruff hooks only read Python; the `indicator` hook reports a tab,
+  a trailing space or a missing final newline, and the fix is made in the editor.
 - The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at
   the `rev` written in the file: Dependabot proposes a new `rev` twice a month. The check script, Ruff, ty and
   pytest run with `uv run`, so the hooks, `make` and CI use the same versions.
@@ -318,7 +319,8 @@ commit:
 
 ## Automation
 
-The checks of the repository run in three places, each one a safety net for the one before:
+The automation of the repository runs at four moments. The first three are the checks, each one a safety net for
+the one before:
 
 | When | What runs | Configured in |
 | --- | --- | --- |
@@ -329,6 +331,8 @@ The checks of the repository run in three places, each one a safety net for the 
 
 - The local commands repeat CI: `make check` is the Indicator job, `make hooks` and `make test` are the Tools
   job.
+- On GitHub the jobs carry an emoji before their name: `📈 Indicator`, `🐍 Tools`, `🚀 Release`. `CI` has none:
+  the ruleset of `main` names it.
 - No job compiles the indicator: only TradingView can. The compile check and the chart matrix of
   [docs/TESTING.md](docs/TESTING.md) stay manual, and a release needs both.
 - Every action of the workflow is pinned to a commit hash, with its version in a comment
@@ -362,15 +366,17 @@ A change therefore takes the same path, whoever makes it:
 ```sh
 gh issue create                          # 1. the issue: what is wrong or missing, and why
 git switch -c docs/fix-a-link            # 2. a branch, named <type>/<what>
-git commit -m "📝 docs(faq): fix a link"
+git commit --all -m "📝 docs(faq): fix a link" -m "Closes #12"
 git push -u origin docs/fix-a-link       # 3. the branch on GitHub
-gh pr create --fill                      # 4. the pull request ("Closes #12" in its text): CI starts
+gh pr create --fill                      # 4. the pull request, with the text of the commit: CI starts
 gh pr merge --merge --delete-branch      # 5. once CI is green: merge, delete the branch
 git switch main && git pull              # 6. main, with the merge
 ```
 
 - `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with
-  `git switch -c <branch>`.
+  `git switch -c <branch>`, and `git branch -f main origin/main` then puts the local `main` back.
+- `gh pr create --fill` writes the pull request from the commits; without `--fill` it opens the
+  [template](.github/PULL_REQUEST_TEMPLATE.md), to fill in for a change of the indicator.
 - **CI** is a job of [`ci.yml`](.github/workflows/ci.yml): it passes when the jobs it waits for, **Indicator** and
   **Tools**, passed, and it is the only required check. The other jobs can be renamed or split freely; the tests
   check that the ruleset and the workflow still name the same job, and that the workflow runs on every pull
@@ -406,7 +412,8 @@ gh api repos/DmytroPalahin/sessions-indicator/rulesets/<id> --jq '{name, target,
 
 - GitHub writes every option of a rule in its copy, the ones a file leaves out too, with their default value. The
   files therefore list them all: a line of the comparison is then a real difference.
-- The merge methods and the deletion of merged branches are settings of the repository, kept on GitHub only:
+- The deletion of merged branches is a setting of the repository, kept on GitHub only. So are the merge methods,
+  which the ruleset of `main` names as well (`allowed_merge_methods`): change both together.
 
 ```sh
 gh api repos/DmytroPalahin/sessions-indicator --jq '{allow_merge_commit, allow_squash_merge, allow_rebase_merge, delete_branch_on_merge}'   # read them
@@ -483,7 +490,7 @@ The repository depends on three kinds of things, each pinned and updated in its 
 
 | Kind | What | Pinned in | Updated with |
 | --- | --- | --- | --- |
-| Tools | uv and GNU Make; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `setup-uv` and, for make and `gh`, the image of the runner | `brew upgrade uv`; GitHub updates the image of the runner |
+| Tools | uv and GNU Make; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `setup-uv` installs the latest uv, and make and `gh` come with the image of the runner | `brew upgrade uv`; GitHub updates the image of the runner |
 | Python packages | the `dev` tools: Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck. The check script itself needs none | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
 | GitHub Actions and hooks | the actions of the workflow, the general pre-commit hooks, actionlint | the workflow (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
 
@@ -590,7 +597,7 @@ A check that fails names the file and the line to look at, and `make` ends with 
 | `FAIL  docs: …`, with `no heading for the anchor` | a link points to a heading that does not exist, often after a section was renamed. The anchor is the heading in lower case, with hyphens for spaces and without punctuation |
 | `FAIL  translations: …` | `README.ru.md` or `README.fr.md` has other sections, pictures or local links than `README.md`: change the three files together |
 | `error: 'uv' not found` | uv is not installed: [Prerequisites](#prerequisites) |
-| `make check` passes, and the Pine Editor shows an error | the check script reads the text, it does not compile: only TradingView does. The message of the editor gives the line; [docs/TESTING.md](docs/TESTING.md) describes the two steps of the compile check |
+| `make check` passes, and the Pine Editor shows an error | the check script reads the text, it does not compile: only TradingView does. The message of the editor gives the line; [docs/TESTING.md](docs/TESTING.md) describes the compile check |
 
 ### Python, the hooks and the editor
 

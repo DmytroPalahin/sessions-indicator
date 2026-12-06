@@ -23,7 +23,7 @@ will follow it there.
 
 ## Before you publish
 
-- [ ] `python3 tools/check.py` passes.
+- [ ] `make check` passes.
 - [ ] The compile check shows zero errors and zero warnings (see [TESTING.md](TESTING.md)).
 - [ ] The chart matrix in [TESTING.md](TESTING.md) is complete and logged.
 - [ ] `VERSION` in the script, the README badges and `CHANGELOG.md` show the new version.

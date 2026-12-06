@@ -167,4 +167,5 @@ The status has three forms:
 - Earlier days keep their box, their high and their low. The midline, the extensions and the labels of the lines
   are drawn for the latest day only.
 
-More in [FAQ.md](FAQ.md#the-opening-range-or-the-initial-balance-is-not-drawn).
+More in [FAQ.md](FAQ.md#the-opening-range-or-the-initial-balance-is-not-drawn) and, for every timeframe, in
+[TIMEFRAMES.md](TIMEFRAMES.md#bars-that-fit-a-window).

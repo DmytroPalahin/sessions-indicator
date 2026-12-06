@@ -5,7 +5,8 @@
 Check these in order.
 
 1. **Timeframe.** Sessions are hidden above *① General → Hide sessions above, minutes* (60 by default). Switch to
-   a lower timeframe or raise the limit.
+   a lower timeframe. Raising the limit shows them, but above 1 hour the boxes follow the bars and not the hours:
+   see [TIMEFRAMES.md](TIMEFRAMES.md#4-hours).
 2. **History.** Only the last *History, days* are drawn. Scroll to recent bars or raise the value.
 3. **The slot is off.** In *② Sessions* the checkbox of the row must be ticked.
 4. **The market does not trade then.** A US stock chart without extended hours has no bars during the working day
@@ -84,8 +85,11 @@ Versions 3.0.0 and 4.0.0 changed how hours are written and the order of the sett
 
 ## The box does not start exactly at the session time
 
-A session starts on the first bar that opens inside the window. On a 1-hour chart a 09:30 start can only be shown
-from the 10:00 bar. Use a timeframe that divides the session time evenly.
+A session starts on the first bar that opens inside the window and ends when the last such bar closes. On a
+1-hour chart a 09:30 start can only be shown from the 10:00 bar, and on a 45-minute chart a session can start or
+end up to 45 minutes late. Its high, its low and its range are then those of the bars in the box, not of the hours
+in the settings. Use a timeframe whose bars open at the start and at the end of the session: 30 minutes or lower
+fits every default. [TIMEFRAMES.md](TIMEFRAMES.md#timeframes-that-do-not-fit) shows the difference in numbers.
 
 ## The candles got squeezed after I switched on weekly or monthly levels
 
@@ -152,6 +156,16 @@ computed values.
 The average needs at least one completed session on the chart. On timeframes above the session limit there are no
 sessions to average.
 
+## The ranges and the averages change when I switch the timeframe
+
+Two reasons, and [TIMEFRAMES.md](TIMEFRAMES.md) shows both with numbers.
+
+- **The bars do not fit the session.** On 45 minutes, and above 1 hour when the limit is raised, a box follows the
+  bars, so its range is the range of other hours. On 30 minutes and lower the ranges are the same on every
+  timeframe.
+- **The chart holds less history.** `Avg` is taken over the completed sessions in the bars of the chart. A
+  1-minute or a second-based chart reaches fewer days back, so it averages fewer sessions.
+
 ## Can a session fill the whole height of the chart?
 
 Yes. Set *③ Session display → Style* to `Background`: every session shades the chart from top to bottom, like a
@@ -168,6 +182,9 @@ Any symbol. What is drawn depends on the timeframe of the chart:
   sessions above, minutes*, 60 by default;
 - previous day, week and month levels and the day, week and month opens — timeframes lower than the period itself;
 - the midnight and the custom open, day separators and weekday labels — every intraday timeframe.
+
+[TIMEFRAMES.md](TIMEFRAMES.md) shows the timeframes from 1 minute to 4 hours with snapshots and says which of
+them are exact.
 
 A market that is closed during a session has no bars there, so that session is not drawn. A US stock chart
 without extended hours has no Asia and no Frankfurt session, and its London session starts at the opening bell.

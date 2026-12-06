@@ -57,7 +57,7 @@ looks the way it does.
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `63 passed` |
+| 10 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `5 files already formatted`, `All checks passed!` (ty), `66 passed` |
 | 11 | `uv run ruff check --fix tools tests` | only if step 10 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
 | 12 | `uv run ruff format tools tests` | only if step 10 reports a file to reformat | `1 file reformatted, 4 files left unchanged` |
 | 13 | `make` | once more before the commit: steps 6 and 10 in one command | as in steps 6 and 10 |
@@ -66,7 +66,7 @@ looks the way it does.
 
 | Command | What it does | What to expect |
 | --- | --- | --- |
-| `make cover` | the unit tests, with the coverage of `tools/` | `63 passed`, and a table with the `Cover` percentage and the `Missing` lines |
+| `make cover` | the unit tests, with the coverage of `tools/` | `66 passed`, and a table with the `Cover` percentage and the `Missing` lines |
 | `make clean` | deletes the caches and reports of the tools; `.venv` stays | the two commands it runs |
 
 A check that fails names the file and the line to look at; a missing tool gives a line that starts with `error:`.
@@ -152,8 +152,8 @@ repository.
 | `uv run ruff check --fix tools tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
 | `uv run ruff format tools tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 4 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `63 passed` |
-| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 58 deselected` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `66 passed` |
+| `uv run pytest -k rulesets` | only the tests whose name contains `rulesets` | `5 passed, 61 deselected` |
 | `python3 tools/check.py` | the check script on a machine without uv: it uses the standard library only | as `make check` |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |

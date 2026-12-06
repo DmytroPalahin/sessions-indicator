@@ -10,43 +10,77 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
+env:
+  UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
+
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Static checks
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 1 — The indicator: static checks of the Pine source and of the documentation
+  # ─────────────────────────────────────────────────────────────────────────────
+  indicator:
+    name: "📈 Indicator"
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # the token of the run does not stay in .git/config
+
       - name: Install uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
-      # uv reads the Python version from .python-version and the tools from uv.lock.
-      - name: Install the tools
-        run: uv sync --locked
-      - name: Lint the Python tools
-        run: uv run ruff check --no-fix tools tests
-      - name: Check the formatting of the Python tools
-        run: uv run ruff format --check tools tests
-      - name: Check the types of the Python tools
-        run: uv run ty check
-      - name: Test the check script
-        run: uv run pytest
-      - name: Check the indicator source
-        run: uv run tools/check.py
 
-  # One result for the whole run: the check required to merge into main
+      - name: Check the Pine source and the documentation
+        run: make check
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 2 — Python tools (tools/): pre-commit hooks; lint, formatting, types and unit tests
+  # ─────────────────────────────────────────────────────────────────────────────
+  tools:
+    name: "🐍 Tools"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+
+      - name: Pre-commit hooks, on every file
+        env:
+          # indicator: run by the job above; the others: run by make test, the next step
+          SKIP: indicator,ruff-check,ruff-format,ty,pytest
+          # with a token, zizmor also asks GitHub: a known vulnerability in an action, a
+          # commit hash that is not of the repository of the action
+          GH_TOKEN: ${{ github.token }}
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+
+      - name: Lint, formatting, types and unit tests
+        run: make test
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 3 — One result for the whole run: the check required to merge into main
+  # ─────────────────────────────────────────────────────────────────────────────
   ci:
     name: "CI" # named in .github/rulesets/main.json: both change together
-    needs: [check]
+    needs: [indicator, tools]
     if: always() # also when a job above failed or was cancelled
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - name: Every job above passed
         env:

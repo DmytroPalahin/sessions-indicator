@@ -42,7 +42,7 @@ def pull_request_trigger() -> str:
 
 
 def test_job_names_are_read() -> None:
-    assert {"CI", "Static checks"} <= job_names()
+    assert {"CI", "📈 Indicator", "🐍 Tools"} <= job_names()
 
 
 def test_required_checks_are_jobs_of_the_workflow() -> None:

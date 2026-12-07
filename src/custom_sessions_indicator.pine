@@ -68,7 +68,7 @@ const string TT_UNIT     = "Unit of every range shown in labels and in the dashb
 const string TT_LEVELS   = "When a session ends, its high and low stay on the chart as lines until price trades through them."
 const string TT_LV_MAX   = "The oldest level is removed when this number is exceeded."
 const string TT_HISTORY  = "Keeps the lines of past days, weeks and months instead of showing only the current ones."
-const string TT_CUSTOM_O = "Opening price of the bar that starts at this time of day on the clock below."
+const string TT_CUSTOM_O = "Opening price at this time of day on the clock below: the open of the bar that starts then. On a chart above 1 minute it is read from the 1-minute bars, so a chart with no bar at that time shows the same price."
 const string TT_O_CLOCK  = "The city whose local time 'Midnight open' and 'Custom open' use. 'My time' is your own timezone, set in ① General."
 const string TT_OR_TIME  = "The window in which the opening range is measured, written in the local time of the clock below."
 const string TT_OR_CLOCK = "The city whose local time the window is written in. 'Exchange' follows the symbol; 'My time' is your own timezone, set in ① General."
@@ -457,6 +457,9 @@ float  PIP        = syminfo.type == "forex" ? (syminfo.currency == "JPY" ? 0.01 
 string TEXT_SIZE  = sizeOf(i_textSize)
 string LV_STYLE   = strokeOf(i_lvStroke)
 color  DASH_TEXT  = i_textAuto ? chart.fg_color : i_textCol
+// When the chart has no bar at the time of the midnight or of the custom open, such as 08:30 on 1 hour, the
+// price is looked for on 1-minute bars. A chart of 1 minute or lower has nothing finer to ask for.
+string OPEN_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : timeframe.period
 
 // Higher-timeframe data. Highs and lows are read with a one-bar offset, so only completed periods are used;
 // the open and the start time of the current period are known from its first bar, so reading them is not a look-ahead.
@@ -766,10 +769,17 @@ onGrid(int startMin, int endMin, string tz) =>
     int offset  = hour(time, tz) * 3600 + minute(time, tz) * 60 + second(time, tz) - startMin * 60
     seconds % tfSec == 0 and offset % tfSec == 0
 
-// @function True on the bar that opens at the given time of day (or is the first bar within one bar length after it).
+// @function Moment of the given time of day on the day of the current bar, on the clock of the opening prices.
+clockTime(int hh, int mm) =>
+    timestamp(OPEN_TZ, year(time, OPEN_TZ), month(time, OPEN_TZ), dayofmonth(time, OPEN_TZ), hh, mm, 0)
+
+// @function True on the bar that opens at the given time of day. When no bar opens then, it is true on the first
+//           bar after it that opens within one bar length, or inside the chart bar that holds that time. The second
+//           case serves a request to 1-minute bars: on a 1-hour chart with bars on the hour, 08:30 is looked for up
+//           to the end of the bar of 08:00 and never in a later one.
 opensAt(int hh, int mm) =>
-    int target = timestamp(OPEN_TZ, year(time, OPEN_TZ), month(time, OPEN_TZ), dayofmonth(time, OPEN_TZ), hh, mm, 0)
-    not na(prevTime) and prevTime < target and time >= target and time < target + tfMs
+    int target = clockTime(hh, mm)
+    not na(prevTime) and prevTime < target and time >= target and (time < target + tfMs or time(timeframe.main_period) <= target)
 
 // @function True when a level is too far from the last price to be drawn (see "Hide levels farther than").
 tooFar(float price) =>
@@ -1020,13 +1030,29 @@ method redraw(Period this) =>
 
 // ── Anchor ───────────────────────────────────────────────────────────────────────────────────────────────
 
-// @function Takes a new opening price when the trigger fires.
-method capture(Anchor this, bool trigger) =>
-    if this.enabled and trigger
+// @function Time and opening price of the latest bar that opened at the given time of day. It is written as the
+//           expression of a request: the bars are those of the requested timeframe, and both values stay until
+//           the next such bar.
+latestOpen(int hh, int mm) =>
+    var int   since = na
+    var float price = na
+    if opensAt(hh, mm)
+        since := time
+        price := open
+    [since, price]
+
+// @function Takes a new opening price: the open of the chart bar that opens at that time or, on a chart with no
+//           such bar, the price the requested bars found inside the current chart bar. The first needs no
+//           requested bars, so it reaches as far back as the chart does. The line starts at the chart bar.
+// @param onBar True when the current chart bar opens at that time.
+// @param since Time of the requested bar the latest price was taken from.
+// @param price That price.
+method capture(Anchor this, bool onBar, int since, float price) =>
+    if onBar or (not na(since) and since >= time)
         if i_pHistory and inWindow and not na(this.price)
             line.new(this.startTime, this.price, time, this.price, xloc = xloc.bar_time, color = color.new(this.col, 45), style = LV_STYLE, width = i_lvWidth)
         this.startTime := time
-        this.price     := open
+        this.price     := onBar ? open : price
     true
 
 // @function Redraws the line of the latest opening price. Called on the last bar only.
@@ -1264,10 +1290,12 @@ if i_pwOn or i_woOn
     weekPeriod.feed(wStart, wOpen, pwh, pwl, tfSec < timeframe.in_seconds("W"))
 if i_pmOn or i_moOn
     monthPeriod.feed(mStart, mOpen, pmh, pml, tfSec < timeframe.in_seconds("M"))
-if i_mnOn
-    midnightOpen.capture(opensAt(0, 0))
-if i_coOn
-    customOpen.capture(opensAt(i_coHour, i_coMin))
+if midnightOpen.enabled
+    [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(0, 0))
+    midnightOpen.capture(time == clockTime(0, 0), since, price)
+if customOpen.enabled
+    [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(i_coHour, i_coMin))
+    customOpen.capture(time == clockTime(i_coHour, i_coMin), since, price)
 
 if barstate.islast
     dayPeriod.redraw()

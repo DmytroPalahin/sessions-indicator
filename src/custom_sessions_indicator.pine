@@ -1057,7 +1057,7 @@ method capture(Anchor this, bool onBar, int since, float price) =>
 
 // @function Redraws the line of the latest opening price. Called on the last bar only.
 method refresh(Anchor this) =>
-    this.mk.place(this.startTime, rightEdge, this.enabled and timeframe.isintraday ? this.price : na, this.title, this.col, false)
+    this.mk.place(this.startTime, rightEdge, this.price, this.title, this.col, false)
     true
 
 // ── Opening range and initial balances ───────────────────────────────────────────────────────────────────
@@ -1246,8 +1246,9 @@ var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol)
 var Period weekPeriod  = newPeriod("W", i_pwOn, i_woOn, i_pwCol, i_woCol)
 var Period monthPeriod = newPeriod("M", i_pmOn, i_moOn, i_pmCol, i_moCol)
 
-var Anchor midnightOpen = Anchor.new("00:00 Open", i_mnCol, i_mnOn, mk = Marker.new())
-var Anchor customOpen   = Anchor.new(str.tostring(i_coHour, "00") + ":" + str.tostring(i_coMin, "00") + " Open", i_coCol, i_coOn, mk = Marker.new())
+// A daily, weekly or monthly bar has no time of day, so these two are followed on intraday charts only.
+var Anchor midnightOpen = Anchor.new("00:00 Open", i_mnCol, i_mnOn and timeframe.isintraday, mk = Marker.new())
+var Anchor customOpen   = Anchor.new(str.tostring(i_coHour, "00") + ":" + str.tostring(i_coMin, "00") + " Open", i_coCol, i_coOn and timeframe.isintraday, mk = Marker.new())
 
 var OpeningRange openingRange = newRange(0, "Opening range", "OR", i_orTime, OR_TZ, i_orCol, i_orHours, i_orMid, array.from(i_orProj1, i_orProj2), i_orSignals, i_orSize, true, false)
 var OpeningRange balance1     = newRange(1, i_ib1Name, i_ib1Name, i_ib1Time, IB1_TZ, i_ib1Col, i_ib1Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true)

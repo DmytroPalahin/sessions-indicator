@@ -196,8 +196,6 @@ surprenne.
 - L'horloge du tableau de bord suit l'horaire, pas le calendrier de la bourse : elle ignore les week-ends et les
   jours fériés. Comme tout script, elle se met à jour quand le graphique reçoit un tick.
 - Les moyennes des sessions sont calculées sur les barres chargées sur le graphique.
-- L'ouverture de minuit et l'ouverture personnalisée sont lues sur la barre qui ouvre à cette heure. Sur un
-  graphique sans une telle barre, la ligne montre l'ouverture de la barre suivante, qui peut être un autre prix.
 
 ## État du projet
 

@@ -1298,6 +1298,18 @@ if customOpen.enabled
     [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(i_coHour, i_coMin))
     customOpen.capture(time == clockTime(i_coHour, i_coMin), since, price)
 
+// The Day row of the dashboard: the range of the running day and the average daily range. A bar above 1 day
+// holds several days, so the chart bars cannot measure one: there the latest day and the average are read from
+// the daily bars. With no lookahead, a request to a lower timeframe returns the last bar inside the chart bar.
+float dayHi  = dayPeriod.curHi
+float dayLo  = dayPeriod.curLo
+float dayAvg = adr
+if i_dashOn and i_dashDay and tfSec > timeframe.in_seconds("D")
+    [latestHi, latestLo, latestAvg] = request.security(syminfo.tickerid, "D", [high, low, ta.sma(high - low, i_avgLen)[1]])
+    dayHi  := latestHi
+    dayLo  := latestLo
+    dayAvg := latestAvg
+
 if barstate.islast
     dayPeriod.redraw()
     weekPeriod.redraw()
@@ -1440,11 +1452,11 @@ if i_dashOn and barstate.islast
         rangeRow(balance2, row)
         row += 1
     if i_dashDay
-        float daySpan = dayPeriod.curHi - dayPeriod.curLo
-        string share  = na(adr) or na(daySpan) or adr == 0 ? NO_VALUE : str.tostring(daySpan / adr * 100, "0") + "% of ADR"
+        float daySpan = dayHi - dayLo
+        string share  = na(dayAvg) or na(daySpan) or dayAvg == 0 ? NO_VALUE : str.tostring(daySpan / dayAvg * 100, "0") + "% of ADR"
         dashCell(0, row, "Day", DASH_TEXT, text.align_left)
         dashCell(1 + DASH_SHIFT, row, share, dim, text.align_left)
-        dashCell(2 + DASH_SHIFT, row, fmtSpan(daySpan, dayPeriod.curLo), DASH_TEXT, text.align_right)
-        dashCell(3 + DASH_SHIFT, row, fmtSpan(adr, dayPeriod.curLo), dim, text.align_right)
+        dashCell(2 + DASH_SHIFT, row, fmtSpan(daySpan, dayLo), DASH_TEXT, text.align_right)
+        dashCell(3 + DASH_SHIFT, row, fmtSpan(dayAvg, dayLo), dim, text.align_right)
 
 //#endregion

@@ -1,8 +1,9 @@
 # Initial balance: examples
 
 The initial balance, IB for short, is the range of the first hour of a session. This page shows how to set it up
-for different markets and how to read what the indicator draws. Every input named here is in the group
-*⑧ Opening range and initial balance* and is described in [SETTINGS.md](SETTINGS.md).
+for different markets and how to read what the indicator draws. Its inputs are in the group
+*⑧ Opening range and initial balance*; an input of another group is named with its group. All of them are
+described in [SETTINGS.md](SETTINGS.md).
 
 The page describes what the indicator shows. It is not trading advice.
 
@@ -129,7 +130,8 @@ It is a tendency, not a rule: the indicator shows the number and leaves the read
 
 With *⑩ Dashboard → Show dashboard* on, each initial balance that is on has a row under the sessions. With *Hours
 on my clock* ticked and *My timezone* on Paris the rows read like this at 08:57 on a Saturday. The status follows
-the clock, not the exchange calendar, so it counts down on a weekend too:
+the clock, not the exchange calendar, so it shows a countdown on a weekend too; with the market closed the table
+keeps the values of the moment the chart was loaded:
 
 | Session | Hours | Status | Range | Avg 20 |
 | --------- | ------- | -------- | ------- | -------- |
@@ -167,4 +169,5 @@ The status has three forms:
 - Earlier days keep their box, their high and their low. The midline, the extensions and the labels of the lines
   are drawn for the latest day only.
 
-More in [FAQ.md](FAQ.md#the-opening-range-or-the-initial-balance-is-not-drawn).
+More in [FAQ.md](FAQ.md#the-opening-range-or-the-initial-balance-is-not-drawn) and, for every timeframe, in
+[TIMEFRAMES.md](TIMEFRAMES.md#bars-that-fit-a-window).

@@ -14,9 +14,9 @@ With every input at its default the chart shows the four main sessions and nothi
 | Input | Default | What it does |
 | ------- | --------- | -------------- |
 | History, days (0 = all) | `20` | Drawings older than this many days are skipped. `0` draws the whole loaded history. |
-| Hide sessions above, minutes | `60` | Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this value. |
-| Level labels offset, bars | `5` | How many bars to the right of the last bar the level lines end. Their labels sit at that end, so keep the right margin of the chart at least this wide. The lines of the opening range and of the initial balance end there too while they extend. |
-| My timezone | `Paris, Berlin, Madrid` | The timezone your own chart shows — the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in two places: the hours table (*⑩ Dashboard → Hours on my clock*), which shows every session on your clock, and every clock set to `My time`. Sessions are drawn in the right place whatever is chosen here. |
+| Hide sessions above, minutes | `60` | Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this value, from `1` to `1440`. Above 1 hour the bars of most charts do not start where sessions start, so a box can only follow the bars: [TIMEFRAMES.md](TIMEFRAMES.md) shows every timeframe. |
+| Level labels offset, bars | `5` | How far to the right of the last bar the level lines end: one bar more than this number, so `5` ends them six bars after it and `0` one bar after it. Their labels sit at that end, so keep the right margin of the chart at least that wide. The lines of the opening range and of the initial balance end there too while they extend. |
+| My timezone | `Paris, Berlin, Madrid` | The timezone your own chart shows — the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in three places: the hours table (*⑩ Dashboard → Hours on my clock*), which shows every session on your clock; every clock set to `My time`; and every session row once *② Sessions → Hours are local* is unticked. With the defaults nothing on the chart depends on it: sessions are drawn in the right place whatever is chosen here. |
 
 *My timezone* offers `Honolulu`, `Los Angeles`, `Denver`, `Chicago`, `Mexico City`, `New York, Toronto`,
 `Bogota, Lima`, `Sao Paulo, Buenos Aires`, `UTC`, `London, Lisbon`, `Paris, Berlin, Madrid`, `Lagos`,
@@ -136,14 +136,19 @@ fainter than the current ones.
 | Day open | off | `D Open` |
 | Week open | off | `W Open` |
 | Month open | off | `M Open` |
-| Midnight open (00:00) | off | `00:00 Open` — the first bar of the calendar day on the clock below |
-| Custom open (hour, minute) | off, `8`, `30` | `08:30 Open` — the bar that opens at this time |
+| Midnight open (00:00) | off | `00:00 Open` — the bar that opens at 00:00 on the clock below |
+| Custom open (hour, minute) | off, `8`, `30` | `08:30 Open` — the bar that opens at this time on the clock below |
 | Midnight and custom clock | `New York` | — the city whose local time those two opens use |
 
 Day, week and month follow the trading calendar of the symbol. Midnight and the custom time follow the clock under
 them. Each row has its own colour next to the checkbox. The day, week and month opens are shown on chart
 timeframes lower than their period, like the levels of *⑥*; the midnight and the custom open need an intraday
-chart.
+chart. With *⑥ → Keep past periods* on, a daily or a weekly chart still draws their past lines, at the opens of
+its own bars: switch the two opens off there.
+
+When no bar opens at the time of the midnight or of the custom open, the line takes the open of the first bar that
+opens within one bar after it, and the label keeps the time. An `08:30 Open` on a 1-hour chart is the open of the
+09:00 bar. [TIMEFRAMES.md](TIMEFRAMES.md#opening-prices-at-a-time-with-no-bar) compares the timeframes.
 
 ![Killzones, previous day high and low, day open and midnight open](images/killzones-levels.png)
 
@@ -226,7 +231,8 @@ shows the number.
   the midline and the extensions stay for the latest day only, which keeps the chart readable and leaves room
   within TradingView's limit of 500 lines.
 - **Average.** The average behind `% of avg` and behind the dashboard is taken over the last
-  *⑩ Dashboard → Average length* ranges, from the bars loaded on the chart.
+  *⑩ Dashboard → Average length* ranges, from the bars loaded on the chart. The share is printed from the second
+  completed window on the chart.
 - **Timeframes.** A range is drawn up to *① General → Hide sessions above, minutes* and only when the bars of the
   chart can measure its window: the window has to be a whole number of bars long and has to start where a bar
   starts. A 1-hour chart whose bars open on the hour cannot measure 09:30 – 10:30, so nothing is drawn there, while
@@ -254,20 +260,23 @@ Both tools are drawn on every intraday timeframe, also above the limit of *① G
 | Show dashboard | off | Master switch. |
 | Position | `Top right` | Corner or side of the chart: `Top left`, `Top center`, `Top right`, `Middle left`, `Middle right`, `Bottom left`, `Bottom center` or `Bottom right`. |
 | Text size | `Small` | Size of the table text: `Tiny`, `Small`, `Normal` or `Large`. |
-| Average length | `20` | Number of completed sessions and days behind the `Avg` column. |
+| Average length | `20` | Number of completed sessions and days behind the `Avg` column. A chart that holds fewer sessions averages those it has: see [TIMEFRAMES.md](TIMEFRAMES.md#history-on-small-timeframes). |
 | Day range row | on | Adds the day range and its share of the average daily range. |
-| Hours on my clock | off | Shows the hours of every session in *① General → My timezone*. With the dashboard off it is a small table of its own, in the corner chosen in *Position*: session · hours on your clock, with enabled killzones listed under the sessions. With the dashboard on it is the *Hours* column. |
+| Hours on my clock | off | Shows the hours of every session in *① General → My timezone*. With the dashboard off it is a small table of its own, in the corner chosen in *Position*: session · hours on your clock, with enabled killzones listed under the sessions. With the dashboard on it is the *Hours* column of the sessions and of the ranges; the dashboard has no rows for killzones. |
 
 Columns: session name · hours on your own clock · status (`Open · 2h 05m left` or `Opens in 5h 03m`) · current or
-latest range · average range. The first line names the timezone the hours are shown in. The last row, `Day`, shows
-the range of the current day, its share of the average daily range (`62% of ADR`) and that average.
+latest range · average range. With *Hours on my clock* on, the first line names the timezone the hours are shown
+in. The last row, `Day`, shows the range of the current day, its share of the average daily range (`62% of ADR`)
+and that average. On a weekly or a monthly chart the row measures the last bar of the chart, a whole week or
+month, against the average day.
 
 The opening range and each initial balance, when they are on, have a row under the sessions. Their status is
 `Forming · 23m left` while the window runs; `Inside`, `Broken up`, `Broken down` or `Broken both ways` while their
 lines extend; and `Opens in 17h 30m` after that. A range is broken by a bar that closes outside it.
 
 The hours table of its own is shown on the timeframes where sessions are drawn. The dashboard stays on every
-timeframe; above the session limit the ranges of the sessions show `—`.
+timeframe; above the session limit the *Range* and *Avg* cells of the sessions, of the opening range and of the
+initial balance show `—`, while the status goes on with the clock.
 
 ![Dashboard, day separators and weekday labels](images/dashboard-time-tools.png)
 
@@ -284,7 +293,7 @@ set to Paris time, the default of ① My timezone.*
 | Level lines | `Solid`, `1` | Style — `Solid`, `Dashed` or `Dotted` — and width, 1 to 4, of session levels, previous highs and lows, and opening prices. |
 | Level labels | on | Text at the right end of each level line, the lines of the opening range and of the initial balance included. |
 | Price in level labels | off | Appends the price to the label. |
-| Hide levels farther than, × ADR (0 = never) | `0.0` | Levels farther from the last price than this many average daily ranges are not drawn. Use it when a distant weekly or monthly level squeezes the candles. Session levels fold back to the bar where they formed. The average daily range is taken over *⑩ Dashboard → Average length* days. |
+| Hide levels farther than, × ADR (0 = never) | `0.0` | The lines of *⑥* and *⑦* that are farther from the last price than this many average daily ranges are not drawn, and the session levels of *④* fold back to the bar where they formed. Use it when a distant weekly or monthly level squeezes the candles. The lines of *⑧* and the lines kept by *Keep past periods* are not filtered. The average daily range is taken over *⑩ Dashboard → Average length* days. |
 | Level labels position | `At the line end` | `At the line end` prints the text over the right end of the line — under it for lows — inside the chart, where the price scale cannot cut it off. `After the line` prints it to the right of the line; that needs a right margin wide enough for the whole text. |
 | Label text adapts to the chart background | on | A label takes the colour of its line or zone. When this is on, a colour that would be hard to read on the chart background is darkened on a light chart and lightened on a dark one until its contrast reaches 4.5 : 1 — for the text only: captions, level labels and the session names in the dashboard. Lines and zones keep their colour. Switch it off to print text in the exact colour. |
 

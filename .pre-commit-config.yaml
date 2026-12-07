@@ -69,7 +69,7 @@ repos:
         name: pytest (unit tests of the check script, rulesets, workflows)
         entry: uv run --quiet pytest -q
         language: unsupported
-        files: ^(tools/|tests/|\.github/(rulesets|workflows)/|pyproject\.toml$|uv\.lock$)
+        files: ^(tools/|tests/|\.github/(rulesets|workflows)/|README\.md$|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
       - id: zizmor
         name: zizmor (security of the workflows, dependabot.yml and this file)

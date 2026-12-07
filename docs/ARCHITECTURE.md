@@ -23,14 +23,14 @@ only uses what the regions above it define.
 | # | Region | Contains | Rule |
 | --- | -------- | ---------- | ------ |
 | 1 | Constants | compile-time values, group names, tooltips | no logic |
-| 2 | Enums | every dropdown of the settings panel | one enum per dropdown |
+| 2 | Enums | every dropdown of the settings panel | a dropdown is always an enum; dropdowns with the same choices share one |
 | 3 | Inputs | the settings panel | one block per module, prefixed `i_` |
 | 4 | Environment | values derived once per bar from the chart and the inputs | read-only for everything below |
 | 5 | Types | state containers | fields only |
 | 6 | Helpers | conversion and formatting | pure functions, no drawing, no state |
-| 7 | Engine | methods that advance state and draw | the only place that creates drawings |
+| 7 | Engine | methods that advance state and draw | creates every drawing that belongs to a type |
 | 8 | State | the long-lived objects | created once, with `var` |
-| 9 | Pipeline | the per-bar orchestration | reads top to bottom, no logic of its own |
+| 9 | Pipeline | the per-bar orchestration | reads top to bottom; draws only what has no state, the day separators and the weekday labels |
 | 10 | Plots | `bgcolor` and `plot` calls | global scope |
 | 11 | Dashboard | the table | runs on the last bar only |
 
@@ -64,8 +64,8 @@ flowchart TD
 | `Zone` | One slot of the settings panel: its configuration, the timezone its hours are written in, its `Tracker` and the drawings of the running window. | yes |
 | `Level` | A session high or low waiting to be broken. | yes |
 | `Marker` | A horizontal segment with a tag at its right end. | yes |
-| `Period` | Day, week or month: previous high and low, open, running range, break flags, three `Marker`s. | through `Marker` |
-| `Anchor` | An opening price taken at a fixed time of day, with one `Marker`. | through `Marker` |
+| `Period` | Day, week or month: previous high and low, open, running range, break flags, three `Marker`s. | through `Marker`; the frozen lines of past periods itself |
+| `Anchor` | An opening price taken at a fixed time of day, with one `Marker`. | through `Marker`; the frozen lines of past days itself |
 | `OpeningRange` | A range measured at the start of a session: its window and its look, a `Tracker`, the lines extended from it with their labels, and the breakout state. Three instances: the opening range and the two initial balances. | yes |
 
 ## Design decisions
@@ -86,7 +86,8 @@ old run and starts the new one on the same bar. This also makes 24-hour windows 
 ### 2. One engine for sessions and killzones
 
 A killzone is a session with a different look. Both are `Zone` objects in an array; the only difference is the
-`ZoneView` passed to `runZones`. Adding a slot is one input row and one `push`.
+`ZoneView` passed to `runZones`. Adding a slot is one input row, one `push` and its lines in the *Plots* region:
+a `bgcolor` and, for a session, the two `plot` calls of its high and its low.
 
 ### 2a. One engine for the opening range and the initial balances
 
@@ -103,8 +104,8 @@ range are treated the same way when their text is on the same side, and with pri
 keeps its own. Only a range whose lines are still extending can hand a label over: one that has stopped keeps its
 labels where its lines ended, so the level of yesterday is never renamed by a line of today.
 
-The size label of a range sits over the middle of its box, one fact per line. That keeps it about as narrow as
-the box, and inside the box's own time no bar of the window can reach it.
+The size label of a range sits over the middle of its box — under it for the opening range — one fact per line.
+That keeps it about as narrow as the box, and inside the box's own time no bar of the window can reach it.
 
 ### 3. Live levels are redrawn, history is frozen
 
@@ -124,12 +125,12 @@ wrong or missing.
 
 ### 5. Every time names its clock
 
-A session row carries the city whose local time its hours are written in; the killzones, the opening range, the
-initial balance, the midnight and custom opens and the day separators each have a *Clock* of their own, New York
-by default. A
-`Zone` stores its timezone, and everything that asks "is this bar inside?" goes through it: `time()`, the
-identity of a run and the dashboard countdown. Named IANA zones carry their own daylight saving rules, so the
-weeks in which New York, London and Sydney are out of step need no date arithmetic in the script.
+A session row and a row of the initial balance carry the city whose local time their hours are written in; the
+killzones, the opening range, the midnight and custom opens and the day separators each have a clock of their
+own, New York by default. A `Zone` stores its timezone, and everything that asks "is this bar inside?" goes
+through it: `time()`, the identity of a run and the dashboard countdown. Named IANA zones carry their own
+daylight saving rules, so the weeks in which New York, London and Sydney are out of step need no date arithmetic
+in the script.
 
 There is no timezone for the whole indicator. A global field called "timezone" is read by users as "my
 timezone", and it was set to the user's own city with every window moving as a result. A clock that sits next
@@ -165,6 +166,12 @@ The opening range and the initial balances have a second gate, `onGrid`. Their n
 a window is measured only on bars that fit it: the window has to be a whole number of bars long, and a bar has to
 open a whole number of bars after its start. A 30-minute window on 1-hour bars, or 09:30 – 10:30 on bars that open
 on the hour, is left alone.
+
+Sessions and killzones have no second gate. A bar belongs to a window when it opens inside it (`time()` with the
+session string), so on bars that do not fit a window the box follows the bars. The first gate is what keeps this
+off the chart: above one hour the bars of most symbols start somewhere else than the sessions do. The midnight
+and the custom open (`opensAt`) take the first bar within one bar after their time. [TIMEFRAMES.md](TIMEFRAMES.md)
+shows the result on every timeframe.
 
 ### 7. Breaks and breakouts are defined once
 
@@ -205,8 +212,8 @@ shifts every saved value after it into the wrong field. A new input is declared 
 its group sits earlier in the file — `i_tagSpot` is the example. Such an input still joins the group and the
 `inline` row it names, at the end of that row.
 
-A major version is the only place where inputs are reordered. 3.0.0 did it once, to put the city next to the hours
-of each session row.
+A major version is the only place where inputs are reordered. 3.0.0 did it to put the city next to the hours of
+each session row, 4.0.0 to give every module its own clock.
 
 ### 13. Text is adjusted for contrast, lines are not
 

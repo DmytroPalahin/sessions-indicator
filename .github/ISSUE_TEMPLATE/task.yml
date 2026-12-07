@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For work that changes no line of the indicator. Every change starts as an issue and reaches `main` through a pull request that closes it: see [CONTRIBUTING.md](https://github.com/DmytroPalahin/sessions-indicator/blob/main/CONTRIBUTING.md#branch-and-tag-rules).
+        For work that changes no line of the indicator. A change starts as an issue and reaches `main` through a pull request that closes it; a typo or a broken link needs no issue: see [CONTRIBUTING.md](https://github.com/DmytroPalahin/sessions-indicator/blob/main/CONTRIBUTING.md#branch-and-tag-rules).
   - type: textarea
     id: problem
     attributes:

@@ -14,14 +14,15 @@ make check
 documentation, and CI runs it on every pull request. It checks:
 
 - the license header, `//@version=6` and the `indicator()` call;
-- the short title length (TradingView allows 10 characters);
+- the title (64 characters at most, plain ASCII) and the short title (TradingView allows 10 characters);
 - no tabs, no trailing whitespace, LF line endings, a final newline;
 - indentation in multiples of four (the source does not wrap lines);
 - balanced brackets on every line and balanced `//#region` markers;
 - inline input rows with a title on their first input only (TradingView warning `CW10026`);
 - every function and method has its own name (an overload cannot read globals, error `CE10182`);
 - the number of plot-like calls against the limit of 64;
-- the version in the script, the README badge and the changelog agree;
+- the version in the script, the README badge and the changelog agree, and every version heading of the
+  changelog has its link at the end of the file;
 - every local link and picture in the documentation points at a file that exists, and every link to a heading
   finds that heading;
 - the Russian and the French README have the sections, pictures and local links of the English one.
@@ -42,7 +43,7 @@ make test
 3. Press **Add to chart**. This runs the full compiler, which catches errors the editor's own analysis misses — for
    example an overloaded function that reads a global variable (`CE10182`).
 
-A release must pass both steps with zero errors and zero warnings.
+A release must pass steps 2 and 3 with zero errors and zero warnings.
 
 ## 3. Chart matrix
 
@@ -60,7 +61,9 @@ Run before every release. Add the indicator to the chart and walk through the ro
 
 ### Timeframes
 
-`1`, `5`, `15`, `60` for sessions; `240` and `D` to confirm that intraday modules hide and the rest still works.
+`1`, `5`, `15`, `60` for sessions; `240` and `D` to confirm that intraday modules hide and the rest still works;
+`45`, and `240` with *Hide sessions above, minutes* raised, for bars that do not fit the sessions.
+[TIMEFRAMES.md](TIMEFRAMES.md) holds the expected result for each of them.
 
 ### Checks
 
@@ -69,8 +72,8 @@ Run before every release. Add the indicator to the chart and walk through the ro
 | 1 | Defaults on a 15-minute chart | Four session boxes per day (Asia, Frankfurt, London, New York), no labels, nothing else; with *Hours on my clock* ticked, the hours table with a line for each of the four |
 | 2 | Change the city of a session row, then the *Clock* of the killzones, then *My timezone* | The box of that row moves and keeps its width, the other sessions stay; the killzone clock moves killzones only; *My timezone* moves nothing but rows and clocks set to `My time` and changes the *Hours* column of the dashboard |
 | 3 | Weeks around the clock changes in Europe and the US (March, October – November) | Every session keeps the local hours of its city; killzones keep their New York times |
-| 4 | Style `Background`, then `Box + background`, then `Hidden` | Bands, both, nothing — labels stay for all but `Hidden` caption |
-| 5 | *④ Session levels* on | Two lines per finished session; a line stops and fades on the bar that trades through it |
+| 4 | Style `Background`, then `Box + background`, then `Hidden` | Bands, both, nothing; with *Label* on another value than `Hidden`, the label stays in all three styles |
+| 5 | *④ Session high / low levels* on | Two lines per finished session; a line stops and fades on the bar that trades through it |
 | 6 | *Broken levels* = `Remove` | Broken lines disappear |
 | 7 | *⑤ Killzones* on | Five shaded windows with names |
 | 8 | *⑥ Previous day / week / month* on | `PDH`/`PDL`/`PWH`/`PWL`/`PMH`/`PML` match the previous daily, weekly and monthly candles |
@@ -80,8 +83,8 @@ Run before every release. Add the indicator to the chart and walk through the ro
 | 12 | *(reserved for the session VWAP, whose code the tag `v1.4.0` holds)* | — |
 | 13 | *⑨ Time tools* on | One separator and one weekday label per day |
 | 14 | *⑩ Dashboard* on | Status matches the clock; ranges match the labels on the chart |
-| 15 | 4-hour chart | No sessions, killzones or opening range; previous week and month levels remain |
-| 16 | Daily chart | Only previous week and month levels and week / month opens remain |
+| 15 | 4-hour chart | No sessions, killzones, opening range or initial balance; the previous day, week and month levels, the opening prices, the day separators, the weekday labels and the dashboard remain |
+| 16 | Daily chart | Of the drawings, only the previous week and month levels and the week and month opens remain; the dashboard stays, its session rows with `—` |
 | 17 | Bar Replay | Drawings build up bar by bar and match the non-replay chart |
 | 18 | *(reserved for alerts, whose code the commit `2a83708` holds)* | — |
 | 19 | History = `0` on a 1-minute chart | The script loads without a runtime error |
@@ -93,6 +96,9 @@ Run before every release. Add the indicator to the chart and walk through the ro
 | 25 | Opening range and initial balances on together | Where lines of two ranges that both still extend are at one price or very close there is one label, `ORH · NY IBH` or `OR ×1 · NY IB ×0.5`; with *Price in level labels* names at different prices keep their own price; a level of yesterday keeps its own label |
 | 26 | All three ranges on a 1-hour chart whose bars open on the hour, then on 30 minutes | 1 hour: only the 09:00–10:00 initial balance is drawn, and there is no script error; 30 minutes: all three are drawn |
 | 27 | *⑩ Dashboard* with the ranges on | A row for each under the sessions: `Forming · … left` inside the window, then `Inside` or `Broken …` while the lines extend, then `Opens in …`; size and average match the size labels on the chart |
+| 28 | Every module on, the same day on 1, 5, 15 and 30 minutes | The same start, end, high and low for every session, killzone and range, and the same price for every level and every opening price |
+| 29 | Sessions on 45 minutes, then on 4 hours with *Hide sessions above, minutes* = `240` | Every box starts with the first bar that opens inside the session and ends when the last such bar closes, as in [TIMEFRAMES.md](TIMEFRAMES.md#timeframes-that-do-not-fit); a session in which no bar opens is not drawn; the opening range and the initial balances are not drawn; no script error |
+| 30 | *Midnight open* and *Custom open* at 08:30 on 30 minutes, then on 1 hour | 30 minutes: both lines start on the bar of their time. 1 hour with bars on the hour: `08:30 Open` is the open of the 09:00 bar |
 
 ## Verification log
 
@@ -150,3 +156,5 @@ Run before every release. Add the indicator to the chart and walk through the ro
 | 2026-11-28 | unreleased | Initial balance as a second range on the engine of the opening range; labels on the range lines; size labels; dashboard rows; ranges measured only on bars that fit the window | Static checks pass, 57 tests. Editor analysis: 0 errors, 0 warnings. Full compile with **Add to chart** from an unsaved draft: pass; 140 inputs, the 12 new ones (`in_120` to `in_131`) in group ⑧ under *Breakout markers*, 20 plots. Next to 4.4.0 on `OANDA:EURUSD` 15m, 400 bars: with every input at its default the two builds give the same 60 boxes and the same 20 plots on every bar; with the opening range on, the same 75 boxes and 75 lines, and the draft adds only the labels `ORH`, `ORL`, `OR 50%` and two `OR ×1`. Rows 11 and 24 to 27: pass. On 5m, 15m and 30m the initial balance of 27 November is 09:30 – 10:30 New York and 18.6 p, `86% of avg` against the 21.6 p of the dashboard row; `IBH`, `IBL`, `IB 50%`, `IB ×0.5` and `IB ×1` end at 16:00 New York and earlier days keep two lines. With both ranges on the labels read `ORH · IBH`, `OR ×1 · IBL` and `OR ×1 · IB ×0.5`, and `ORL · IB 50%` as well with *After the line*; with *Level labels* off there are none. On 60m neither range is drawn and their dashboard rows show `—`. Bar Replay from 27 November 14:45 UTC, 27 steps: the size label counts up while the hour runs, the lines appear on the bar after the window, end five bars to the right of the last bar and stop at 21:00 UTC; one marker per side and range. `AAPL` 60m: 4.4.0 gives the first whole hour as the opening range, the draft draws no opening range and the initial balance on the 09:30 bar; on 5m it draws both. `CME_MINI:ES1!` 15m with *Price in level labels*: `ORH · IBH  7288.50` and `ORL  7225.50 · IBL  7222.75`. `OANDA:EURUSD` 1m with *History* `0`, both ranges, both size labels and the dashboard: no script error (90 boxes, 110 lines, 78 labels). This build had one initial balance; the row below describes the two rows that were released. Not checked: the dashboard states `Forming` and `Broken …` (the market was closed), a window that crosses midnight, a clock other than New York, the mobile app. |
 | 2026-11-28 | unreleased | Two initial balance rows (Frankfurt and New York) in place of one; breakout markers off by default; the size label over the middle of the box, one fact per line | Static checks pass, 57 tests. Editor analysis: 0 errors, 0 warnings. Full compile with **Add to chart** from an unsaved draft: pass; 148 inputs, the 20 new ones (`in_120` to `in_139`) in group ⑧ under *Breakout markers*, 20 plots. Next to 4.4.0 on `OANDA:EURUSD` 15m, 400 bars: with every input at its default, the same 60 boxes and the same 20 plots on every bar; with the opening range on, the same 75 boxes and 75 lines, the 16 triangles of 4.4.0 are gone and the draft adds the labels `ORH`, `ORL`, `OR 50%` and two `OR ×1`. Rows 24 to 27: pass. 27 November on 5m and 15m: `EU IB` 08:00–09:00 UTC, 16.8 p, `104% of avg`, lines to 14:30 UTC, where `NY IB` begins: 14:30–15:30 UTC, 18.6 p, `86% of avg`, lines to 21:00 UTC; seven lines for the latest day of each, two for earlier days, no triangles. With the opening range on: `ORH · NY IBH`, `OR ×1 · NY IBL`, `OR ×1 · NY IB ×0.5`. A first build renamed a line of the day with the level of the day before (`NY IBH · EU IB ×0.5`): a label is now handed over only by a range that still extends, and the same bars give `EU IB ×0.5`. 60m: `EU IB` is drawn on its one bar, the opening range and `NY IB` are not, and their dashboard rows show `—`. Bar Replay at 27 November 16:35 UTC: the lines of the opening range and of `NY IB` end five bars to the right of the last bar with their labels there. In the settings dialog each of the two rows sits on one line: checkbox, name, window, city. The picture `initial-balance.png` comes from this run. Not checked: the dashboard states `Forming` and `Broken …` (the market was closed), a window that crosses midnight, the mobile app; `opening-range.png` still shows the range without the new line labels. |
 | 2026-11-28 | 4.5.0 | Release build | pass — the tagged file itself was compiled from an unsaved draft with **Add to chart**, then saved in TradingView and published as the update: it compiles without errors, and both the saved source and the source the publication serves equal the file, line endings apart. On `OANDA:EURUSD` 15m the instance on the chart took the new version, has 148 inputs, all at their defaults, draws the session boxes and reports no script error. The public page, read without signing in, shows the release notes under the description. `opening-range.png` was retaken in this run: the range of 27 November on 5m with `ORH`, `ORL`, `OR 50%`, `OR ×1` and `OR ×2` and no triangles. Not checked: the dashboard states `Forming` and `Broken …`, which need an open market. |
+| 2026-12-06 | 4.5.0 | Every timeframe from 1 second to 4 hours (rows 15, 16, 26, 28, 29, 30) | pass, with findings recorded in [TIMEFRAMES.md](TIMEFRAMES.md) — the published 4.5.0 on `OANDA:EURUSD`, every module on and *Hide sessions above, minutes* = `1440`, with the boxes, lines, labels, background plots and dashboard cells read from the chart and compared with the 1-minute bars of Thursday 3 and Friday 4 December. On 30 seconds and on 1, 2, 3, 5, 10, 15 and 30 minutes every session, killzone and range starts and ends on the minute and has the high and the low of its window, to the last digit; `PDH`/`PDL`, `PWH`/`PWL`, `PMH`/`PML` and the day, week, month, midnight and 08:30 opens have one price on all of them. On 5 seconds and 1 second the same holds for the windows that the loaded bars still contain. On 1 hour the sessions and the 09:00 – 10:00 initial balance are exact; `NY PM KZ` starts at 14:00, the opening range and the 09:30 initial balance are not drawn, and `08:30 Open` is the open of the 09:00 bar, 30.3 pips from the open of 08:30 that Friday. On 45 minutes and on 2, 3 and 4 hours every box follows the bars that open inside its window, a window with no such bar is not drawn (Frankfurt on 2 and 4 hours), the ranges are not drawn, and the dashboard reads the boxes as drawn. With the default limit of 60 nothing of the sessions is drawn on 2, 3 and 4 hours, and levels, opens, separators, weekday labels and the dashboard stay; on the daily chart the weekly and monthly levels and opens stay, on the weekly chart the monthly ones. `BINANCE:BTCUSDT`, `CME_MINI:ES1!` and `NASDAQ:AAPL` on 30 and 45 minutes and on 1, 2 and 4 hours: the boxes follow the same rule on the bar grid of each symbol. No script error on any timeframe. The average of a small timeframe is taken over fewer sessions: one trading day of bars on 1 second, two on 5 seconds, eight on 30 seconds. The five `timeframe-*.png` pictures were taken in this run. Not checked: prices on the three other symbols, and a running session, because every session was closed. |
+| 2026-12-07 | 4.5.0 | Daily, weekly and monthly charts with the dashboard and *Keep past periods*; a symbol whose day starts at a quarter past | findings, the code is not changed — the published 4.5.0 on `OANDA:EURUSD`, read from the drawings and the table cells. 1D and 1W with the dashboard: the session rows show `—` and their status follows the clock; no script error. The `Day` row is the range of the day on 4h and 1D; on 1M it is the range of the monthly bar, `135.9 p` and `201% of ADR`. *Midnight open* and *Custom open* draw no line on 1D and 1W; with *Keep past periods* on they leave 30 past lines on 1D and 6 on 1W, at the opens of the chart's own bars. `NSE:NIFTY` on 30 minutes: the bars open at 09:15, 09:45 … in Kolkata, sessions are drawn, no script error. Recorded in [SETTINGS.md](SETTINGS.md) and [TIMEFRAMES.md](TIMEFRAMES.md). |

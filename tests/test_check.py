@@ -239,7 +239,10 @@ def release_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     readme = tmp_path / "README.md"
     readme.write_text("![v](https://img.shields.io/badge/version-1.2.3-blue)\n")
     changelog = tmp_path / "CHANGELOG.md"
-    changelog.write_text("# Changelog\n\n## [1.2.3] - 2026-01-01\n")
+    changelog.write_text(
+        "# Changelog\n\n## [1.2.3] - 2026-01-01\n\n"
+        "[1.2.3]: https://example.com/releases/tag/v1.2.3\n"
+    )
     monkeypatch.setattr(check, "README_FILES", (readme, tmp_path / "README.ru.md"))
     monkeypatch.setattr(check, "CHANGELOG", changelog)
     return tmp_path
@@ -263,8 +266,35 @@ def test_version_reports_a_stale_badge(release_files: Path):
 
 def test_version_may_wait_under_unreleased(release_files: Path):
     (release_files / "README.md").write_text("badge/version-1.2.4-blue\n")
-    (release_files / "CHANGELOG.md").write_text("## [Unreleased]\n\n## [1.2.3]\n")
+    (release_files / "CHANGELOG.md").write_text(
+        "## [Unreleased]\n\n## [1.2.3]\n\n"
+        "[Unreleased]: https://example.com/compare/v1.2.3...HEAD\n"
+        "[1.2.3]: https://example.com/releases/tag/v1.2.3\n"
+    )
     assert check.check_version(['const string VERSION = "1.2.4"']) == []
+
+
+def test_version_wants_a_link_for_every_changelog_heading(release_files: Path):
+    (release_files / "CHANGELOG.md").write_text(
+        "## [Unreleased]\n\n## [1.2.3]\n\n## [1.2.2]\n\n"
+        "[Unreleased]: https://example.com/compare/v1.2.3...HEAD\n"
+        "[1.2.2]: https://example.com/releases/tag/v1.2.2\n"
+    )
+    assert check.check_version(['const string VERSION = "1.2.3"']) == [
+        "CHANGELOG.md: the heading [1.2.3] has no link at the end of the file"
+    ]
+
+
+def test_version_wants_unreleased_to_start_at_the_newest_version(release_files: Path):
+    (release_files / "CHANGELOG.md").write_text(
+        "## [Unreleased]\n\n## [1.2.3]\n\n## [1.2.2]\n\n"
+        "[Unreleased]: https://example.com/compare/v1.2.2...HEAD\n"
+        "[1.2.3]: https://example.com/compare/v1.2.2...v1.2.3\n"
+        "[1.2.2]: https://example.com/releases/tag/v1.2.2\n"
+    )
+    assert check.check_version(['const string VERSION = "1.2.3"']) == [
+        "CHANGELOG.md: the link of [Unreleased] must compare v1.2.3 with HEAD"
+    ]
 
 
 def test_version_needs_a_changelog_with_headings(release_files: Path):

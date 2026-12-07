@@ -6,7 +6,7 @@
 
 [![Pine Script](https://img.shields.io/badge/Pine%20Script-v6-2962FF)](https://www.tradingview.com/pine-script-docs/)
 [![On TradingView](https://img.shields.io/badge/on-TradingView-131722?logo=tradingview&logoColor=white)](https://www.tradingview.com/script/aK5XyDPb-Sessions-Killzones-Opening-Range-and-Dashboard-with-Auto-DST/)
-[![Version](https://img.shields.io/badge/version-4.5.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.5.1-blue)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MPL--2.0-brightgreen)](LICENSE)
 [![CI](https://github.com/DmytroPalahin/sessions-indicator/actions/workflows/ci.yml/badge.svg)](https://github.com/DmytroPalahin/sessions-indicator/actions/workflows/ci.yml)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
@@ -194,7 +194,7 @@ TradingView не сообщает индикатору, какой часово�
 
 ## Статус проекта
 
-Версия 4.5.0 — текущий релиз, и именно она опубликована на TradingView. Она компилируется и работает без ошибок и
+Версия 4.5.1 — текущий релиз, и именно она опубликована на TradingView. Она компилируется и работает без ошибок и
 предупреждений и запускалась на графиках форекса, крипты, фьючерсов и акций, на форексе — на всех таймфреймах от
 1 секунды до недели. Что проверено и что ещё осталось, записано в журнале проверок в
 [docs/TESTING.md](docs/TESTING.md).

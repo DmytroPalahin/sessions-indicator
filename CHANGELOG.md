@@ -13,6 +13,10 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-12-07
+
+The midnight open and the custom open show one price on every intraday timeframe, and three smaller fixes.
+
 ### Fixed
 
 - **The midnight open and the custom open on a chart with no bar at their time.** On such a chart, like 08:30 on
@@ -372,7 +376,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.1...HEAD
+[4.5.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.3.1...v4.4.0
 [4.3.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.3.0...v4.3.1

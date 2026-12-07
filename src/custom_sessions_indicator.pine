@@ -55,10 +55,10 @@ const string G_TIME     = "⑨ Time tools"
 const string G_DASH     = "⑩ Dashboard"
 const string G_STYLE    = "⑪ Style"
 
-const string TT_HOME     = "The timezone your own chart shows - the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in two places: the hours table (⑩ Dashboard → Hours on my clock), which shows every session on your clock, and every clock set to 'My time'. Sessions are drawn in the right place whatever is chosen here."
+const string TT_HOME     = "The timezone your own chart shows - the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in three places: the hours table (⑩ Dashboard → Hours on my clock), which shows every session on your clock; every clock set to 'My time'; and every row of ② Sessions once 'Hours are local' is unticked there. With the settings the indicator starts with, nothing on the chart depends on it: sessions are drawn in the right place whatever is chosen here."
 const string TT_LOOKBACK = "Drawings older than this many days are skipped. 0 draws the whole loaded history (TradingView still keeps only the newest 500 objects of each kind)."
 const string TT_MAX_TF   = "Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this many minutes, where they stop being meaningful."
-const string TT_OFFSET   = "How many bars to the right of the last bar the level lines end. Their labels sit at that end. The lines of the opening range and of the initial balance end there too while they extend."
+const string TT_OFFSET   = "How far to the right of the last bar the level lines end: one bar more than this number, so 5 ends them six bars after it and 0 one bar after it. Their labels sit at that end. The lines of the opening range and of the initial balance end there too while they extend."
 const string TT_SESSION  = "Checkbox · name · hours · city. The hours are the local time of that city, not the time on your chart: London 08:00 - 16:00 is 8 to 16 o'clock in London, and it follows London's daylight saving time. Tick 'Hours on my clock' in ⑩ Dashboard to see the same session on your own clock. To type the hours as you see them on your chart, set the city to 'My time', or untick 'Hours are local' under the rows for all of them at once. Hours may cross midnight (1900-0400)."
 const string TT_S_COLS   = "Colours of the five rows above, in the same order."
 const string TT_S_LOCAL  = "Ticked: the hours of every row are the local time of the city in that row. That is why every row can start at 08:00: it is 8 o'clock in Tokyo, in Frankfurt, in London and in New York - four different moments on your chart. Unticked: every row is read in ① General → My timezone instead, whatever its city says, so you type the hours as you see them on your chart."
@@ -68,19 +68,19 @@ const string TT_UNIT     = "Unit of every range shown in labels and in the dashb
 const string TT_LEVELS   = "When a session ends, its high and low stay on the chart as lines until price trades through them."
 const string TT_LV_MAX   = "The oldest level is removed when this number is exceeded."
 const string TT_HISTORY  = "Keeps the lines of past days, weeks and months instead of showing only the current ones."
-const string TT_CUSTOM_O = "Opening price of the bar that starts at this time of day on the clock below."
+const string TT_CUSTOM_O = "Opening price at this time of day on the clock below: the open of the bar that starts then. On a chart above 1 minute it is read from the 1-minute bars, so a chart with no bar at that time shows the same price."
 const string TT_O_CLOCK  = "The city whose local time 'Midnight open' and 'Custom open' use. 'My time' is your own timezone, set in ① General."
 const string TT_OR_TIME  = "The window in which the opening range is measured, written in the local time of the clock below."
 const string TT_OR_CLOCK = "The city whose local time the window is written in. 'Exchange' follows the symbol; 'My time' is your own timezone, set in ① General."
 const string TT_OR_EXT   = "How long the range lines keep extending after the window closes."
 const string TT_OR_PROJ  = "Projection of the range above its high and below its low, as a multiple of the range. 0 turns a projection off."
-const string TT_OR_SIZE  = "Prints the size of the opening range under its box and, once the window has closed, its share of the average of the last ranges: 12.0 p, 85% of avg. ⑩ Dashboard → Average length sets how many ranges the average takes."
+const string TT_OR_SIZE  = "Prints the name and the size of the opening range under its box and, once the window has closed, its share of the average of the last ranges: OR, 12.0 p, 85% of avg, one under the other. ⑩ Dashboard → Average length sets how many ranges the average takes."
 const string TT_IB       = "The initial balance is the range of the first hour of a session. Two rows are ready: the first hour of Frankfurt, 09:00 - 10:00, which European indices are read against, and the first hour of New York, 09:30 - 10:30, the classic one. The high, the low and the middle of each stay on the chart for the hours set below, with extensions above and below."
 const string TT_IB_ROW   = "Checkbox · name · window · city. The window is written in the local time of that city and follows its daylight saving time. The name starts every label of the row: NY IBH, NY IBL, NY IB 50%."
 const string TT_IB_COLS  = "Colours of the two rows above, in the same order."
 const string TT_IB_HOURS = "How long the lines keep extending after the window closes, for the two rows above, in the same order. 5.5 hours after 10:30 is the New York close at 16:00."
 const string TT_IB_EXT   = "Lines above the high and below the low of the initial balance, as multiples of its size: 0.5 is half a range away, 1 a whole range. 0 turns a pair off."
-const string TT_IB_SIZE  = "Prints the name and the size of an initial balance over its box and, once its window has closed, its share of the average of the last days: 42.0 p, 78% of avg. ⑩ Dashboard → Average length sets how many days the average takes."
+const string TT_IB_SIZE  = "Prints the name and the size of an initial balance over its box and, once its window has closed, its share of the average of the last days: NY IB, 42.0 p, 78% of avg, one under the other. ⑩ Dashboard → Average length sets how many days the average takes."
 const string TT_AVG      = "Number of completed sessions (and days) used for the 'Avg' column."
 const string TT_DAY_CLK  = "The city at whose midnight a new day starts for the separators and the weekday labels."
 const string TT_DASH_HRS = "Shows the hours of every session on your own clock: the timezone set in ① General → My timezone. With the dashboard off this is a small table of its own in the corner chosen above, with enabled killzones under the sessions; with the dashboard on it is the 'Hours' column."
@@ -457,6 +457,9 @@ float  PIP        = syminfo.type == "forex" ? (syminfo.currency == "JPY" ? 0.01 
 string TEXT_SIZE  = sizeOf(i_textSize)
 string LV_STYLE   = strokeOf(i_lvStroke)
 color  DASH_TEXT  = i_textAuto ? chart.fg_color : i_textCol
+// When the chart has no bar at the time of the midnight or of the custom open, such as 08:30 on 1 hour, the
+// price is looked for on 1-minute bars. A chart of 1 minute or lower has nothing finer to ask for.
+string OPEN_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : timeframe.period
 
 // Higher-timeframe data. Highs and lows are read with a one-bar offset, so only completed periods are used;
 // the open and the start time of the current period are known from its first bar, so reading them is not a look-ahead.
@@ -766,10 +769,17 @@ onGrid(int startMin, int endMin, string tz) =>
     int offset  = hour(time, tz) * 3600 + minute(time, tz) * 60 + second(time, tz) - startMin * 60
     seconds % tfSec == 0 and offset % tfSec == 0
 
-// @function True on the bar that opens at the given time of day (or is the first bar within one bar length after it).
+// @function Moment of the given time of day on the day of the current bar, on the clock of the opening prices.
+clockTime(int hh, int mm) =>
+    timestamp(OPEN_TZ, year(time, OPEN_TZ), month(time, OPEN_TZ), dayofmonth(time, OPEN_TZ), hh, mm, 0)
+
+// @function True on the bar that opens at the given time of day. When no bar opens then, it is true on the first
+//           bar after it that opens within one bar length, or inside the chart bar that holds that time. The second
+//           case serves a request to 1-minute bars: on a 1-hour chart with bars on the hour, 08:30 is looked for up
+//           to the end of the bar of 08:00 and never in a later one.
 opensAt(int hh, int mm) =>
-    int target = timestamp(OPEN_TZ, year(time, OPEN_TZ), month(time, OPEN_TZ), dayofmonth(time, OPEN_TZ), hh, mm, 0)
-    not na(prevTime) and prevTime < target and time >= target and time < target + tfMs
+    int target = clockTime(hh, mm)
+    not na(prevTime) and prevTime < target and time >= target and (time < target + tfMs or time(timeframe.main_period) <= target)
 
 // @function True when a level is too far from the last price to be drawn (see "Hide levels farther than").
 tooFar(float price) =>
@@ -1020,18 +1030,34 @@ method redraw(Period this) =>
 
 // ── Anchor ───────────────────────────────────────────────────────────────────────────────────────────────
 
-// @function Takes a new opening price when the trigger fires.
-method capture(Anchor this, bool trigger) =>
-    if this.enabled and trigger
+// @function Time and opening price of the latest bar that opened at the given time of day. It is written as the
+//           expression of a request: the bars are those of the requested timeframe, and both values stay until
+//           the next such bar.
+latestOpen(int hh, int mm) =>
+    var int   since = na
+    var float price = na
+    if opensAt(hh, mm)
+        since := time
+        price := open
+    [since, price]
+
+// @function Takes a new opening price: the open of the chart bar that opens at that time or, on a chart with no
+//           such bar, the price the requested bars found inside the current chart bar. The first needs no
+//           requested bars, so it reaches as far back as the chart does. The line starts at the chart bar.
+// @param onBar True when the current chart bar opens at that time.
+// @param since Time of the requested bar the latest price was taken from.
+// @param price That price.
+method capture(Anchor this, bool onBar, int since, float price) =>
+    if onBar or (not na(since) and since >= time)
         if i_pHistory and inWindow and not na(this.price)
             line.new(this.startTime, this.price, time, this.price, xloc = xloc.bar_time, color = color.new(this.col, 45), style = LV_STYLE, width = i_lvWidth)
         this.startTime := time
-        this.price     := open
+        this.price     := onBar ? open : price
     true
 
 // @function Redraws the line of the latest opening price. Called on the last bar only.
 method refresh(Anchor this) =>
-    this.mk.place(this.startTime, rightEdge, this.enabled and timeframe.isintraday ? this.price : na, this.title, this.col, false)
+    this.mk.place(this.startTime, rightEdge, this.price, this.title, this.col, false)
     true
 
 // ── Opening range and initial balances ───────────────────────────────────────────────────────────────────
@@ -1220,8 +1246,9 @@ var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol)
 var Period weekPeriod  = newPeriod("W", i_pwOn, i_woOn, i_pwCol, i_woCol)
 var Period monthPeriod = newPeriod("M", i_pmOn, i_moOn, i_pmCol, i_moCol)
 
-var Anchor midnightOpen = Anchor.new("00:00 Open", i_mnCol, i_mnOn, mk = Marker.new())
-var Anchor customOpen   = Anchor.new(str.tostring(i_coHour, "00") + ":" + str.tostring(i_coMin, "00") + " Open", i_coCol, i_coOn, mk = Marker.new())
+// A daily, weekly or monthly bar has no time of day, so these two are followed on intraday charts only.
+var Anchor midnightOpen = Anchor.new("00:00 Open", i_mnCol, i_mnOn and timeframe.isintraday, mk = Marker.new())
+var Anchor customOpen   = Anchor.new(str.tostring(i_coHour, "00") + ":" + str.tostring(i_coMin, "00") + " Open", i_coCol, i_coOn and timeframe.isintraday, mk = Marker.new())
 
 var OpeningRange openingRange = newRange(0, "Opening range", "OR", i_orTime, OR_TZ, i_orCol, i_orHours, i_orMid, array.from(i_orProj1, i_orProj2), i_orSignals, i_orSize, true, false)
 var OpeningRange balance1     = newRange(1, i_ib1Name, i_ib1Name, i_ib1Time, IB1_TZ, i_ib1Col, i_ib1Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true)
@@ -1264,10 +1291,24 @@ if i_pwOn or i_woOn
     weekPeriod.feed(wStart, wOpen, pwh, pwl, tfSec < timeframe.in_seconds("W"))
 if i_pmOn or i_moOn
     monthPeriod.feed(mStart, mOpen, pmh, pml, tfSec < timeframe.in_seconds("M"))
-if i_mnOn
-    midnightOpen.capture(opensAt(0, 0))
-if i_coOn
-    customOpen.capture(opensAt(i_coHour, i_coMin))
+if midnightOpen.enabled
+    [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(0, 0))
+    midnightOpen.capture(time == clockTime(0, 0), since, price)
+if customOpen.enabled
+    [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(i_coHour, i_coMin))
+    customOpen.capture(time == clockTime(i_coHour, i_coMin), since, price)
+
+// The Day row of the dashboard: the range of the running day and the average daily range. A bar above 1 day
+// holds several days, so the chart bars cannot measure one: there the latest day and the average are read from
+// the daily bars. With no lookahead, a request to a lower timeframe returns the last bar inside the chart bar.
+float dayHi  = dayPeriod.curHi
+float dayLo  = dayPeriod.curLo
+float dayAvg = adr
+if i_dashOn and i_dashDay and tfSec > timeframe.in_seconds("D")
+    [latestHi, latestLo, latestAvg] = request.security(syminfo.tickerid, "D", [high, low, ta.sma(high - low, i_avgLen)[1]])
+    dayHi  := latestHi
+    dayLo  := latestLo
+    dayAvg := latestAvg
 
 if barstate.islast
     dayPeriod.redraw()
@@ -1411,11 +1452,11 @@ if i_dashOn and barstate.islast
         rangeRow(balance2, row)
         row += 1
     if i_dashDay
-        float daySpan = dayPeriod.curHi - dayPeriod.curLo
-        string share  = na(adr) or na(daySpan) or adr == 0 ? NO_VALUE : str.tostring(daySpan / adr * 100, "0") + "% of ADR"
+        float daySpan = dayHi - dayLo
+        string share  = na(dayAvg) or na(daySpan) or dayAvg == 0 ? NO_VALUE : str.tostring(daySpan / dayAvg * 100, "0") + "% of ADR"
         dashCell(0, row, "Day", DASH_TEXT, text.align_left)
         dashCell(1 + DASH_SHIFT, row, share, dim, text.align_left)
-        dashCell(2 + DASH_SHIFT, row, fmtSpan(daySpan, dayPeriod.curLo), DASH_TEXT, text.align_right)
-        dashCell(3 + DASH_SHIFT, row, fmtSpan(adr, dayPeriod.curLo), dim, text.align_right)
+        dashCell(2 + DASH_SHIFT, row, fmtSpan(daySpan, dayLo), DASH_TEXT, text.align_right)
+        dashCell(3 + DASH_SHIFT, row, fmtSpan(dayAvg, dayLo), dim, text.align_right)
 
 //#endregion

@@ -123,6 +123,16 @@ reading them is not a look-ahead either.
 Tracking these values by hand was rejected: a 1-minute chart loads only a few weeks, so the previous month would be
 wrong or missing.
 
+Two values come from a lower timeframe, with no lookahead either: such a request returns the last of the bars
+inside the chart bar.
+
+- The midnight and the custom open ask for 1-minute bars on a chart whose bars are longer. The expression of the
+  request, `latestOpen`, runs on the requested bars and keeps the time and the open of the latest bar at that time
+  of day; `Anchor.capture` takes a price that was found inside the current chart bar.
+- The `Day` row of the dashboard asks for daily bars on a chart above 1 day, where a chart bar holds several days.
+
+Both requests sit in an `if`, so a chart that does not need them does not make them.
+
 ### 5. Every time names its clock
 
 A session row and a row of the initial balance carry the city whose local time their hours are written in; the
@@ -169,9 +179,13 @@ on the hour, is left alone.
 
 Sessions and killzones have no second gate. A bar belongs to a window when it opens inside it (`time()` with the
 session string), so on bars that do not fit a window the box follows the bars. The first gate is what keeps this
-off the chart: above one hour the bars of most symbols start somewhere else than the sessions do. The midnight
-and the custom open (`opensAt`) take the first bar within one bar after their time. [TIMEFRAMES.md](TIMEFRAMES.md)
-shows the result on every timeframe.
+off the chart: above one hour the bars of most symbols start somewhere else than the sessions do.
+
+The midnight and the custom open are prices, not windows, so the next bar is never good enough. The price is the
+open of the chart bar that opens at that time or, on a chart with no such bar, the open of the first 1-minute bar
+at or after that time inside the chart bar that holds it (`opensAt`). A later chart bar is not used: a market that
+is closed at that time gets no line. Both opens are followed on intraday charts only.
+[TIMEFRAMES.md](TIMEFRAMES.md) shows the result on every timeframe.
 
 ### 7. Breaks and breakouts are defined once
 

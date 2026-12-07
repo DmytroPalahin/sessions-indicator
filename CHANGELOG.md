@@ -13,6 +13,22 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+### Fixed
+
+- **The midnight open and the custom open on a chart with no bar at their time.** On such a chart, like 08:30 on
+  1 hour or midnight in New York on 4-hour forex bars, the line took the open of the next bar and kept the time
+  in its label: on `OANDA:EURUSD`, 1 hour, 4 December 2026, `08:30 Open` was 30 pips away from the open of 08:30.
+  The price is now read from the 1-minute bars inside the chart bar that holds the time, so every intraday
+  timeframe shows the same price, and the line starts at that bar. When the market does not trade at that time,
+  no line is drawn. A chart that has a bar at that time shows what it showed before.
+- With *⑥ Keep past periods* on, a daily, a weekly and a monthly chart no longer draw past lines of the midnight
+  open and of the custom open, which are not shown there.
+- The `Day` row of the dashboard shows the latest day on a chart above 1 day. It used to measure the whole bar of
+  the chart against the average daily range: `201% of ADR` on a monthly chart.
+- Tooltips. *My timezone* names its third use: the session rows, once *Hours are local* is unticked. *Level
+  labels offset, bars* says that the lines end one bar further than the number. The examples of *Size label* and
+  of *IB size label* show the line with the name.
+
 ## [4.5.0] - 2026-11-28
 
 The initial balance of Frankfurt and of New York, and labels on the lines of the opening range.

@@ -185,8 +185,6 @@ These come from how Pine Script and TradingView work. They are listed so that no
 - The dashboard clock follows the schedule, not the exchange calendar: it does not know about weekends and holidays.
   Like every script, it refreshes when the chart receives a tick.
 - Session averages are computed from the bars loaded on the chart.
-- The midnight open and the custom open are read from the bar that opens at that time. On a chart with no such
-  bar the line shows the open of the next bar, which can be another price.
 
 ## Project status
 

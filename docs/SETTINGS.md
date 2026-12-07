@@ -136,19 +136,20 @@ fainter than the current ones.
 | Day open | off | `D Open` |
 | Week open | off | `W Open` |
 | Month open | off | `M Open` |
-| Midnight open (00:00) | off | `00:00 Open` — the bar that opens at 00:00 on the clock below |
-| Custom open (hour, minute) | off, `8`, `30` | `08:30 Open` — the bar that opens at this time on the clock below |
+| Midnight open (00:00) | off | `00:00 Open` — the price at 00:00 on the clock below |
+| Custom open (hour, minute) | off, `8`, `30` | `08:30 Open` — the price at this time on the clock below |
 | Midnight and custom clock | `New York` | — the city whose local time those two opens use |
 
 Day, week and month follow the trading calendar of the symbol. Midnight and the custom time follow the clock under
 them. Each row has its own colour next to the checkbox. The day, week and month opens are shown on chart
-timeframes lower than their period, like the levels of *⑥*; the midnight and the custom open need an intraday
-chart. With *⑥ → Keep past periods* on, a daily or a weekly chart still draws their past lines, at the opens of
-its own bars: switch the two opens off there.
+timeframes lower than their period, like the levels of *⑥*; the midnight and the custom open are shown on
+intraday charts only.
 
-When no bar opens at the time of the midnight or of the custom open, the line takes the open of the first bar that
-opens within one bar after it, and the label keeps the time. An `08:30 Open` on a 1-hour chart is the open of the
-09:00 bar. [TIMEFRAMES.md](TIMEFRAMES.md#opening-prices-at-a-time-with-no-bar) compares the timeframes.
+The midnight and the custom open have the same price on every intraday timeframe. On a chart with a bar that
+opens at that time it is the open of that bar. On a chart with no such bar, like 08:30 on a 1-hour chart whose
+bars open on the hour, it is read from the 1-minute bars inside the bar that holds the time, and the line starts
+at that bar. When the market does not trade at that time, there is no line.
+[TIMEFRAMES.md](TIMEFRAMES.md#opening-prices-at-a-time-with-no-bar) has the details.
 
 ![Killzones, previous day high and low, day open and midnight open](images/killzones-levels.png)
 
@@ -267,8 +268,7 @@ Both tools are drawn on every intraday timeframe, also above the limit of *① G
 Columns: session name · hours on your own clock · status (`Open · 2h 05m left` or `Opens in 5h 03m`) · current or
 latest range · average range. With *Hours on my clock* on, the first line names the timezone the hours are shown
 in. The last row, `Day`, shows the range of the current day, its share of the average daily range (`62% of ADR`)
-and that average. On a weekly or a monthly chart the row measures the last bar of the chart, a whole week or
-month, against the average day.
+and that average. It shows the same day on every timeframe: a chart above 1 day reads it from the daily bars.
 
 The opening range and each initial balance, when they are on, have a row under the sessions. Their status is
 `Forming · 23m left` while the window runs; `Inside`, `Broken up`, `Broken down` or `Broken both ways` while their

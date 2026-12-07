@@ -18,7 +18,7 @@ stay.
 | Previous week high and low, week open | every timeframe lower than a week |
 | Previous month high and low, month open | every timeframe lower than a month |
 | Midnight open, custom open, day separators, weekday labels | every intraday timeframe, also above the limit |
-| Dashboard | every timeframe. Above the limit the *Range* and *Avg* of the sessions and of the ranges show `—`; the *Day* row stays, and on a weekly or a monthly chart it measures the bar of the chart instead of the day |
+| Dashboard | every timeframe. Above the limit the *Range* and *Avg* of the sessions and of the ranges show `—`; the *Day* row stays and shows the same day on every timeframe |
 
 ## Bars that fit a window
 
@@ -99,7 +99,7 @@ past does not fit:
 | Opening range, 09:30 – 10:00 | not drawn |
 | Initial balance `NY IB`, 09:30 – 10:30 | not drawn |
 | Initial balance `EU IB`, 09:00 – 10:00 | drawn, exact |
-| Custom open, 08:30 | the line is at the open of the 09:00 bar: see [below](#opening-prices-at-a-time-with-no-bar) |
+| Custom open, 08:30 | exact, and the line starts at the bar of 08:00: see [below](#opening-prices-at-a-time-with-no-bar) |
 
 On a US stock with regular hours it is the other way round. The hourly bars open at half past, so `NY IB` is
 drawn, and a session written on the hour starts with the first bar of the day, at 09:30.
@@ -147,25 +147,35 @@ Three more things to know:
 
 ## Opening prices at a time with no bar
 
-*⑦ Opening prices → Midnight open* and *Custom open* take the opening price of the bar that opens at that time.
-When no bar opens then, they take the first bar that opens within one bar after it, and the label still names the
-time. On `OANDA:EURUSD` on Friday 4 December 2026, with both on the New York clock:
+*⑦ Opening prices → Midnight open* and *Custom open* are prices at a time of day, so they do not follow the
+bars of the chart the way a session does. On a chart with a bar that opens at that time, the line is at the open
+of that bar. On a chart with no such bar, the price is read from the 1-minute bars inside the chart bar that
+holds the time, and the line starts at that chart bar.
 
-| Timeframe | `00:00 Open` | Bar it comes from | `08:30 Open` | Bar it comes from |
-| ----------- | -------------- | ------------------- | -------------- | ------------------- |
-| 1 second to 30 minutes | 1.08134 | 00:00 | 1.08051 | 08:30 |
-| 45 minutes | 1.08136 | 00:30 | 1.08506 | 08:45 |
-| 1 hour | 1.08134 | 00:00 | 1.08354 | 09:00 |
-| 2 hours | 1.08096 | 01:00 | 1.08354 | 09:00 |
-| 3 hours | 1.08043 | 02:00 | 1.08424 | 11:00 |
-| 4 hours | 1.08096 | 01:00 | 1.08354 | 09:00 |
+On `OANDA:EURUSD` on Friday 4 December 2026, with both on the New York clock, every timeframe from 1 second to
+4 hours shows `00:00 Open` at 1.08134 and `08:30 Open` at 1.08051. The price jumped in the minutes after 08:30
+that day:
 
-The price jumped in the minutes after 08:30 that day, so the line of the 1-hour chart is 30 pips away from the
-real 08:30 open. Read these two prices on a timeframe that has a bar at that time: 30 minutes or lower for the
-defaults.
+| Timeframe | `08:30 Open` | Its line starts at the bar of | Up to version 4.5.0 |
+| ----------- | -------------- | ------------------------------- | --------------------- |
+| 1 second to 30 minutes | 1.08051 | 08:30 | 1.08051 |
+| 1 hour | 1.08051 | 08:00, which holds 08:30 | 1.08354, the open of the 09:00 bar |
+| 4 hours | 1.08051 | 05:00, which holds 08:30 | 1.08354, the open of the 09:00 bar |
 
-A chart with regular trading hours only has no bar at midnight and none within one bar after it, so the midnight
-open is not drawn there.
+Three things to know:
+
+- **A market that is closed at that time has no line.** A chart with regular trading hours only has no bar at
+  midnight, so the midnight open is not drawn there, and a custom open at 09:00 is not drawn on a US stock that
+  opens at 09:30. A price of a later bar is never taken.
+- **Past lines reach as far back as the 1-minute bars.** With *⑥ Keep past periods* on, a line whose price comes
+  from 1-minute bars exists for the days TradingView hands these bars to an indicator: about 70 trading days on
+  `OANDA:EURUSD` in the check of December 2026, and the number depends on your plan. A chart with a bar at that
+  time is not limited that way.
+- **Bar Replay follows its own updates.** A replay that adds whole bars has no 1-minute bars for them, so on a
+  chart with no bar at that time the price of a replayed day is the open of the bar that holds the time. With the
+  replay set to update every minute the price is exact.
+
+The two opens are shown on intraday charts only: a bar of a day or more has no time of day.
 
 ## History on small timeframes
 
@@ -201,3 +211,7 @@ start, the end, the high and the low of every session, killzone and range, and t
 was done on 30 and 45 minutes and on 1, 2 and 4 hours for `BINANCE:BTCUSDT`, `CME_MINI:ES1!` and `NASDAQ:AAPL`,
 without the comparison of prices, and on the daily and the weekly chart of `OANDA:EURUSD` for what stays there. No
 timeframe gave a script error. The entry is in the verification log of [TESTING.md](TESTING.md#verification-log).
+
+The two opening prices at a time of day and the `Day` row of the dashboard were changed after that check. They
+were checked again on 7 December 2026 on the same symbols, against the 15-minute chart of each: the entry of that
+day in the same log.

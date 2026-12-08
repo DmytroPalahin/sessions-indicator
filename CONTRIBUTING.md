@@ -8,10 +8,10 @@ its releases work. It doubles as my own checklist.
 
 **Contents:** [Ways to contribute](#ways-to-contribute) · [Local development](#local-development) ·
 [Code style](#code-style) · [Screenshots](#screenshots) · [Commits](#commits) · [Pull requests](#pull-requests) ·
-[Python tools and uv](#python-tools-and-uv) · [Pre-commit hooks](#pre-commit-hooks) · [Automation](#automation) ·
-[Branch and tag rules](#branch-and-tag-rules) · [Security settings](#security-settings) ·
-[Dependencies](#dependencies) · [Changelog and releases](#changelog-and-releases) ·
-[Troubleshooting](#troubleshooting) · [License](#license)
+[Python tools and uv](#python-tools-and-uv) · [Pre-commit hooks](#pre-commit-hooks) ·
+[Editor settings](#editor-settings) · [Automation](#automation) · [Branch and tag rules](#branch-and-tag-rules) ·
+[Security settings](#security-settings) · [Dependencies](#dependencies) ·
+[Changelog and releases](#changelog-and-releases) · [Troubleshooting](#troubleshooting) · [License](#license)
 
 ## Ways to contribute
 
@@ -173,7 +173,7 @@ summary in English, in the imperative, lower case, without a full stop. It follo
 | `check` | the check script and its tests |
 | `readme`, `contributing`, `changelog`, `settings`, `faq`, `timeframes`, `testing`, `publishing`, `architecture`, `security` | the Markdown file of that name, and so on for the other pages; `readme` is the three languages together |
 | `github` | the issue forms and the pull request template |
-| `make`, `hooks`, `deps`, `git` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock`, `.gitignore` and `.gitattributes` |
+| `make`, `hooks`, `deps`, `git`, `editorconfig` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock`, `.gitignore` and `.gitattributes`, `.editorconfig` |
 | `workflows`, `rulesets`, `dependabot` | the tests that read the workflow, the files of the rulesets, `dependabot.yml`; a change of the workflow itself needs no scope: `👷 ci: …` |
 
 - One topic per commit: several small commits rather than one large one. A new input, then its own commit for
@@ -316,6 +316,27 @@ commit:
   `make test`.
 - The first run of the hooks takes a minute or two: pre-commit downloads the two projects above and builds
   actionlint. Later runs take a few seconds.
+
+## Editor settings
+
+[`.editorconfig`](.editorconfig) tells the editor how each kind of file is written, so that a file is already right
+when it is saved and the hooks have nothing to repair:
+
+| Files | Indentation |
+| --- | --- |
+| `Makefile` | a tab |
+| `.pine`, `.py`, `.toml` | four spaces |
+| `.yml`, `.json`, `.md` | two spaces |
+
+- Every text file is UTF-8 with `LF` line endings, ends with one newline and has no space at the end of a line.
+  In Markdown, two spaces at the end of a line are a line break and stay.
+- No hook repairs the Pine source, so there the editor is what keeps a tab or a trailing space out of the file.
+- The file is my default `.editorconfig`, unchanged, the same in every project of mine. It already knows Pine
+  Script, and nothing differs here; a rule that only this repository needs goes under its `project` heading.
+- It sets what the Tab key inserts and what the editor does when it saves; it does not re-indent the lines that
+  exist. Lines aligned by hand, such as the text of a list item under its first line, stay as they are.
+- GitHub, the JetBrains editors and Neovim read it on their own; VS Code needs the
+  [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig).
 
 ## Automation
 
@@ -609,6 +630,7 @@ A check that fails names the file and the line to look at, and `make` ends with 
 | `actionlint … Failed`, on `git commit` | a mistake in the workflow: each message gives the file, the line and the column, and ends with its rule in brackets (`[expression]`, `[job-needs]`, `[shellcheck]`). A code such as `SC2086` is a rule of shellcheck: `https://www.shellcheck.net/wiki/SC2086` explains it |
 | `zizmor … Failed`, on `git commit` | a security finding in the workflow, `dependabot.yml` or `.pre-commit-config.yaml`: the message gives the rule in brackets, the line, and a link to the page of the rule. Fix it, or accept it with `# zizmor: ignore[<rule>]` and the reason, on the line it points to |
 | The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
+| The Tab key inserts the wrong indentation (spaces in the `Makefile`, four spaces in a workflow) | the editor does not read [`.editorconfig`](.editorconfig): in VS Code, install the EditorConfig extension ([Editor settings](#editor-settings)) |
 | `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |
 | `ModuleNotFoundError`, or import errors that make no sense | the environment is out of date or damaged: `uv sync`; if that is not enough, [rebuild it](#rebuilding-the-environment) |
 | `Failed to uninstall package … due to missing RECORD file` | files of `.venv` were changed by something other than uv, often the sync of a cloud folder: [rebuild the environment](#rebuilding-the-environment) |

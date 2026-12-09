@@ -213,6 +213,7 @@ Have an idea? [Open a feature request](https://github.com/DmytroPalahin/sessions
 | --- | --- |
 | Indicator on TradingView | [Sessions, Killzones, Opening Range and Dashboard with Auto DST](https://www.tradingview.com/script/aK5XyDPb-Sessions-Killzones-Opening-Range-and-Dashboard-with-Auto-DST/) |
 | Author on TradingView | [dmitry_plhn](https://www.tradingview.com/u/dmitry_plhn/) |
+| Tutorial on TradingView | [How to read a trading day by sessions: Asia, London, New York](https://www.tradingview.com/chart/EURUSD/FphEacgY-How-to-read-a-trading-day-by-sessions-Asia-London-New-York/) |
 | Source code | [src/custom_sessions_indicator.pine](src/custom_sessions_indicator.pine) |
 | Latest release | [DmytroPalahin/sessions-indicator/releases/latest](https://github.com/DmytroPalahin/sessions-indicator/releases/latest) |
 | All releases | [Releases](https://github.com/DmytroPalahin/sessions-indicator/releases) · [Changelog](CHANGELOG.md) |

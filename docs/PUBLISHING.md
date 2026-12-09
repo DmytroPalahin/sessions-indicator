@@ -16,6 +16,7 @@ How a release goes from this repository to the TradingView community library.
 | Categories | Multi-timeframe · Pivot points and levels |
 | Tags | `sessions`, `killzones`, `forex` |
 | Picture | `OANDA:EURUSD`, 15 minutes, the settings listed under [The chart is the picture](#the-chart-is-the-picture) |
+| Idea | One tutorial, published on 2026-12-09 — see [Ideas](#ideas) |
 | Earlier page | *Custom Sessions Indicator*, hidden by the script moderators on 2026-11-27 — see [The first page](#the-first-page) |
 
 The description on that page is the text in [Description](#description) below; the release notes of each update
@@ -163,6 +164,51 @@ site data is cleared. Someone who opens the dialog every day therefore keeps get
 `https://pine-facade.tradingview.com/pine-facade/versions/<pine id>`; the pine id of this publication starts with
 `PUB;46c4`. A copy pasted from this
 repository into someone's own Pine Editor does not change until they paste the new file.
+
+## Ideas
+
+An idea is a public post on TradingView: a title, a text and a live chart. An educational idea, type *Tutorial*,
+explains how something works and makes no forecast. Besides the page of the script, the chart of an idea is the
+one place on TradingView where the indicator can be shown.
+
+| Published | Idea | Chart | Categories and tags |
+| --- | --- | --- | --- |
+| 2026-12-09 | [How to read a trading day by sessions: Asia, London, New York](https://www.tradingview.com/chart/EURUSD/FphEacgY-How-to-read-a-trading-day-by-sessions-Asia-London-New-York/) | `OANDA:EURUSD`, 15 minutes, one full day and the morning after it. *③ Session display → Label* = `Name + range`, everything else at its default | Volatility · Support and resistance; `sessions`, `forex`, `education` |
+
+The picture of the idea differs from the picture of the script on purpose. The page of the script shows what the
+script can do: killzones, levels and the dashboard. The idea explains sessions, so its chart shows the session
+boxes and their labels only.
+
+To publish one:
+
+1. Prepare the chart as for [the picture of the script](#the-chart-is-the-picture): one symbol, this indicator
+   only, the legend shown. The timeframe is 15 minutes or higher: an idea on a lower one can only be private.
+2. Put the **published** script on the chart, from the Indicators dialog (the row with the author name), and
+   remove the saved copy of the Pine Editor: a public idea may not show a private script.
+3. Check the settings of that instance. An indicator added from the dialog can come with settings saved in the
+   account instead of the defaults of the script: on 2026-12-09 *Style* was `Background`, and the picture needed
+   `Box`.
+4. Press **Publish** in the toolbar, then **Publish idea**. Write the title, 64 characters at most, and the text,
+   then **Continue**.
+5. On *Final touches* choose **Public** and the type **Tutorial**, up to three categories, and the tags under
+   *Show more*. Tick the House Rules box and press **Publish public idea**.
+6. Read the page of the idea at once: it can be edited or deleted for 15 minutes, and not after.
+7. Put the saved script back on the chart: the next [update of the script](#updating-a-published-script) needs
+   it there.
+
+Rules for the text and the chart:
+
+- A tutorial teaches a method or a tool. A trade setup, or an analysis that ends with "for educational
+  purposes", is an *Analysis*. The moderators screen every tutorial, and one they do not accept stays hidden.
+- No links, no contact details and no request for boosts, comments or followers, as on the page of the script.
+- The text does not name the indicator. The legend of the chart shows its short title, `Sessions`, and **Grab
+  this chart** on the page of the idea gives a reader the chart with the indicator on it. The page of the idea
+  does not link to the script.
+- Numbers quoted in the text are read from the chart on the day of publishing.
+- No idea that shows a move after the fact, and no repeats of an idea that is already published.
+
+Read [Publishing and updating ideas](https://www.tradingview.com/support/solutions/43000591338/) and
+[Publishing educational ideas](https://www.tradingview.com/support/solutions/43000609497/) before publishing.
 
 ## The first page
 

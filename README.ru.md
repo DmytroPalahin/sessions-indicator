@@ -220,6 +220,7 @@ TradingView не сообщает индикатору, какой часово�
 | --- | --- |
 | Индикатор на TradingView | [Sessions, Killzones, Opening Range and Dashboard with Auto DST](https://www.tradingview.com/script/aK5XyDPb-Sessions-Killzones-Opening-Range-and-Dashboard-with-Auto-DST/) |
 | Автор на TradingView | [dmitry_plhn](https://www.tradingview.com/u/dmitry_plhn/) |
+| Обучающая идея на TradingView | [How to read a trading day by sessions: Asia, London, New York](https://www.tradingview.com/chart/EURUSD/FphEacgY-How-to-read-a-trading-day-by-sessions-Asia-London-New-York/) (на английском) |
 | Исходный код | [src/custom_sessions_indicator.pine](src/custom_sessions_indicator.pine) |
 | Последний релиз | [DmytroPalahin/sessions-indicator/releases/latest](https://github.com/DmytroPalahin/sessions-indicator/releases/latest) |
 | Все релизы | [Releases](https://github.com/DmytroPalahin/sessions-indicator/releases) · [История изменений](CHANGELOG.md) |

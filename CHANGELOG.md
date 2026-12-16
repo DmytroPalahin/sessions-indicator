@@ -13,6 +13,15 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+### Fixed
+
+- **Session and killzone backgrounds on the whole history.** With the `Background` style the bands stopped
+  *① History, days* before the last bar, 20 days by default, and the older part of the chart looked as if it had
+  not loaded. That window exists for the 500 boxes, lines and labels that TradingView keeps of a script; a
+  background is a colour of the bars and has no such limit, so it now covers the whole loaded history. Boxes,
+  lines and labels still follow *History, days*: with `Box + background`, older days show the background
+  without the box.
+
 ## [4.5.1] - 2026-12-07
 
 The midnight open and the custom open show one price on every intraday timeframe, and three smaller fixes.

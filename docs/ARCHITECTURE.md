@@ -270,7 +270,8 @@ The initial balances are drawn with this budget in mind: a finished day keeps it
 midline, the extensions and the line labels exist for the latest day only.
 
 With everything enabled the 500-line limit covers roughly two weeks of history, which is why *History* defaults to
-20 days and why live levels are redrawn.
+20 days and why live levels are redrawn. *History* does not apply to the backgrounds of sessions and killzones:
+`bgcolor` colours bars and counts against no limit, so the backgrounds cover the whole loaded history.
 
 ## Realtime behaviour
 

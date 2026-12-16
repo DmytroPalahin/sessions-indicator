@@ -7,7 +7,8 @@ Check these in order.
 1. **Timeframe.** Sessions are hidden above *① General → Hide sessions above, minutes* (60 by default). Switch to
    a lower timeframe. Raising the limit shows them, but above 1 hour the boxes follow the bars and not the hours:
    see [TIMEFRAMES.md](TIMEFRAMES.md#4-hours).
-2. **History.** Only the last *History, days* are drawn. Scroll to recent bars or raise the value.
+2. **History.** Boxes, lines and labels are drawn for the last *History, days* only. Scroll to recent bars or
+   raise the value. A background covers the whole loaded history.
 3. **The slot is off.** In *② Sessions* the checkbox of the row must be ticked.
 4. **The market does not trade then.** A US stock chart without extended hours has no bars during the working day
    of Tokyo, so there is no Asia session to draw, and London starts only at the opening bell of the stock market.
@@ -132,8 +133,16 @@ often keeps moving through that spot and the next candles cross the text. A shor
 
 ## Some old sessions are missing
 
-TradingView keeps the newest 500 boxes, 500 lines and 500 labels of a script and deletes the oldest. Lower
-*History, days* or switch off modules you do not use.
+Boxes, lines and labels are drawn for the last *History, days* only, 20 by default. Raise the value, or set `0`
+for the whole loaded history.
+
+TradingView keeps the newest 500 boxes, 500 lines and 500 labels of a script and deletes the oldest. With a long
+history and many modules on, the oldest days lose some of their drawings: lower *History, days* or switch off
+modules you do not use.
+
+A background, the `Background` style of sessions and killzones, is a colour of the bars and has no such limit: it
+covers the whole loaded history, whatever *History, days* says. How much history a chart loads depends on the
+TradingView plan.
 
 ## The text of a label is a shade darker than its line
 

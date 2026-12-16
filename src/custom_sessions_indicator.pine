@@ -24,7 +24,8 @@ indicator("Sessions, Killzones, Opening Range and Dashboard with Auto DST", "Ses
 //
 //  Design rules:
 //    · State and drawing are separated: a Tracker never draws, a view never decides.
-//    · Nothing is drawn on a bar that is older than the "History" input.
+//    · No box, line or label is drawn on a bar that is older than the "History" input. A background has no
+//      object limit and covers the whole loaded history.
 //    · Live levels are redrawn on the last bar, so the 500-object limit can never delete them.
 //    · A module that shows nothing does no work: a slot that is off is not advanced, and a period or an
 //      opening price that nothing shows is not followed.
@@ -56,7 +57,7 @@ const string G_DASH     = "⑩ Dashboard"
 const string G_STYLE    = "⑪ Style"
 
 const string TT_HOME     = "The timezone your own chart shows - the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in three places: the hours table (⑩ Dashboard → Hours on my clock), which shows every session on your clock; every clock set to 'My time'; and every row of ② Sessions once 'Hours are local' is unticked there. With the settings the indicator starts with, nothing on the chart depends on it: sessions are drawn in the right place whatever is chosen here."
-const string TT_LOOKBACK = "Drawings older than this many days are skipped. 0 draws the whole loaded history (TradingView still keeps only the newest 500 objects of each kind)."
+const string TT_LOOKBACK = "Boxes, lines and labels older than this many days are skipped. 0 draws them on the whole loaded history, where TradingView still keeps only the newest 500 of each kind. A session or killzone background has no such limit and always covers the whole loaded history."
 const string TT_MAX_TF   = "Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this many minutes, where they stop being meaningful."
 const string TT_OFFSET   = "How far to the right of the last bar the level lines end: one bar more than this number, so 5 ends them six bars after it and 0 one bar after it. Their labels sit at that end. The lines of the opening range and of the initial balance end there too while they extend."
 const string TT_SESSION  = "Checkbox · name · hours · city. The hours are the local time of that city, not the time on your chart: London 08:00 - 16:00 is 8 to 16 o'clock in London, and it follows London's daylight saving time. Tick 'Hours on my clock' in ⑩ Dashboard to see the same session on your own clock. To type the hours as you see them on your chart, set the city to 'My time', or untick 'Hours are local' under the rows for all of them at once. Hours may cross midnight (1900-0400)."
@@ -927,11 +928,12 @@ runZones(array<Zone> zones, ZoneView v) =>
                 endedNames := joinName(endedNames, z.title)
     [startedNames, endedNames]
 
-// @function Background colour of one zone slot on the current bar.
+// @function Background colour of one zone slot on the current bar. A background is a colour of the bar, not an
+//           object under the 500 limit, so the History input does not cut it.
 bandOf(array<Zone> zones, int index, ZoneView v) =>
     Zone z = zones.get(index)
     bool banded = v.style == ZoneStyle.band or v.style == ZoneStyle.boxedBand
-    banded and z.trk.active and inWindow ? color.new(z.col, v.bandTransp) : na
+    banded and z.trk.active ? color.new(z.col, v.bandTransp) : na
 
 // ── Level ────────────────────────────────────────────────────────────────────────────────────────────────
 

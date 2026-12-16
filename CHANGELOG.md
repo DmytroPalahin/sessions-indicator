@@ -13,6 +13,10 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+## [4.5.2] - 2026-12-16
+
+The backgrounds of sessions and killzones cover the whole loaded history.
+
 ### Fixed
 
 - **Session and killzone backgrounds on the whole history.** With the `Background` style the bands stopped
@@ -385,7 +389,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.1...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.2...HEAD
+[4.5.2]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.1...v4.5.2
 [4.5.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.3.1...v4.4.0

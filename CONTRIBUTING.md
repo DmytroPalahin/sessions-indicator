@@ -212,7 +212,7 @@ tests of [tests/](tests). They form a [uv](https://docs.astral.sh/uv/) project. 
 | --- | --- | :---: |
 | `pyproject.toml` | the `dev` tools (Ruff, ty, pytest, pytest-cov, pre-commit, zizmor, shellcheck) and their settings; the check script itself needs no package | yes |
 | `uv.lock` | the exact version of every package, written by uv: never edited by hand | yes |
-| `.python-version` | the Python version of the environment (3.12) | yes |
+| `.python-version` | the Python version of the environment (3.14) | yes |
 | `.venv/` | the environment itself: Python and the installed packages | no |
 
 Every command runs from the repository root. `uv run` first brings `.venv` in line with `uv.lock` (it creates it
@@ -249,7 +249,7 @@ repository.
 | `python3 tools/check.py` | the check script on a machine without uv: it uses the standard library only | as `make check` |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
-| `uv run python --version` | which Python the environment uses | `Python 3.12.x` |
+| `uv run python --version` | which Python the environment uses | `Python 3.14.x` |
 | `uv tree --depth 1` | the packages of the project and their versions | a tree: `ruff v0.17.6 (group: dev)`... |
 | `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
 | `uv lock --upgrade` | newer versions of every package (`uv lock --upgrade-package ruff`: of one) | **writes** `uv.lock`: one `Updated <package> v… -> v…` line per package |
@@ -521,6 +521,9 @@ The repository depends on three kinds of things, each pinned and updated in its 
   `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand.
 - Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a
   different environment on another machine.
+- A newer Python is a change of `.python-version` alone. `requires-python = ">=3.12"` and Ruff's
+  `target-version = "py312"` stay: they are the lower bound that the editor settings and the global Ruff
+  configuration share, so all three check the code the same way.
 - CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches
   `pyproject.toml` (`uv lock --check` tells the same locally).
 - Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when

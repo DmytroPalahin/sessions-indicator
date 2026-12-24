@@ -24,10 +24,6 @@ How versions are counted for an indicator:
 
 ### Changed
 
-- **Settings that would change nothing are grey.** The colour of a level that is off, the box fill of a background, the
-  style of hidden killzones: about fifty settings wait in grey with the defaults and wake up when their switch is
-  ticked. Settings that an alert uses stay available. No setting moved, and every saved value and every default is the
-  same.
 - **The values of the settings no longer follow the name of the indicator** in the status line of the chart and in the
   name of an alert.
 

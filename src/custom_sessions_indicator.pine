@@ -21,14 +21,15 @@ indicator("Sessions, Killzones, Opening Range and Dashboard with Auto DST", "Ses
 //    9 · Pipeline       the per-bar orchestration, top to bottom
 //   10 · Plots          bgcolor / plot calls (must live in the global scope)
 //   11 · Dashboard      the table, rendered on the last bar only
+//   12 · Alerts         the events of the engine as one message per tick
 //
 //  Design rules:
 //    · State and drawing are separated: a Tracker never draws, a view never decides.
 //    · No box, line or label is drawn on a bar that is older than the "History" input. A background has no
 //      object limit and covers the whole loaded history.
 //    · Live levels are redrawn on the last bar, so the 500-object limit can never delete them.
-//    · A module that shows nothing does no work: a slot that is off is not advanced, and a period or an
-//      opening price that nothing shows is not followed.
+//    · A module that shows and reports nothing does no work: a slot that is off is not advanced, and a period
+//      or an opening price is followed only for its lines, for the dashboard or for an alert.
 //    · No value from the future is used: higher-timeframe data is read with a one-bar offset.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -55,6 +56,7 @@ const string G_OR       = "⑧ Opening range and initial balance"
 const string G_TIME     = "⑨ Time tools"
 const string G_DASH     = "⑩ Dashboard"
 const string G_STYLE    = "⑪ Style"
+const string G_ALERTS   = "⑫ Alerts"
 
 const string TT_HOME     = "The timezone your own chart shows - the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in three places: the hours table (⑩ Dashboard → Hours on my clock), which shows every session on your clock; every clock set to 'My time'; and every row of ② Sessions once 'Hours are local' is unticked there. With the settings the indicator starts with, nothing on the chart depends on it: sessions are drawn in the right place whatever is chosen here."
 const string TT_LOOKBACK = "Boxes, lines and labels older than this many days are skipped. 0 draws them on the whole loaded history, where TradingView still keeps only the newest 500 of each kind. A session or killzone background has no such limit and always covers the whole loaded history."
@@ -88,6 +90,12 @@ const string TT_DASH_HRS = "Shows the hours of every session on your own clock: 
 const string TT_MAX_DIST = "TradingView fits every level of an indicator into the price scale, so a level far from price squeezes the candles. Levels farther from the last price than this many average daily ranges are not drawn. 0 draws all of them."
 const string TT_TAG_SPOT = "'At the line end' prints the text over the right end of the line (under it for lows), inside the chart, where the price scale cannot cut it off. 'After the line' prints it to the right of the line and needs a right margin wide enough for the text."
 const string TT_INK      = "A label takes the colour of its line or zone. When this is on, a colour that would be hard to read on the chart background is darkened on a light chart and lightened on a dark one, for the text only. Lines and zones keep their colour."
+const string TT_ALERTS   = "Nothing is sent until you create an alert: press Alt + A on the chart, choose this indicator as the condition and, one line below, change 'Crossing' to 'Any alert() function call'. One alert receives every event ticked in this group. It keeps the settings it was created with, so create it again after a change here. An event is sent also while its lines are hidden."
+const string TT_AL_KZ    = "The killzones ticked in ⑤, also while 'Show killzones' is off."
+const string TT_AL_LEVELS = "Sent as soon as price trades through the high or the low of a finished session, for every session ticked in ②, also while ④ is off. A level is watched until it breaks or until 'Max levels on chart' pushes it out."
+const string TT_AL_PERIODS = "Sent the first time price trades through the previous high or low within the running day, week or month, also while the lines of ⑥ are hidden. The first time is looked for in the bars loaded on the chart: on a low timeframe the week or the month may have begun before them."
+const string TT_AL_OR    = "Sent when a bar closes outside the opening range, once per side, for as long as its lines extend. Uses the window and the clock set in ⑧, also while 'Show opening range' is off."
+const string TT_AL_IB    = "Sent when a bar closes outside an initial balance, once per side, for as long as its lines extend. Uses the two rows set in ⑧, also while 'Show initial balance' is off."
 
 //#endregion
 
@@ -365,6 +373,18 @@ float    i_ibExt2    = input.float(1.0, "", minval = 0.0, step = 0.5, inline = "
 float    i_ibExt3    = input.float(0.0, "", minval = 0.0, step = 0.5, inline = "ibx", tooltip = TT_IB_EXT, group = G_OR)
 bool     i_ibSize    = input.bool(true, "IB size label", tooltip = TT_IB_SIZE, group = G_OR)
 bool     i_ibSignals = input.bool(false, "IB breakout markers", group = G_OR)
+
+// ⑫ Alerts. A ticked event is sent whether or not its lines are drawn: a switch that silently needs another one
+// looks like a broken alert. Nothing is sent until the user creates an alert on the chart.
+bool i_alStart  = input.bool(true, "Session start", tooltip = TT_ALERTS, group = G_ALERTS)
+bool i_alEnd    = input.bool(false, "Session end", group = G_ALERTS)
+bool i_alKz     = input.bool(false, "Killzone start", tooltip = TT_AL_KZ, group = G_ALERTS)
+bool i_alLevels = input.bool(true, "Session high / low broken", tooltip = TT_AL_LEVELS, group = G_ALERTS)
+bool i_alDay    = input.bool(true, "Previous day high / low broken", tooltip = TT_AL_PERIODS, group = G_ALERTS)
+bool i_alWeek   = input.bool(false, "Previous week high / low broken", group = G_ALERTS)
+bool i_alMonth  = input.bool(false, "Previous month high / low broken", group = G_ALERTS)
+bool i_alOr     = input.bool(false, "Opening range breakout", tooltip = TT_AL_OR, group = G_ALERTS)
+bool i_alIb     = input.bool(false, "Initial balance breakout", tooltip = TT_AL_IB, group = G_ALERTS)
 
 //#endregion
 
@@ -937,13 +957,15 @@ bandOf(array<Zone> zones, int index, ZoneView v) =>
 
 // ── Level ────────────────────────────────────────────────────────────────────────────────────────────────
 
-// @function Puts a new session level on the chart and enforces the maximum number of levels.
+// @function Starts to follow a session level, draws it when the levels are shown, and enforces their maximum number.
+//           The list is the same with and without the lines, so an alert is about a level the chart would show.
 addLevel(array<Level> levels, float price, int fromTime, bool isHigh, string title, color col) =>
     Level lv = Level.new(price, isHigh, title, col, fromTime)
-    lv.seg := line.new(fromTime, price, barEnd, price, xloc = xloc.bar_time, color = col, style = LV_STYLE, width = i_lvWidth)
-    if i_tags
-        string caption = i_tagPrice ? title + "  " + str.tostring(price, format.mintick) : title
-        lv.tag := label.new(barEnd, price, caption, xloc = xloc.bar_time, style = levelTagStyle(not isHigh), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
+    if i_lvOn
+        lv.seg := line.new(fromTime, price, barEnd, price, xloc = xloc.bar_time, color = col, style = LV_STYLE, width = i_lvWidth)
+        if i_tags
+            string caption = i_tagPrice ? title + "  " + str.tostring(price, format.mintick) : title
+            lv.tag := label.new(barEnd, price, caption, xloc = xloc.bar_time, style = levelTagStyle(not isHigh), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
     levels.push(lv)
     if levels.size() > i_lvMax
         Level oldest = levels.shift()
@@ -952,10 +974,8 @@ addLevel(array<Level> levels, float price, int fromTime, bool isHigh, string tit
     true
 
 // @function Checks every live level against the current bar and retires the ones price has traded through.
-// @returns  [names of the highs broken on this bar, names of the lows broken on this bar]
-updateLevels(array<Level> levels) =>
-    string brokenHighs = ""
-    string brokenLows  = ""
+// @param broken Receives the name and the price of every level broken on this bar.
+updateLevels(array<Level> levels, array<string> broken) =>
     int count = levels.size()
     if count > 0
         for i = count - 1 to 0
@@ -964,10 +984,9 @@ updateLevels(array<Level> levels) =>
                 bool hit = lv.isHigh ? high > lv.price : low < lv.price
                 if hit
                     lv.live := false
-                    if lv.isHigh
-                        brokenHighs := joinName(brokenHighs, lv.title)
-                    else
-                        brokenLows := joinName(brokenLows, lv.title)
+                    // Only the realtime bar can send an alert, so the text is not built for history.
+                    if barstate.isrealtime
+                        broken.push(lv.title + " broken: " + str.tostring(lv.price, format.mintick))
                     lv.tag.delete()
                     if i_lvMode == Broken.erased
                         lv.seg.delete()
@@ -981,7 +1000,7 @@ updateLevels(array<Level> levels) =>
                     int reach = tooFar(lv.price) ? lv.born : rightEdge
                     lv.seg.set_x2(reach)
                     lv.tag.set_x(reach)
-    [brokenHighs, brokenLows]
+    true
 
 // ── Period ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1193,14 +1212,15 @@ method run(OpeningRange this, bool inside, int key, bool visible, array<OpeningR
 
 // @function Advances a range on the current bar. A bar that does not line up with the window is left out, so a
 //           timeframe that cannot measure the window draws nothing instead of a wrong range.
+// @param shown False follows the range for its alert without drawing it.
 // @param peers Every range of the family (see rail).
-runRange(OpeningRange r, array<OpeningRange> peers) =>
+runRange(OpeningRange r, bool shown, array<OpeningRange> peers) =>
     bool inside = not na(time(timeframe.period, r.sess, r.tz))
     int  key    = na
     if inside
         inside := onGrid(r.startMin, r.endMin, r.tz)
         key    := windowKey(r.startMin, r.endMin, r.tz)
-    r.run(inside, key, inWindow, peers)
+    r.run(inside, key, shown and inWindow, peers)
 
 //#endregion
 
@@ -1229,20 +1249,23 @@ var array<Zone>  sessions  = array.new<Zone>()
 var array<Zone>  killzones = array.new<Zone>()
 var array<Level> levels    = array.new<Level>()
 
+// The killzones are followed for their drawings and for their alert.
+var bool KZ_USED = i_kzOn or i_alKz
+
 if barstate.isfirst
     sessions.push(newZone(i_s1On, i_s1Name, i_s1Time, sessionZone(i_s1Clock), i_s1Col))
     sessions.push(newZone(i_s2On, i_s2Name, i_s2Time, sessionZone(i_s2Clock), i_s2Col))
     sessions.push(newZone(i_s3On, i_s3Name, i_s3Time, sessionZone(i_s3Clock), i_s3Col))
     sessions.push(newZone(i_s4On, i_s4Name, i_s4Time, sessionZone(i_s4Clock), i_s4Col))
     sessions.push(newZone(i_s5On, i_s5Name, i_s5Time, sessionZone(i_s5Clock), i_s5Col))
-    killzones.push(newZone(i_kzOn and i_k1On, i_k1Name, i_k1Time, KZ_TZ, i_k1Col))
-    killzones.push(newZone(i_kzOn and i_k2On, i_k2Name, i_k2Time, KZ_TZ, i_k2Col))
-    killzones.push(newZone(i_kzOn and i_k3On, i_k3Name, i_k3Time, KZ_TZ, i_k3Col))
-    killzones.push(newZone(i_kzOn and i_k4On, i_k4Name, i_k4Time, KZ_TZ, i_k4Col))
-    killzones.push(newZone(i_kzOn and i_k5On, i_k5Name, i_k5Time, KZ_TZ, i_k5Col))
+    killzones.push(newZone(KZ_USED and i_k1On, i_k1Name, i_k1Time, KZ_TZ, i_k1Col))
+    killzones.push(newZone(KZ_USED and i_k2On, i_k2Name, i_k2Time, KZ_TZ, i_k2Col))
+    killzones.push(newZone(KZ_USED and i_k3On, i_k3Name, i_k3Time, KZ_TZ, i_k3Col))
+    killzones.push(newZone(KZ_USED and i_k4On, i_k4Name, i_k4Time, KZ_TZ, i_k4Col))
+    killzones.push(newZone(KZ_USED and i_k5On, i_k5Name, i_k5Time, KZ_TZ, i_k5Col))
 
 var ZoneView sessionView  = ZoneView.new(i_sStyle, i_sFill, i_sBand, i_sBorder, i_sWidth, strokeOf(i_sStroke), i_sCaption, i_sAlign, i_sOpen, i_sMid, false)
-var ZoneView killzoneView = ZoneView.new(i_kStyle, i_kFill, i_kBand, 55, 1, line.style_dotted, i_kCaption, i_kAlign, false, false, true)
+var ZoneView killzoneView = ZoneView.new(i_kzOn ? i_kStyle : ZoneStyle.hidden, i_kFill, i_kBand, 55, 1, line.style_dotted, i_kzOn ? i_kCaption : Caption.hidden, i_kAlign, false, false, true)
 
 var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol)
 var Period weekPeriod  = newPeriod("W", i_pwOn, i_woOn, i_pwCol, i_woCol)
@@ -1269,29 +1292,31 @@ var array<string> WEEKDAYS = array.from("Sun", "Mon", "Tue", "Wed", "Thu", "Fri"
 //#region ═════════════════════════════════════════ 9 · Pipeline ══════════════════════════════════════════
 
 // The engine reports events as it goes: zones that started or ended, levels that broke, range breakouts.
-// Nothing consumes them in this version: alerts, which would turn them into notifications, and a session VWAP,
-// which would restart at a session start, are not part of it.
+// The alerts (12) turn them into messages. A session VWAP, which would restart at a session start, is not part
+// of this version.
 
 // 1. Sessions and killzones.
 [sessionsStarted, sessionsEnded]   = runZones(sessions, sessionView)
 [killzonesStarted, killzonesEnded] = runZones(killzones, killzoneView)
 
 // 2. Session highs and lows that wait to be broken.
-if i_lvOn and inWindow
+var array<string> brokenLevels = array.new<string>()
+brokenLevels.clear()
+if (i_lvOn or i_alLevels) and inWindow
     for z in sessions
         if z.trk.ended
             addLevel(levels, z.trk.lastHi, z.trk.lastHiTime, true, z.title + " High", z.col)
             addLevel(levels, z.trk.lastLo, z.trk.lastLoTime, false, z.title + " Low", z.col)
-[brokenHighs, brokenLows] = updateLevels(levels)
+updateLevels(levels, brokenLevels)
 
 // 3. Previous day / week / month and the opening prices. A period or an opening price is followed only when
-//    something shows it: its lines, or the Day row of the dashboard. A consumer added later (an alert on a
-//    broken level, for one) has to be added to these conditions too.
-if i_pdOn or i_doOn or (i_dashOn and i_dashDay)
+//    something needs it: its lines, its alert, or the Day row of the dashboard. A consumer added later has to be
+//    added to these conditions too.
+if i_pdOn or i_doOn or i_alDay or (i_dashOn and i_dashDay)
     dayPeriod.feed(dStart, dOpen, pdh, pdl, tfSec < timeframe.in_seconds("D"))
-if i_pwOn or i_woOn
+if i_pwOn or i_woOn or i_alWeek
     weekPeriod.feed(wStart, wOpen, pwh, pwl, tfSec < timeframe.in_seconds("W"))
-if i_pmOn or i_moOn
+if i_pmOn or i_moOn or i_alMonth
     monthPeriod.feed(mStart, mOpen, pmh, pml, tfSec < timeframe.in_seconds("M"))
 if midnightOpen.enabled
     [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(0, 0))
@@ -1320,12 +1345,12 @@ if barstate.islast
     customOpen.refresh()
 
 // 4. Opening range and initial balances.
-if i_orOn and intradayOk
-    runRange(openingRange, ranges)
-if i_ibOn and i_ib1On and intradayOk
-    runRange(balance1, ranges)
-if i_ibOn and i_ib2On and intradayOk
-    runRange(balance2, ranges)
+if (i_orOn or i_alOr) and intradayOk
+    runRange(openingRange, i_orOn, ranges)
+if (i_ibOn or i_alIb) and i_ib1On and intradayOk
+    runRange(balance1, i_ibOn, ranges)
+if (i_ibOn or i_alIb) and i_ib2On and intradayOk
+    runRange(balance2, i_ibOn, ranges)
 
 // 5. Time tools.
 if dayRolled and inWindow and timeframe.isintraday
@@ -1415,7 +1440,7 @@ if HOURS_ONLY and intradayOk and barstate.islast
             hoursRow(z, row)
             row += 1
     for z in killzones
-        if z.enabled
+        if i_kzOn and z.enabled
             hoursRow(z, row)
             row += 1
 
@@ -1460,5 +1485,65 @@ if i_dashOn and barstate.islast
         dashCell(1 + DASH_SHIFT, row, share, dim, text.align_left)
         dashCell(2 + DASH_SHIFT, row, fmtSpan(daySpan, dayLo), DASH_TEXT, text.align_right)
         dashCell(3 + DASH_SHIFT, row, fmtSpan(dayAvg, dayLo), dim, text.align_right)
+
+//#endregion
+
+//#region ═════════════════════════════════════════ 12 · Alerts ═══════════════════════════════════════════
+
+// What the running bar has already sent. Before each tick Pine takes everything back to the last closed bar, so an
+// event of the bar is found again on every tick; 'varip' is the memory that outlives the tick.
+varip array<string> told = array.new<string>()
+
+// @function Adds an event to the message of this tick, unless an earlier tick of the bar has sent it.
+tell(array<string> news, string event) =>
+    if not told.includes(event)
+        told.push(event)
+        news.push(event)
+    true
+
+// @function Adds the previous high and low of a period that price has traded through.
+tellPeriod(array<string> news, Period p, string name) =>
+    if p.visible and p.hiBreak
+        tell(news, "Previous " + name + " high broken: " + str.tostring(p.prevHi, format.mintick))
+    if p.visible and p.loBreak
+        tell(news, "Previous " + name + " low broken: " + str.tostring(p.prevLo, format.mintick))
+    true
+
+// @function Adds the breakouts of a range. They are defined by a close, so they come at the end of the bar.
+tellRange(array<string> news, OpeningRange r) =>
+    if r.upNow
+        tell(news, r.title + " broken up: " + str.tostring(r.trk.lastHi, format.mintick))
+    if r.dnNow
+        tell(news, r.title + " broken down: " + str.tostring(r.trk.lastLo, format.mintick))
+    true
+
+// All events of one tick are one message: TradingView stops an alert that fires more than 15 times in 3 minutes.
+// A broken level is sent at once and does not wait for the close, because a trade-through cannot be undone.
+if barstate.isrealtime
+    if barstate.isnew
+        told.clear()
+    array<string> news = array.new<string>()
+    if i_alEnd and sessionsEnded != ""
+        tell(news, sessionsEnded + " ended")
+    if i_alStart and sessionsStarted != ""
+        tell(news, sessionsStarted + " started")
+    if i_alKz and killzonesStarted != ""
+        tell(news, killzonesStarted + " started")
+    if i_alLevels
+        for event in brokenLevels
+            tell(news, event)
+    if i_alDay
+        tellPeriod(news, dayPeriod, "day")
+    if i_alWeek
+        tellPeriod(news, weekPeriod, "week")
+    if i_alMonth
+        tellPeriod(news, monthPeriod, "month")
+    if i_alOr
+        tellRange(news, openingRange)
+    if i_alIb
+        tellRange(news, balance1)
+        tellRange(news, balance2)
+    if news.size() > 0
+        alert(syminfo.ticker + " · " + news.join(" · "), alert.freq_all)
 
 //#endregion

@@ -297,6 +297,39 @@ set to Paris time, the default of ① My timezone.*
 | Level labels position | `At the line end` | `At the line end` prints the text over the right end of the line — under it for lows — inside the chart, where the price scale cannot cut it off. `After the line` prints it to the right of the line; that needs a right margin wide enough for the whole text. |
 | Label text adapts to the chart background | on | A label takes the colour of its line or zone. When this is on, a colour that would be hard to read on the chart background is darkened on a light chart and lightened on a dark one until its contrast reaches 4.5 : 1 — for the text only: captions, level labels and the session names in the dashboard. Lines and zones keep their colour. Switch it off to print text in the exact colour. |
 
+## ⑫ Alerts
+
+| Input | Default | What it does |
+| ------- | --------- | -------------- |
+| Session start | on | A session ticked in *②* has opened. |
+| Session end | off | A session ticked in *②* has closed. Sent with the first bar after the session. |
+| Killzone start | off | A killzone ticked in *⑤* has opened, also while *Show killzones* is off. |
+| Session high / low broken | on | Price has traded through the high or the low of a finished session, also while *④* is off. A level is watched until it breaks or until *④ Max levels on chart* pushes it out. |
+| Previous day high / low broken | on | Price has traded through the previous high or low for the first time in the running day, also while the line of *⑥* is hidden. |
+| Previous week high / low broken | off | The same for the running week. |
+| Previous month high / low broken | off | The same for the running month. The first time is looked for in the bars loaded on the chart: on a low timeframe the month, and sometimes the week, has begun before them. |
+| Opening range breakout | off | A bar has closed outside the opening range, once per side, for as long as its lines extend. Uses the window and the clock of *⑧*, also while *Show opening range* is off. |
+| Initial balance breakout | off | The same for each initial balance ticked in *⑧*, also while *Show initial balance* is off. |
+
+These switches choose the events. TradingView sends them only after you create an alert on the chart:
+
+1. Press **Alt + A** (**⌥ A** on a Mac), or the alarm clock in the top toolbar. If TradingView offers a text field,
+   choose **Create manually**.
+2. **Condition:** the indicator, listed as `Sessions`. TradingView then fills in `Session 1 high` and `Crossing`.
+   Open the line that says `Crossing` and choose **Any alert() function call**.
+3. **Notifications:** the app, a sound, an email. Then **Create**.
+
+One alert receives every ticked event of that symbol and that timeframe. What to know about it:
+
+- **It keeps the settings it was created with.** After a change in the settings, a new version of the indicator
+  included, delete the alert and create it again.
+- **It is sent at once.** A session is reported with its first price, a broken level on the tick that breaks it. The
+  breakouts of *⑧* are the exception: they are defined by a close, so they come when the bar closes.
+- **Events of the same moment are one message:** `EURUSD · Asia ended · London started`. A broken level is named
+  with its price: `EURUSD · Asia High broken: 1.06942`.
+- **It follows the chart timeframe.** A session starts with the first bar that opens inside it, and above
+  *① Hide sessions above, minutes* there are no sessions, killzones and ranges to report.
+
 ## Data Window and the Style tab
 
 Two things live outside the settings groups above.

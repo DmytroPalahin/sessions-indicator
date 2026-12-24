@@ -374,6 +374,7 @@ def test_doc_links_report_a_heading_that_does_not_exist(
         ("\U0001f680 CI/CD", "-cicd"),
         ("See [the guide](docs/GUIDE.md)", "see-the-guide"),
         ("snake_case names", "snake_case-names"),
+        ("⑥ Previous day / week / month", "-previous-day--week--month"),
     ],
 )
 def test_heading_anchor_as_github_writes_it(heading: str, anchor: str):

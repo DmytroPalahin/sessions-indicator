@@ -50,6 +50,7 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | ⑨ | **Time tools** | Séparateurs de jours et étiquettes des jours de la semaine |
 | ⑩ | **Dashboard** | Quelle session est ouverte, ses heures à votre propre heure, temps restant ou temps avant l'ouverture, amplitude en cours face à sa moyenne, amplitude du jour face à l'ADR |
 | ⑪ | **Style** | Taille du texte, style et épaisseur des lignes, options des étiquettes, filtre des niveaux éloignés |
+| ⑫ | **Alerts** | Début des sessions et des killzones, cassure des niveaux de session et de la veille, de la semaine ou du mois précédents, cassure des ranges — une seule alerte TradingView pour tout |
 
 ## Captures d'écran
 
@@ -214,9 +215,6 @@ forex dans toutes les unités de temps, de 1 seconde à l'hebdomadaire. Le journ
 - VWAP de session, recalculé à chaque session, jour, semaine ou mois — module écrit et testé sur des graphiques
   réels, présent dans les versions 1.0 à 1.4 : le tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) en garde le code jusqu'à
   une prochaine version
-- Alertes sur le début d'une session, la cassure d'un niveau et la cassure de l'opening range — module écrit et testé
-  sur un graphique réel, jamais publié : le commit [`2a83708`](https://github.com/DmytroPalahin/sessions-indicator/tree/2a83708) en garde le code jusqu'à une
-  prochaine version
 
 Une idée ? [Ouvrez une demande de fonctionnalité](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose).
 

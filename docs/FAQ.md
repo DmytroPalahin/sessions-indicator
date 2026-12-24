@@ -240,10 +240,23 @@ Check these in order.
 
 ## Does the indicator have alerts?
 
-Not in this version. Alerts for session starts, broken levels and opening range breakouts were written and tried,
-but never released: the commit [`2a83708`](https://github.com/DmytroPalahin/sessions-indicator/tree/2a83708) of the repository holds them, and they may return
-in a later release. Until then TradingView's own
-price alert works for any level: right-click the chart at that price and choose **Add alert**.
+Yes, since 4.6.0: the start and the end of a session, the start of a killzone, a broken session high or low, a broken
+previous day, week or month high or low, and the breakouts of the opening range and of the initial balance.
+*⑫ Alerts* chooses the events, and one TradingView alert receives them all. [SETTINGS.md](SETTINGS.md#-alerts) shows
+how to create it.
+
+## I created an alert and nothing arrives
+
+- **The condition is not the right one.** TradingView fills in `Session 1 high` and `Crossing`. Change `Crossing` to
+  **Any alert() function call**; only that condition receives the events of *⑫ Alerts*.
+- **The event is not ticked.** By default the start of a session, a broken session level and a broken previous day
+  high or low are on, the other events are off.
+- **You changed the settings after creating the alert.** An alert keeps the settings it was created with. Delete it
+  and create it again.
+- **The chart timeframe is too high.** Sessions, killzones and ranges are not followed above *① Hide sessions above,
+  minutes*, 60 by default. The alert keeps the timeframe it was created on.
+- **The slot is off.** Only sessions ticked in *②*, killzones ticked in *⑤* and initial balances ticked in *⑧* are
+  reported. Their drawings may be hidden.
 
 ## Where can I read the high and low of a session as numbers?
 

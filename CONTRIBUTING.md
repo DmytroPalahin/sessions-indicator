@@ -168,8 +168,8 @@ summary in English, in the imperative, lower case, without a full stop. It follo
 
 | Scope | What it covers |
 | --- | --- |
-| `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `dashboard`, `style` | the modules of the indicator; `range` is the opening range and the initial balance |
-| `vwap`, `alerts` | the two modules that are built but not released |
+| `sessions`, `killzones`, `levels`, `periods`, `opens`, `range`, `dashboard`, `style`, `alerts` | the modules of the indicator; `range` is the opening range and the initial balance |
+| `vwap` | the module that is built but not released |
 | `check` | the check script and its tests |
 | `readme`, `contributing`, `changelog`, `settings`, `faq`, `timeframes`, `testing`, `publishing`, `architecture`, `security` | the Markdown file of that name, and so on for the other pages; `readme` is the three languages together |
 | `github` | the issue forms and the pull request template |

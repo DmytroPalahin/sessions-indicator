@@ -17,7 +17,7 @@ Pine Script is not a general-purpose language, and four of its rules shape every
 
 ## File layout
 
-[src/custom_sessions_indicator.pine](../src/custom_sessions_indicator.pine) is divided into eleven regions. A region
+[src/custom_sessions_indicator.pine](../src/custom_sessions_indicator.pine) is divided into twelve regions. A region
 only uses what the regions above it define.
 
 | # | Region | Contains | Rule |
@@ -33,6 +33,7 @@ only uses what the regions above it define.
 | 9 | Pipeline | the per-bar orchestration | reads top to bottom; draws only what has no state, the day separators and the weekday labels |
 | 10 | Plots | `bgcolor` and `plot` calls | global scope |
 | 11 | Dashboard | the table | runs on the last bar only |
+| 12 | Alerts | the message of the tick | runs on the realtime bar only; reads the events, decides none |
 
 ## The per-bar pipeline
 
@@ -53,6 +54,11 @@ flowchart TD
     B --> M[Dashboard]
     F --> M
     H --> M
+    B --> N[Alerts]
+    C --> N
+    E --> N
+    F --> N
+    H --> N
 ```
 
 ## Types
@@ -193,7 +199,7 @@ is closed at that time gets no line. Both opens are followed on intraday charts 
 - A **breakout** of the opening range or of an initial balance is a close outside the range on a confirmed bar,
   once per side.
 
-Markers and line styles read the same flags, and so will alerts when they return.
+Markers, line styles and alerts read the same flags.
 
 ### 8. Enums for every dropdown
 
@@ -245,18 +251,42 @@ line and breaks the table look of the group. So the five session colours share o
 the same order, and the dropdown of a row shows a city name short enough for its 96 px box — `Frankfurt` fits,
 `Europe/Berlin` would be cut to `Europe…`.
 
-### 15. A module that shows nothing does no work
+### 15. A module that shows and reports nothing does no work
 
 The script runs on every loaded bar - 5 000 to 40 000 of them, depending on the plan - so a few checks per bar
 add up. The Pine profiler showed that 4.3.0, with the settings it starts with, spent almost half of its 815 ms
 on modules that were switched off: five killzone slots, the opening range, two opening prices and three periods
 were advanced on each bar although nothing drew them. Now a zone slot that is off is skipped, the identity of a
 window (see 1a) is read only on a bar of that window, a zone stretches only the drawings it has, and the periods,
-opening prices and the opening range run only when a line or the dashboard shows them. The same chart takes
+opening prices and the opening range run only when a line, the dashboard or an alert needs them. The same chart takes
 406 ms.
 
-The price of this rule: the conditions in the pipeline list the consumers of each module. A new consumer - an
-alert on a broken previous high, for one - has to be added to them, or it will never fire.
+The price of this rule: the conditions in the pipeline list the consumers of each module. The alerts are one of
+them: `i_alDay` keeps the previous day followed while its lines are off. A new consumer has to be added too, or it
+will never get a value.
+
+### 16. An alert does not depend on what is drawn
+
+A ticked event is sent whether or not its lines are on the chart. The other way round, *Session high / low broken*
+would do nothing until *④* is switched on as well, and a switch that silently needs another one looks like a broken
+alert. So the engine follows more than it draws: a level gets no line but keeps its place in the list (`addLevel`),
+so the alert watches the levels the chart would show; a killzone gets a hidden view; and a range runs with
+`shown = false` (`runRange`).
+
+The messages are built in one place, region 12, on the realtime bar only:
+
+- **One `alert()` call per tick.** All events of a tick are joined into one message. TradingView stops an alert that
+  fires more than 15 times in three minutes, and the open of London alone can bring a session, a killzone and two
+  broken levels.
+- **Every event once per bar.** On each tick Pine takes the script back to the last closed bar, so an event of the
+  bar is found again and again. `told` is a `varip` array, which is not taken back, and holds what the bar has sent.
+  `alert.freq_once_per_bar` cannot do this: it lets one message per bar through, so the second level broken inside a
+  bar would be lost.
+- **No waiting for the close.** A trade-through cannot be undone (decision 7), so a broken level is sent on the tick
+  that breaks it. A breakout is a close by definition and comes with the last tick of the bar.
+
+There are no `alertcondition()` entries. Their text is fixed at compile time and cannot name the session, and an
+entry for an event that is switched off would be offered in the dialog and never fire.
 
 ## Object budget
 
@@ -278,14 +308,6 @@ With everything enabled the 500-line limit covers roughly two weeks of history, 
 On the realtime bar Pine re-runs the script on every tick and rolls `var` state back to the last confirmed bar first.
 The design relies on that: a level broken intrabar is "re-broken" on each tick and stays broken at the close, because
 a bar's high and low only ever widen.
-
-## Parked: alerts
-
-The engine reports events on every bar: zones that started or ended, session levels that broke, previous highs and
-lows that broke, opening range breakouts. An alerts module that turned them into `alertcondition()` entries and
-`alert()` messages was built and tried on a live chart, then left out of the first release to keep it focused. The
-commit [`2a83708`](https://github.com/DmytroPalahin/sessions-indicator/tree/2a83708), in the history of `main`, holds it. The event outputs stay in the engine, so bringing alerts back means adding one
-region and one group of inputs, and naming the alerts in the conditions of the pipeline (decision 15).
 
 ## Parked: session VWAP
 

@@ -372,10 +372,17 @@ def check_version(lines: list[str]) -> list[str]:
 
 
 def heading_anchor(heading: str) -> str:
-    """Anchor GitHub gives a heading: lower case, hyphens for spaces, no punctuation."""
+    """Anchor GitHub gives a heading: lower case, hyphens for spaces, no punctuation.
+
+    A circled number counts as punctuation: '## ⑩ Dashboard' is '#-dashboard'.
+    """
     text = re.sub(r"\]\([^)]*\)", "]", heading.lower())  # a link keeps its text only
     kept = (
-        char for char in text if char in " -_" or unicodedata.category(char)[0] in "LMN"
+        char
+        for char in text
+        if char in " -_"
+        or unicodedata.category(char)[0] in "LM"
+        or unicodedata.category(char) == "Nd"
     )
     return "".join(kept).replace(" ", "-")
 

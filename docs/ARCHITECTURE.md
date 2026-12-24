@@ -288,20 +288,31 @@ The messages are built in one place, region 12, on the realtime bar only:
 There are no `alertcondition()` entries. Their text is fixed at compile time and cannot name the session, and an
 entry for an event that is switched off would be offered in the dialog and never fire.
 
-### 17. An input that changes nothing is grey
+### 17. Every input can be changed at any time
 
-About ninety inputs belong to something that can be switched off, and 51 of them do nothing with the settings the
-script starts with. `active` greys them out. The rule is strict in one direction: an input is grey only
-when no drawing and no alert reads it. So the window of the opening range stays available while the range is hidden,
-because `i_alOr` may follow it, and its colour does not.
+About ninety inputs belong to something that can be switched off, and Pine can grey them out with `active`. This was
+built for 4.6.0 and taken out before the release. After *Defaults → Reset settings* TradingView no longer updates the
+grey state in a script that reads `chart.bg_color` or `chart.fg_color`: the killzones are switched on, and their style
+stays locked until the chart is reloaded. Labels that are readable on light and dark charts need the background
+colour, so there is no way round it in Pine, and a setting that is locked is worse than one that does nothing.
 
-A condition can only name inputs declared above it, and new inputs go last (decision 12). An input that depends on a
-later one therefore stays available even when it does nothing: *Text size* of the dashboard would have to know
-*Hours on my clock*, which comes after it. `S_BOXED`, `K_BANDED`, `TABLE_ON` and the other names in capitals between
-the inputs are conditions that several inputs share.
+To see whether TradingView has fixed it: put these lines on a chart, press *Reset settings*, tick *Show*. *Width* has
+to wake up.
 
-TradingView also prints the value of every number, text and dropdown after the name of the indicator, in the status
-line and in the name of an alert. With 74 of them the list hid the name, so each has `display = display.none`;
+```pine
+//@version=6
+indicator("Reset test", overlay = true)
+bool show  = input.bool(false, "Show")
+int  width = input.int(5, "Width", active = show)
+plot(show ? close + width * syminfo.mintick : close, color = color.new(chart.fg_color, 0))
+```
+
+The code with `active` on those inputs is in commit `b3cd59a`.
+
+### 18. No input prints its value
+
+TradingView prints the value of every number, text and dropdown after the name of the indicator, in the status line
+and in the name of an alert. With 74 of them the list hid the name, so each has `display = display.none`;
 `tools/check.py` refuses an input without it.
 
 ## Object budget

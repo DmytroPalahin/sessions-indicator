@@ -288,6 +288,22 @@ The messages are built in one place, region 12, on the realtime bar only:
 There are no `alertcondition()` entries. Their text is fixed at compile time and cannot name the session, and an
 entry for an event that is switched off would be offered in the dialog and never fire.
 
+### 17. An input that changes nothing is grey
+
+About ninety inputs belong to something that can be switched off, and 51 of them do nothing with the settings the
+script starts with. `active` greys them out. The rule is strict in one direction: an input is grey only
+when no drawing and no alert reads it. So the window of the opening range stays available while the range is hidden,
+because `i_alOr` may follow it, and its colour does not.
+
+A condition can only name inputs declared above it, and new inputs go last (decision 12). An input that depends on a
+later one therefore stays available even when it does nothing: *Text size* of the dashboard would have to know
+*Hours on my clock*, which comes after it. `S_BOXED`, `K_BANDED`, `TABLE_ON` and the other names in capitals between
+the inputs are conditions that several inputs share.
+
+TradingView also prints the value of every number, text and dropdown after the name of the indicator, in the status
+line and in the name of an alert. With 74 of them the list hid the name, so each has `display = display.none`;
+`tools/check.py` refuses an input without it.
+
 ## Object budget
 
 | Drawing | Per day, defaults | Per day, everything on |

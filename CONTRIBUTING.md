@@ -105,6 +105,10 @@ with these project rules.
 - Every dropdown is an `enum`. Do not compare strings.
 - Every input belongs to a group and, when its meaning is not obvious, has a tooltip.
 - In an inline row only the first input has a title.
+- An input that does nothing while a switch above it is off is greyed out with `active`. It stays available when an
+  alert reads it ([ARCHITECTURE.md](docs/ARCHITECTURE.md#17-an-input-that-changes-nothing-is-grey)).
+- Every number, text, time window and dropdown has `display = display.none`, which keeps its value out of the status
+  line of the chart.
 - New modules are off by default.
 - Declare a new input after the last one. TradingView stores settings by input position, so an input added in the
   middle shifts the saved settings of everyone who uses the indicator.

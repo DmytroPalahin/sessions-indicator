@@ -290,6 +290,23 @@ def check_inline_inputs(lines: list[str]) -> list[str]:
     return problems
 
 
+def check_input_display(lines: list[str]) -> list[str]:
+    """TradingView prints the value of an input after the name of the indicator unless the input says no.
+
+    Switches and colours are never printed, so they need nothing.
+    """
+    problems = []
+    for number, text in enumerate(lines, 1):
+        match = re.match(r"\w+\s+(\w+)\s*=\s*input\.(\w+)\(", text)
+        if not match or match.group(2) in {"bool", "color"}:
+            continue
+        if not re.search(r"\bdisplay\s*=\s*display\.none\b", strip_code(text)):
+            problems.append(
+                f"line {number}: input '{match.group(1)}' prints its value in the status line (add display = display.none)"
+            )
+    return problems
+
+
 def check_unique_names(lines: list[str]) -> list[str]:
     """An overloaded function may not read global variables (TradingView error CE10182)."""
     seen: dict[str, int] = {}
@@ -498,6 +515,9 @@ def main() -> int:
     report.check("brackets: balanced on every line", check_brackets(lines))
     report.check("regions: every //#region is closed", check_regions(lines))
     report.check("inputs: inline rows have one title", check_inline_inputs(lines))
+    report.check(
+        "inputs: no value is printed in the status line", check_input_display(lines)
+    )
     report.check(
         "names: every function and method has its own name", check_unique_names(lines)
     )

@@ -196,6 +196,31 @@ def test_inline_inputs_reject_a_second_title_in_a_row():
     assert 'line 2: input "Width" is not first in inline row "row"' in problems[0]
 
 
+def test_input_display_accepts_hidden_values_switches_and_colours():
+    lines = [
+        'int   i_a = input.int(1, "Width", group = G_ONE, display = display.none)',
+        'bool  i_b = input.bool(true, "Show", group = G_ONE)',
+        'color i_c = input.color(#2962FF, "Colour", group = G_ONE)',
+        "// int i_d = input.int(1)",
+        'plot(close, "Close", display = display.data_window)',
+    ]
+    assert check.check_input_display(lines) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'int    i_a = input.int(1, "Width", group = G_ONE)',
+        'string i_a = input.session("0800-1600", "display = display.none")',
+        'Clock  i_a = input.enum(Clock.utc, "Clock", display = display.all)',
+    ],
+)
+def test_input_display_reports_a_value_in_the_status_line(line: str):
+    problems = check.check_input_display(["// Inputs", line])
+    assert len(problems) == 1
+    assert "line 2: input 'i_a' prints its value in the status line" in problems[0]
+
+
 def test_unique_names_accept_distinct_functions_and_methods():
     lines = [
         "fmtSpan(float span) =>",

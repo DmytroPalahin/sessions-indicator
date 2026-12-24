@@ -60,7 +60,7 @@ looks the way it does.
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
 | 5 | edit [src/custom_sessions_indicator.pine](src/custom_sessions_indicator.pine) | the indicator is this one file | — |
-| 6 | `make check` | the static checks of the Pine source and of the documentation | one `ok` line per check, then `All 12 checks passed` |
+| 6 | `make check` | the static checks of the Pine source and of the documentation | one `ok` line per check, then `All 13 checks passed` |
 | 7 | paste the file into the Pine Editor of TradingView, then **Add to chart** | the compiler of TradingView reads it | no errors and no warnings |
 | 8 | the relevant rows of [docs/TESTING.md](docs/TESTING.md) | the behaviour on real charts | every row as its *Expected* column says |
 | 9 | a branch, `git commit`, `git push`, a pull request ([the six steps](#branch-and-tag-rules)) | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 6 and 10 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request |
@@ -105,6 +105,10 @@ with these project rules.
 - Every dropdown is an `enum`. Do not compare strings.
 - Every input belongs to a group and, when its meaning is not obvious, has a tooltip.
 - In an inline row only the first input has a title.
+- An input that does nothing while a switch above it is off is greyed out with `active`. It stays available when an
+  alert reads it ([ARCHITECTURE.md](docs/ARCHITECTURE.md#17-an-input-that-changes-nothing-is-grey)).
+- Every number, text, time window and dropdown has `display = display.none`, which keeps its value out of the status
+  line of the chart.
 - New modules are off by default.
 - Declare a new input after the last one. TradingView stores settings by input position, so an input added in the
   middle shifts the saved settings of everyone who uses the indicator.

@@ -48,6 +48,7 @@ hour. It is all of these in one script, and the session hours follow daylight-sa
 | ⑨ | **Time tools** | Day separators and weekday labels |
 | ⑩ | **Dashboard** | Which session is open, its hours on your own clock, time left or time to open, current range against its average, day range against ADR |
 | ⑪ | **Style** | Text size, line style and width, label options, a filter for distant levels |
+| ⑫ | **Alerts** | Session and killzone starts, broken session and previous day, week or month levels, range breakouts — one TradingView alert for all of them |
 
 ## Screenshots
 
@@ -202,8 +203,6 @@ is still open.
 - When the level list is full, drop broken levels before live ones
 - Session VWAP, re-anchored at each session, day, week or month — built and run on live charts, part of
   versions 1.0 to 1.4: the tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) holds the code until a later release
-- Alerts for session starts, broken levels and opening range breakouts — built and tried on a live chart, never
-  released: the commit [`2a83708`](https://github.com/DmytroPalahin/sessions-indicator/tree/2a83708) holds the code until a later release
 
 Have an idea? [Open a feature request](https://github.com/DmytroPalahin/sessions-indicator/issues/new/choose).
 

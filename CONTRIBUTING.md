@@ -60,7 +60,7 @@ looks the way it does.
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
 | 5 | edit [src/custom_sessions_indicator.pine](src/custom_sessions_indicator.pine) | the indicator is this one file | — |
-| 6 | `make check` | the static checks of the Pine source and of the documentation | one `ok` line per check, then `All 12 checks passed` |
+| 6 | `make check` | the static checks of the Pine source and of the documentation | one `ok` line per check, then `All 13 checks passed` |
 | 7 | paste the file into the Pine Editor of TradingView, then **Add to chart** | the compiler of TradingView reads it | no errors and no warnings |
 | 8 | the relevant rows of [docs/TESTING.md](docs/TESTING.md) | the behaviour on real charts | every row as its *Expected* column says |
 | 9 | a branch, `git commit`, `git push`, a pull request ([the six steps](#branch-and-tag-rules)) | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 6 and 10 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request |

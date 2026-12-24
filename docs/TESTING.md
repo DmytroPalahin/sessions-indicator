@@ -19,6 +19,7 @@ documentation, and CI runs it on every pull request. It checks:
 - indentation in multiples of four (the source does not wrap lines);
 - balanced brackets on every line and balanced `//#region` markers;
 - inline input rows with a title on their first input only (TradingView warning `CW10026`);
+- every number, text, time window and dropdown keeps its value out of the status line (`display = display.none`);
 - every function and method has its own name (an overload cannot read globals, error `CE10182`);
 - the number of plot-like calls against the limit of 64;
 - the version in the script, the README badge and the changelog agree, and every version heading of the

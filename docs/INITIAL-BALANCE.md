@@ -158,7 +158,8 @@ The status has three forms:
 | A third pair of extensions, for example ×2 | Set the third number of *IB extensions ×* to `2` |
 | A mark on the bar that closes outside | Tick *IB breakout markers* |
 | Other colours | *IB colours*: the first is row 1, the second is row 2 |
-| An alert at `IBH` or `IBL` | Read the price from the label, right-click the chart at that price and choose **Add alert** |
+| An alert when a bar closes outside the range | Tick *⑫ Alerts → Initial balance breakout* and create an alert: [SETTINGS.md](SETTINGS.md#-alerts) |
+| An alert as soon as price touches `IBH` or `IBL` | Read the price from the label, right-click the chart at that price and choose **Add alert** |
 
 ## When nothing is drawn
 

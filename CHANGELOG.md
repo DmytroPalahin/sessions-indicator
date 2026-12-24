@@ -13,6 +13,15 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+### Added
+
+- **Alerts**, the new settings group *⑫*. One TradingView alert with the condition *Any alert() function call*
+  receives every ticked event: session start, session end, killzone start, a broken session high or low, a broken
+  previous day, week or month high or low, and the breakouts of the opening range and of the initial balance. An event
+  is sent whether or not its lines are on the chart, a broken level at once and a range breakout when the bar closes.
+  Session starts, session levels and previous day levels are ticked from the start. Nothing is sent until you create
+  an alert, and the chart looks the same as before. [SETTINGS.md](docs/SETTINGS.md#-alerts) shows how to create one.
+
 ## [4.5.2] - 2026-12-16
 
 The backgrounds of sessions and killzones cover the whole loaded history.

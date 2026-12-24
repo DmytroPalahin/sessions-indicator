@@ -200,10 +200,10 @@ surprenne.
 
 ## État du projet
 
-La version 4.6.0 est la version actuelle. Elle compile et fonctionne sans erreur ni avertissement, et elle a été
-exécutée sur des graphiques forex, crypto, futures et actions, et sur le forex dans toutes les unités de temps, de
-1 seconde à l'hebdomadaire. Le journal de vérification de [docs/TESTING.md](docs/TESTING.md) indique ce qui a été
-vérifié et ce qui reste ouvert.
+La version 4.6.0 est la version actuelle, celle qui est publiée sur TradingView. Elle compile et fonctionne sans
+erreur ni avertissement, et elle a été exécutée sur des graphiques forex, crypto, futures et actions, et sur le forex
+dans toutes les unités de temps, de 1 seconde à l'hebdomadaire. Le journal de vérification de
+[docs/TESTING.md](docs/TESTING.md) indique ce qui a été vérifié et ce qui reste ouvert.
 
 ## Feuille de route
 

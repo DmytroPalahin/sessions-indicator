@@ -5,6 +5,11 @@ as the titled input before them.
 
 > **Tip.** Hover the ⓘ icon next to an input in TradingView to read the same explanation without leaving the chart.
 
+**A grey input changes nothing at the moment.** It wakes up when the switch it belongs to is ticked: the colour of
+*Day open* with *Day open*, the box fill with a `Box` style, the border with a *Border transparency* below `100`. Its
+value is kept while it is grey. An input that an alert of *⑫* can use stays available while its module is hidden: the
+rows and the clock of the killzones, the windows of *⑧*, the two inputs under *④*.
+
 With every input at its default the chart shows the four main sessions and nothing else:
 
 ![Default settings: Asia, Frankfurt, London and New York session boxes](images/sessions-default.png)

@@ -13,6 +13,15 @@ Check these in order.
 4. **The market does not trade then.** A US stock chart without extended hours has no bars during the working day
    of Tokyo, so there is no Asia session to draw, and London starts only at the opening bell of the stock market.
 
+## Why are some settings grey?
+
+They would change nothing right now. Tick the switch they belong to and they wake up: *Show killzones* for the style of
+the killzones, *Show dashboard* or *Hours on my clock* for the dashboard text, any level or opening price for *Level
+lines*. A grey setting keeps its value.
+
+If a setting stays grey although its switch is ticked, untick the switch and tick it again, or reload the chart.
+TradingView can miss an update when many settings change at once.
+
 ## Why does every session start at 08:00 in the settings?
 
 Because the hours of a row are the local time of the city on that row: 08:00 in Tokyo, 08:00 in Frankfurt, 08:00

@@ -13,6 +13,10 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-24
+
+One TradingView alert for the events of the chart, and a status line without the list of settings.
+
 ### Added
 
 - **Alerts**, the new settings group *⑫*. One TradingView alert with the condition *Any alert() function call*
@@ -403,7 +407,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.2...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.6.0...HEAD
+[4.6.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.2...v4.6.0
 [4.5.2]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.1...v4.5.2
 [4.5.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.0...v4.5.1
 [4.5.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.4.0...v4.5.0

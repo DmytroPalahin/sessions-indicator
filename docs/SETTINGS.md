@@ -241,10 +241,10 @@ shows the number.
 - **Average.** The average behind `% of avg` and behind the dashboard is taken over the last
   *⑩ Dashboard → Average length* ranges, from the bars loaded on the chart. The share is printed from the second
   completed window on the chart.
-- **Timeframes.** A range is drawn up to *① General → Hide sessions above, minutes* and only when the bars of the
-  chart can measure its window: the window has to be a whole number of bars long and has to start where a bar
-  starts. A 1-hour chart whose bars open on the hour cannot measure 09:30 – 10:30, so nothing is drawn there, while
-  09:00 – 10:00 is one of its bars; on 30, 15, 5 and 1 minutes both are drawn.
+- **Timeframes.** A range is drawn up to *① General → Hide sessions above, minutes*, and its levels are the same on
+  every timeframe. Where the bars of the chart do not fit the window, such as 09:30 – 10:00 on 1 hour, the high and
+  the low are read from the 1-minute bars, and the box covers the bars that hold the window:
+  [TIMEFRAMES.md](TIMEFRAMES.md#ranges-on-bars-that-do-not-fit).
 
 ![The opening range and both initial balances during the New York morning](images/ranges-together.png)
 

@@ -20,6 +20,14 @@ How versions are counted for an indicator:
   York can be on the chart together. The label names the city: `09:30 New York Open`. Both rows are off, and *Custom
   open* works as before.
 
+### Changed
+
+- **The opening range and the initial balance are drawn on every timeframe up to *Hide sessions above*.** On bars that
+  do not fit the window, such as 09:30 – 10:00 on 1 hour, nothing was drawn and no breakout was reported. The high and
+  the low are now read from the 1-minute bars there, so the levels, the dashboard and the alerts are the same on every
+  timeframe. Charts whose bars fit the window look as before.
+  [TIMEFRAMES.md](docs/TIMEFRAMES.md#ranges-on-bars-that-do-not-fit) shows an example.
+
 ## [4.6.0] - 2026-12-24
 
 One TradingView alert for the events of the chart, and a status line without the list of settings.

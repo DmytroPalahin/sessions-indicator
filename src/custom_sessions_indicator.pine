@@ -498,9 +498,9 @@ float  PIP        = syminfo.type == "forex" ? (syminfo.currency == "JPY" ? 0.01 
 string TEXT_SIZE  = sizeOf(i_textSize)
 string LV_STYLE   = strokeOf(i_lvStroke)
 color  DASH_TEXT  = i_textAuto ? chart.fg_color : i_textCol
-// When the chart has no bar at the time of the midnight or of a custom open, such as 08:30 on 1 hour, the
-// price is looked for on 1-minute bars. A chart of 1 minute or lower has nothing finer to ask for.
-string OPEN_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : timeframe.period
+// What the bars of the chart cannot show is read from 1-minute bars: the price at 08:30 on 1 hour, or a range from
+// 09:30 to 10:00 there. A chart of 1 minute or lower has nothing finer to ask for.
+string FINE_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : timeframe.period
 
 // Higher-timeframe data. Highs and lows are read with a one-bar offset, so only completed periods are used;
 // the open and the start time of the current period are known from its first bar, so reading them is not a look-ahead.
@@ -632,7 +632,6 @@ type Anchor
 // @field id       Number of the range in its family, which tells it from the others.
 // @field title    Name in the dashboard.
 // @field code     Name at the start of its labels on the chart.
-// @field sess     The window, as a session string.
 // @field tz       Timezone the window is written in.
 // @field startMin Start of the window in minutes since midnight.
 // @field endMin   End of the window in minutes since midnight.
@@ -645,6 +644,8 @@ type Anchor
 // @field capBelow Puts the size label under the box instead of over it.
 // @field slim     A finished day keeps its box, its high and its low; the other lines are removed.
 // @field trk      The window.
+// @field stop     Moment at which the lines of the latest window stop extending.
+// @field asked    Its 1-minute bars were requested on the history of the chart, so they may be asked for again.
 // @field armed    The lines are extending and a breakout is looked for.
 // @field upDone   A bar has closed above the range since the window closed.
 // @field dnDone   A bar has closed below the range since the window closed.
@@ -660,7 +661,6 @@ type OpeningRange
     int           id
     string        title
     string        code
-    string        sess
     string        tz
     int           startMin
     int           endMin
@@ -673,6 +673,8 @@ type OpeningRange
     bool          capBelow
     bool          slim
     Tracker       trk
+    int           stop   = na
+    bool          asked  = false
     bool          armed  = false
     bool          upDone = false
     bool          dnDone = false
@@ -798,6 +800,11 @@ windowKey(int startMin, int endMin, string tz) =>
     int  moment        = startedBefore ? time - MS_DAY : time
     year(moment, tz) * 10000 + month(moment, tz) * 100 + dayofmonth(moment, tz)
 
+// @function Length of a window in minutes. A window that ends at the minute it starts lasts the whole day.
+windowLength(int startMin, int endMin) =>
+    int span = (endMin - startMin + 1440) % 1440
+    span == 0 ? 1440 : span
+
 // @function True when the bars of the chart can measure a window exactly: the window is a whole number of bars long
 //           and the current bar opens a whole number of bars after its start. A 30-minute window on a 1-hour chart,
 //           or a window from 09:30 on bars that open on the hour, would otherwise be measured on the wrong bars.
@@ -805,8 +812,7 @@ windowKey(int startMin, int endMin, string tz) =>
 // @param endMin   End of the window in minutes since midnight.
 // @param tz       Timezone the window is written in.
 onGrid(int startMin, int endMin, string tz) =>
-    int span    = (endMin - startMin + 1440) % 1440
-    int seconds = (span == 0 ? 1440 : span) * 60
+    int seconds = windowLength(startMin, endMin) * 60
     int offset  = hour(time, tz) * 3600 + minute(time, tz) * 60 + second(time, tz) - startMin * 60
     seconds % tfSec == 0 and offset % tfSec == 0
 
@@ -852,37 +858,44 @@ method place(Marker this, int x1, int x2, float y, string txt, color col, bool b
 
 // ── Tracker ──────────────────────────────────────────────────────────────────────────────────────────────
 
+// @function Keeps the values of the window that is over and adds its range to the averages.
+method settle(Tracker this) =>
+    this.lastHi     := this.hi
+    this.lastLo     := this.lo
+    this.lastHiTime := this.hiTime
+    this.lastLoTime := this.loTime
+    this.lastEnd    := this.endTime
+    this.spans.push(this.hi - this.lo)
+    if this.spans.size() > i_avgLen
+        this.spans.shift()
+    true
+
 // @function Advances the state machine by one bar.
 // @param inside True when the current bar belongs to the window.
 // @param key    Identity of the run the bar belongs to (see windowKey). A change of key while the window is active
 //               means one run ended and the next began with no bar between them: both flags are set on that bar.
-method advance(Tracker this, bool inside, int key) =>
+// @param hi     High of the bar or, for a window measured on finer bars, of the part of the window seen so far.
+// @param lo     Low of the same.
+method advance(Tracker this, bool inside, int key, float hi, float lo) =>
     bool renewed = inside and this.active and key != this.key
     this.started := inside and (not this.active or renewed)
     this.ended   := this.active and (not inside or renewed)
     if this.ended
-        this.lastHi     := this.hi
-        this.lastLo     := this.lo
-        this.lastHiTime := this.hiTime
-        this.lastLoTime := this.loTime
-        this.lastEnd    := this.endTime
-        this.spans.push(this.hi - this.lo)
-        if this.spans.size() > i_avgLen
-            this.spans.shift()
+        this.settle()
     if this.started
         this.key       := key
         this.startTime := time
         this.openPrice := open
-        this.hi        := high
-        this.lo        := low
+        this.hi        := hi
+        this.lo        := lo
         this.hiTime    := time
         this.loTime    := time
     else if inside
-        if high > this.hi
-            this.hi     := high
+        if hi > this.hi
+            this.hi     := hi
             this.hiTime := time
-        if low < this.lo
-            this.lo     := low
+        if lo < this.lo
+            this.lo     := lo
             this.loTime := time
     if inside
         this.endTime := barEnd
@@ -960,7 +973,7 @@ runZones(array<Zone> zones, ZoneView v) =>
             int key = na
             if inside
                 key := windowKey(z.startMin, z.endMin, z.tz)
-            z.trk.advance(inside, key)
+            z.trk.advance(inside, key, high, low)
             z.draw(v, inWindow)
             if z.trk.started
                 startedNames := joinName(startedNames, z.title)
@@ -1099,7 +1112,7 @@ method capture(Anchor this, bool onBar, int since, float price) =>
 // @function Follows an opening price from bar to bar. One that is off asks for no data.
 followOpen(Anchor a, int hh, int mm, string tz) =>
     if a.enabled
-        [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(hh, mm, tz))
+        [since, price] = request.security(syminfo.tickerid, FINE_TF, latestOpen(hh, mm, tz))
         a.capture(time == clockTime(hh, mm, tz), since, price)
     true
 
@@ -1158,14 +1171,39 @@ method rail(OpeningRange this, float price, string style, string txt, bool below
         this.tags.push(label.new(barEnd, price, caption, xloc = xloc.bar_time, style = spot, color = color(na), textcolor = inkOf(this.col), size = TEXT_SIZE))
     true
 
+// @function Begins the lines of a window that is over. From here on they extend and a breakout is looked for.
+// @param closed  Moment the window closed.
+// @param visible False follows the range without drawing it.
+// @param peers   Every range of the family (see rail).
+method release(OpeningRange this, int closed, bool visible, array<OpeningRange> peers) =>
+    Tracker t = this.trk
+    this.armed := this.hours > 0
+    this.stop  := closed + int(this.hours * MS_HOUR)
+    if visible
+        float span = t.lastHi - t.lastLo
+        this.rail(t.lastHi, line.style_solid, this.code + "H", false, peers)
+        this.rail(t.lastLo, line.style_solid, this.code + "L", true, peers)
+        if this.showMid
+            this.rail((t.lastHi + t.lastLo) / 2, line.style_dashed, this.code + " 50%", false, peers)
+        for k in this.steps
+            if k > 0
+                string txt = this.code + " ×" + str.tostring(k)
+                this.rail(t.lastHi + span * k, line.style_dotted, txt, false, peers)
+                this.rail(t.lastLo - span * k, line.style_dotted, txt, true, peers)
+    true
+
 // @function Advances a range by one bar: measures the window, extends its lines and detects the breakout.
-// @param inside  True when the current bar belongs to the window.
+// @param inside  True when the current bar belongs to the window or, on finer bars, holds a part of it.
 // @param key     Identity of the run the bar belongs to (see windowKey).
+// @param hi      High of the window on this bar (see Tracker.advance).
+// @param lo      Low of the window on this bar.
+// @param closed  Moment the window closed, when that happened inside this bar. Otherwise na: a window whose last
+//                bar ends with it is over when the next bar opens.
 // @param visible False on bars older than the history window: the range is followed but not drawn.
 // @param peers   Every range of the family (see rail).
-method run(OpeningRange this, bool inside, int key, bool visible, array<OpeningRange> peers) =>
+method run(OpeningRange this, bool inside, int key, float hi, float lo, int closed, bool visible, array<OpeningRange> peers) =>
     Tracker t = this.trk
-    t.advance(inside, key)
+    t.advance(inside, key, hi, lo)
     this.upNow := false
     this.dnNow := false
     // The size label of a window that has just closed gets its final text before a new window can take the field.
@@ -1200,25 +1238,20 @@ method run(OpeningRange this, bool inside, int key, bool visible, array<OpeningR
             this.cap.set_xy(this.sizeX(), this.capBelow ? t.lo : t.hi)
             this.cap.set_text(this.sizeText(t.hi, t.lo, false))
     if t.ended
-        this.armed := true
-        if visible
-            float span = t.lastHi - t.lastLo
-            this.rail(t.lastHi, line.style_solid, this.code + "H", false, peers)
-            this.rail(t.lastLo, line.style_solid, this.code + "L", true, peers)
-            if this.showMid
-                this.rail((t.lastHi + t.lastLo) / 2, line.style_dashed, this.code + " 50%", false, peers)
-            for k in this.steps
-                if k > 0
-                    string txt = this.code + " ×" + str.tostring(k)
-                    this.rail(t.lastHi + span * k, line.style_dotted, txt, false, peers)
-                    this.rail(t.lastLo - span * k, line.style_dotted, txt, true, peers)
+        this.release(t.lastEnd, visible, peers)
+    if not na(closed)
+        t.settle()
+        t.active := false
+        if not na(this.cap)
+            this.cap.set_text(this.sizeText(t.lastHi, t.lastLo, true))
+        this.release(closed, visible, peers)
     if this.armed
-        int stop = t.lastEnd + int(this.hours * MS_HOUR)
-        if time >= stop
+        if time >= this.stop
             this.armed := false
         else
-            // On the last bar the lines reach the place where level labels sit, but never past their own end.
-            int reach = barstate.islast ? math.min(rightEdge, stop) : barEnd
+            // On the last bar the lines reach the place where level labels sit, but never past their own end. That
+            // end can lie inside the bar in which the window closed, where the lines have not begun yet.
+            int reach = barstate.islast ? math.max(t.lastEnd, math.min(rightEdge, this.stop)) : barEnd
             for ln in this.rails
                 ln.set_x2(reach)
             for tg in this.tags
@@ -1237,17 +1270,72 @@ method run(OpeningRange this, bool inside, int key, bool visible, array<OpeningR
                         label.new(time, high, "", xloc = xloc.bar_time, yloc = yloc.abovebar, color = this.col, style = label.style_triangledown, size = size.tiny)
     true
 
-// @function Advances a range on the current bar. A bar that does not line up with the window is left out, so a
-//           timeframe that cannot measure the window draws nothing instead of a wrong range.
+// @function State of a window on the bars of a request, for a chart whose own bars do not fit it. It is written as
+//           the expression of a request: the bars are those of the requested timeframe.
+// @returns  [identity of the latest run, its high, its low, close time of its last bar, True while it lasts,
+//           close time of the current bar, close time of the bar before it]
+windowState(string sess, string tz) =>
+    var int   key  = na
+    var float hi   = na
+    var float lo   = na
+    var int   last = na
+    bool inside = not na(time(timeframe.period, sess, tz))
+    if inside
+        int run = windowKey(clockMinutes(sess, 0), clockMinutes(sess, 5), tz)
+        if na(key) or run != key
+            // The requested bars may begin in the middle of a window. That run stays without a high and a low.
+            key := run
+            hi  := barstate.isfirst ? na : high
+            lo  := barstate.isfirst ? na : low
+        else if not na(hi)
+            hi := math.max(hi, high)
+            lo := math.min(lo, low)
+        last := time_close
+    [key, hi, lo, last, inside, time_close, time_close[1]]
+
+// @function Forgets a running window that cannot be measured to its end.
+method abandon(OpeningRange this) =>
+    if this.trk.active
+        this.trk.active := false
+        this.frame.delete()
+        this.cap.delete()
+    true
+
+// @function Advances a range on the current bar. A bar that lines up with the window is measured itself. When the bars
+//           of the chart do not fit the window, its high and low are read from the 1-minute bars inside them: the
+//           range is exact on every timeframe, and its box covers the bars that hold the window.
+// @param sess  The window, as a session string.
+// @param tz    Timezone the window is written in.
 // @param shown False follows the range for its alert without drawing it.
 // @param peers Every range of the family (see rail).
-runRange(OpeningRange r, bool shown, array<OpeningRange> peers) =>
-    bool inside = not na(time(timeframe.period, r.sess, r.tz))
-    int  key    = na
-    if inside
-        inside := onGrid(r.startMin, r.endMin, r.tz)
-        key    := windowKey(r.startMin, r.endMin, r.tz)
-    r.run(inside, key, shown and inWindow, peers)
+runRange(OpeningRange r, string sess, string tz, bool shown, array<OpeningRange> peers) =>
+    bool  fits   = onGrid(r.startMin, r.endMin, tz)
+    bool  inside = fits and not na(time(timeframe.period, sess, tz))
+    int   key    = inside ? windowKey(r.startMin, r.endMin, tz) : na
+    float hi     = high
+    float lo     = low
+    int   closed = na
+    // With a pause shorter than a bar, one bar would hold the end of a window and the start of the next one.
+    bool finer = not fits and tfSec > 60 and (1440 - windowLength(r.startMin, r.endMin)) * 60 >= tfSec
+    // Data that was never requested on history cannot be requested on a live bar. On bars that do not divide an hour
+    // a window can fit in one season and not in the other, so there the first bar asks in any case.
+    bool season = barstate.isfirst and tfSec > 60 and 3600 % tfSec != 0
+    if season or (finer and (barstate.ishistory or r.asked))
+        r.asked := true
+        [run, top, bottom, last, running, latest, before] = request.security(syminfo.tickerid, FINE_TF, windowState(sess, tz))
+        // A Bar Replay that adds whole bars hands over each of them as one bar of its last minute. The high and the
+        // low of a window are not in it, so such a bar measures nothing, and a window that goes on into it is lost.
+        bool whole = barstate.isrealtime and before <= time and latest >= time_close
+        if whole
+            if not na(time(timeframe.period, sess, tz))
+                r.abandon()
+        else if finer and last > time and not na(top)
+            inside := true
+            key    := run
+            hi     := top
+            lo     := bottom
+            closed := running ? na : last
+    r.run(inside, key, hi, lo, closed, shown and inWindow, peers)
 
 //#endregion
 
@@ -1277,7 +1365,7 @@ newAnchor(bool shown, int hh, int mm, string city, color col) =>
 // @param capBelow True puts the size label under the box.
 // @param slim     True removes the midline and the projections of a day when the next one starts.
 newRange(int id, string title, string code, string sess, string tz, color col, float hours, bool showMid, array<float> steps, bool signals, bool sized, bool capBelow, bool slim) =>
-    OpeningRange.new(id, title, code, sess, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, newTracker(), rails = array.new<line>(), tags = array.new<label>(), names = array.new<string>(), spots = array.new<string>())
+    OpeningRange.new(id, title, code, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, newTracker(), rails = array.new<line>(), tags = array.new<label>(), names = array.new<string>(), spots = array.new<string>())
 
 var array<Zone>  sessions  = array.new<Zone>()
 var array<Zone>  killzones = array.new<Zone>()
@@ -1381,11 +1469,11 @@ if barstate.islast
 
 // 4. Opening range and initial balances.
 if (i_orOn or i_alOr) and intradayOk
-    runRange(openingRange, i_orOn, ranges)
+    runRange(openingRange, i_orTime, OR_TZ, i_orOn, ranges)
 if (i_ibOn or i_alIb) and i_ib1On and intradayOk
-    runRange(balance1, i_ibOn, ranges)
+    runRange(balance1, i_ib1Time, IB1_TZ, i_ibOn, ranges)
 if (i_ibOn or i_alIb) and i_ib2On and intradayOk
-    runRange(balance2, i_ibOn, ranges)
+    runRange(balance2, i_ib2Time, IB2_TZ, i_ibOn, ranges)
 
 // 5. Time tools.
 if dayRolled and inWindow and timeframe.isintraday
@@ -1454,7 +1542,7 @@ rangeRow(OpeningRange r, int row) =>
     Tracker t     = r.trk
     color dim     = color.new(DASH_TEXT, 45)
     bool forming  = clockInside(r.startMin, r.endMin, r.tz)
-    bool inPlay   = r.armed and timenow < t.lastEnd + int(r.hours * MS_HOUR)
+    bool inPlay   = r.armed and timenow < r.stop
     string status = forming ? "Forming · " + fmtDuration(nextClock(r.endMin, r.tz) - timenow) + " left" : inPlay ? r.stateText() : "Opens in " + fmtDuration(nextClock(r.startMin, r.tz) - timenow)
     float span    = t.active ? t.hi - t.lo : t.lastHi - t.lastLo
     float base    = t.active ? t.lo : t.lastLo

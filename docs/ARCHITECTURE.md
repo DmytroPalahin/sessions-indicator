@@ -129,15 +129,21 @@ reading them is not a look-ahead either.
 Tracking these values by hand was rejected: a 1-minute chart loads only a few weeks, so the previous month would be
 wrong or missing.
 
-Two values come from a lower timeframe, with no lookahead either: such a request returns the last of the bars
+Three things come from a lower timeframe, with no lookahead either: such a request returns the last of the bars
 inside the chart bar.
 
 - The midnight and the custom opens ask for 1-minute bars on a chart whose bars are longer. The expression of the
   request, `latestOpen`, runs on the requested bars and keeps the time and the open of the latest bar at that time
   of day; `Anchor.capture` takes a price that was found inside the current chart bar.
+- The opening range and the initial balances ask for 1-minute bars on a chart whose bars do not fit their window.
+  `windowState` follows the window on the requested bars and hands over its high, its low and whether it still runs:
+  see [decision 6](#6-timeframe-gates-instead-of-wrong-drawings).
 - The `Day` row of the dashboard asks for daily bars on a chart above 1 day, where a chart bar holds several days.
 
-These requests sit in an `if`, so a chart that does not need them does not make them.
+These requests sit in an `if`, so a chart that does not need them does not make them. A request that was never made on
+the history of the chart cannot be made on a live bar. Whether bars of 45 minutes or of 2 hours and more fit a window
+can change with the clocks, so on such charts `runRange` asks once on the first bar, whether the data is needed then
+or not.
 
 ### 5. Every time names its clock
 
@@ -178,12 +184,21 @@ read the timezone of the chart, so the hours cannot simply be shown on the user'
 A session on a daily chart is meaningless, and a previous-week level on a weekly chart is the bar itself. Each module
 checks the chart timeframe and stays silent when it cannot be right (`intradayOk`, `Period.visible`).
 
-The opening range and the initial balances have a second gate, `onGrid`. Their numbers are read as exact levels, so
-a window is measured only on bars that fit it: the window has to be a whole number of bars long, and a bar has to
-open a whole number of bars after its start. A 30-minute window on 1-hour bars, or 09:30 – 10:30 on bars that open
-on the hour, is left alone.
+The numbers of the opening range and of the initial balances are read as exact levels, so `onGrid` asks whether the
+bars of the chart can measure the window: it has to be a whole number of bars long, and a bar has to open a whole
+number of bars after its start. Bars that fit are measured themselves, which needs no request and reaches as far back
+as the chart. On bars that do not fit, such as 1-hour bars and a window from 09:30 to 10:00, `runRange` takes the high
+and the low from the 1-minute bars (`windowState`). Up to 4.6.0 nothing was drawn there.
 
-Sessions and killzones have no second gate. A bar belongs to a window when it opens inside it (`time()` with the
+The tracker and the drawings are the same in both cases. What differs is the end: a window measured on its own bars is
+over when the next bar opens, and a window that ends inside a bar is over in the middle of it. `OpeningRange.run` gets
+the moment as `closed` and starts the lines and the search for a breakout on that same bar.
+
+A Bar Replay that adds whole bars has no 1-minute bars: a request gets the whole chart bar as one bar of its last
+minute. Its high and low are not those of the window, so `runRange` measures nothing on such a bar, and a window that
+was running when the replay began is dropped (`abandon`).
+
+Sessions and killzones have no such check. A bar belongs to a window when it opens inside it (`time()` with the
 session string), so on bars that do not fit a window the box follows the bars. The first gate is what keeps this
 off the chart: above one hour the bars of most symbols start somewhere else than the sessions do.
 

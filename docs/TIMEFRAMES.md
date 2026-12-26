@@ -6,14 +6,14 @@ described in [SETTINGS.md](SETTINGS.md).
 
 The short version: **30 minutes and lower show everything exactly. 1 hour shows the sessions exactly on forex,
 crypto and futures. Above 1 hour the sessions are hidden**, and the levels of the day, the week and the month
-stay.
+stay. The levels of the opening range and of the initial balance are exact on every timeframe that shows them.
 
 ## What is drawn on which timeframe
 
 | Module | Timeframes |
 | -------- | ------------ |
 | Sessions, killzones, session highs and lows that wait to be broken, the hours table | intraday, up to *① General → Hide sessions above, minutes*, `60` by default |
-| Opening range, initial balance | the same, and only on bars that fit the window: see [below](#bars-that-fit-a-window) |
+| Opening range, initial balance | the same, with exact levels also on bars that do not fit the window: see [below](#ranges-on-bars-that-do-not-fit) |
 | Previous day high and low, day open | every timeframe lower than a day |
 | Previous week high and low, week open | every timeframe lower than a week |
 | Previous month high and low, month open | every timeframe lower than a month |
@@ -31,8 +31,9 @@ when it **opens** inside it. So a drawing can only start and end where a bar sta
 - **They do not.** A session or a killzone is drawn on the bars that open inside it. It starts with the first of
   them, up to one bar late, and ends when the last of them closes, up to one bar late. Its high, its low and its
   range are those of these bars. A window in which no bar opens is not drawn.
-- **The opening range and the initial balance are stricter.** Their numbers are read as exact levels, so they are
-  not drawn at all on bars that do not fit.
+- **The opening range and the initial balance do not follow the bars.** Their numbers are read as exact levels, so
+  on bars that do not fit they are measured on the 1-minute bars: see
+  [below](#ranges-on-bars-that-do-not-fit).
 
 Where the bars open depends on the symbol: TradingView counts intraday bars from the start of the trading day of
 the symbol.
@@ -96,13 +97,13 @@ past does not fit:
 | Window or time | On a 1-hour chart with bars on the hour |
 | ---------------- | ----------------------------------------- |
 | Killzone `NY PM KZ`, 13:30 – 16:00 | drawn from 14:00 |
-| Opening range, 09:30 – 10:00 | not drawn |
-| Initial balance `NY IB`, 09:30 – 10:30 | not drawn |
+| Opening range, 09:30 – 10:00 | exact levels, and the box is the bar of 09:00: see [below](#ranges-on-bars-that-do-not-fit) |
+| Initial balance `NY IB`, 09:30 – 10:30 | exact levels, and the box covers the bars of 09:00 and 10:00 |
 | Initial balance `EU IB`, 09:00 – 10:00 | drawn, exact |
 | Custom open, 08:30 | exact, and the line starts at the bar of 08:00: see [below](#opening-prices-at-a-time-with-no-bar) |
 
-On a US stock with regular hours it is the other way round. The hourly bars open at half past, so `NY IB` is
-drawn, and a session written on the hour starts with the first bar of the day, at 09:30.
+On a US stock with regular hours it is the other way round. The hourly bars open at half past, so `NY IB` is one
+of them, and a session written on the hour starts with the first bar of the day, at 09:30.
 
 ### 4 hours
 
@@ -144,6 +145,40 @@ Three more things to know:
   in Tokyo in winter: Asia fits there, and London and New York do not.
 - **The grid moves with the clocks.** The distance between two cities changes when one of them changes its
   clocks, so a session can fit a 2-hour chart in one week and not in the next.
+
+## Ranges on bars that do not fit
+
+The high and the low of an opening range or of an initial balance are levels to trade against, so they never follow
+the bars. On bars that fit the window the range is measured on them. On bars that do not, it is read from the
+1-minute bars inside the window, and the levels are the ones a 1-minute chart shows.
+
+On `OANDA:EURUSD` on Friday 4 December 2026, on the New York clock:
+
+| Timeframe | Opening range, 09:30 – 10:00 | Its box | `NY IB`, 09:30 – 10:30 | Its box |
+| ----------- | ------------------------------ | --------- | ------------------------ | --------- |
+| 30 minutes | 1.08206 – 1.08370, 16.4 p | 09:30 – 10:00 | 1.08206 – 1.08390, 18.4 p | 09:30 – 10:30 |
+| 45 minutes | the same | 09:30 – 10:15 | the same | 09:30 – 11:00 |
+| 1 hour | the same | 09:00 – 10:00 | the same | 09:00 – 11:00 |
+| 4 hours, with the limit raised | the same | 09:00 – 13:00 | the same | 09:00 – 13:00 |
+
+Five things to know:
+
+- **The box covers the bars that hold the window.** A drawing can only start and end where a bar starts. On 1 hour
+  the box of 09:30 – 10:00 is the bar of 09:00, and its high and low can lie inside that bar: the first half of it
+  does not belong to the range.
+- **The lines start at the end of the box**, and they end *Extend for, hours* after the window itself.
+- **The range is finished when the window is.** When a window ends inside a bar, the lines, the final size and the
+  state in the dashboard are there at once, and the close of that bar can already be a breakout.
+- **Past ranges reach as far back as the 1-minute bars**: about 70 trading days on `OANDA:EURUSD` in the check of
+  December 2026, and the number depends on your plan. The averages are taken over the ranges that exist.
+- **Bar Replay follows its own updates.** A replay that adds whole bars has no 1-minute bars for them, so a replayed
+  day has no range there. Set the replay to update every minute, or use bars that fit the window. Steps between a
+  minute and a bar are not reliable: a step that crosses the start or the end of the window counts as a whole or not
+  at all.
+
+One case stays empty: a window whose pause is shorter than a bar, such as 23 hours and 30 minutes on a 1-hour chart.
+A bar would hold the end of one window and the start of the next. Up to version 4.6.0 no range was drawn on bars that
+do not fit.
 
 ## Opening prices at a time with no bar
 
@@ -195,9 +230,10 @@ enough history.
 
 | You want | Use |
 | ---------- | ----- |
-| Sessions, killzones, the opening range and the initial balance, all exact | 30 minutes or lower |
+| Sessions and killzones, all exact | 30 minutes or lower |
+| The levels of the opening range and of the initial balance | any timeframe up to *① General → Hide sessions above, minutes*; 30 minutes or lower for a box that starts and ends on the minute |
 | Sessions on a higher timeframe | 1 hour, when the hours of the sessions are on the hour and the hourly bars of the symbol open on the hour |
-| A window that starts at half past, such as 09:30 | 30 minutes or lower; on US stocks with regular hours 1 hour fits too, for a window that is a whole hour long |
+| A session or a killzone that starts at half past, such as 09:30 | 30 minutes or lower; on US stocks with regular hours 1 hour fits too, for a window that is a whole hour long |
 | Averages over the full *Average length* | a timeframe whose bars reach that many days back: see [above](#history-on-small-timeframes) |
 | Levels only: previous day, week and month, the opens | any timeframe lower than the period |
 | Sessions on 2 to 4 hours all the same | raise *① General → Hide sessions above, minutes* to `240` and read the boxes as approximate |
@@ -215,3 +251,6 @@ timeframe gave a script error. The entry is in the verification log of [TESTING.
 The two opening prices at a time of day and the `Day` row of the dashboard were changed after that check. They
 were checked again on 7 December 2026 on the same symbols, against the 15-minute chart of each: the entry of that
 day in the same log.
+
+The ranges on bars that do not fit came after both. They were checked on 26 December 2026 against the 1-minute bars,
+from 5 minutes to 4 hours and on five symbols, live and in a Bar Replay: the entry of that day.

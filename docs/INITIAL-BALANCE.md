@@ -165,8 +165,9 @@ The status has three forms:
 
 - The module needs *Show initial balance* and the checkbox of the row.
 - It hides above *① General → Hide sessions above, minutes*, 60 by default.
-- The bars have to fit the window. A window from 09:30 needs a chart of 30 minutes or lower, unless its hourly
-  bars open at 09:30; a window on the hour, such as 09:00 – 10:00, is also drawn on 1 hour.
+- On a chart whose bars do not fit the window, such as 09:30 – 10:30 on 1 hour, the range is read from 1-minute bars,
+  and these reach back a limited number of days:
+  [TIMEFRAMES.md](TIMEFRAMES.md#ranges-on-bars-that-do-not-fit).
 - Earlier days keep their box, their high and their low. The midline, the extensions and the labels of the lines
   are drawn for the latest day only.
 

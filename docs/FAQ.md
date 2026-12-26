@@ -231,11 +231,12 @@ Check these in order.
 
 1. **The switches.** An initial balance needs *Show initial balance* and the checkbox of its own row.
 2. **Timeframe limit.** All of them hide above *① General → Hide sessions above, minutes*, 60 by default.
-3. **The bars do not fit the window.** A range is measured only when its window is a whole number of bars long and
-   starts where a bar starts. A 1-hour chart whose bars open on the hour cannot measure 09:30 – 10:30, and a
-   30-minute opening range does not fit a 1-hour bar at all. A range taken from such bars would be wrong, so
-   nothing is drawn. Switch to 30 minutes or lower.
-4. **History.** Only the last *History, days* are drawn.
+3. **History.** Only the last *History, days* are drawn. Where the bars do not fit the window, such as 09:30 – 10:00
+   on a 1-hour chart, the range is read from 1-minute bars, and these reach back a limited number of days. A Bar
+   Replay that adds whole bars has none for the replayed days:
+   [TIMEFRAMES.md](TIMEFRAMES.md#ranges-on-bars-that-do-not-fit).
+4. **Version.** Up to version 4.6.0 a range was drawn only on bars that fit its window, so 09:30 – 10:00 needed
+   30 minutes or lower.
 5. **The market does not trade then.** No bars in the window, no range.
 
 ## Does the indicator have alerts?

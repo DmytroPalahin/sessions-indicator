@@ -13,6 +13,13 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+### Added
+
+- **Two more opening prices at a time of day**, *⑦ Custom open 2* and *Custom open 3*. Each row has an hour, a
+  minute and a city of its own and follows the daylight saving time of that city, so the opens of London and of New
+  York can be on the chart together. The label names the city: `09:30 New York Open`. Both rows are off, and *Custom
+  open* works as before.
+
 ## [4.6.0] - 2026-12-24
 
 One TradingView alert for the events of the chart, and a status line without the list of settings.

@@ -19,6 +19,9 @@ How versions are counted for an indicator:
   minute and a city of its own and follows the daylight saving time of that city, so the opens of London and of New
   York can be on the chart together. The label names the city: `09:30 New York Open`. Both rows are off, and *Custom
   open* works as before.
+- **A fill between the high and the low of a range**, *⑧ Opening range fill* and *IB fill*, each with its own
+  transparency. It colours the area after the window for as long as the lines extend, so it is easy to see whether
+  price is inside the range. Both are off.
 
 ### Changed
 

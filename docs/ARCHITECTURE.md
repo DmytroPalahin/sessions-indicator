@@ -341,6 +341,9 @@ and in the name of an alert. With 74 of them the list hid the name, so each has 
 The initial balances are drawn with this budget in mind: a finished day keeps its box, its high and its low, and the
 midline, the extensions and the line labels exist for the latest day only.
 
+The fill of a range is a `linefill` between its high and its low line. It needs no line of its own and no code to extend
+or remove it: it follows its two lines, and when TradingView drops an old line, its fill is no longer drawn.
+
 With everything enabled the 500-line limit covers roughly two weeks of history, which is why *History* defaults to
 20 days and why live levels are redrawn. *History* does not apply to the backgrounds of sessions and killzones:
 `bgcolor` colours bars and counts against no limit, so the backgrounds cover the whole loaded history.

@@ -72,7 +72,9 @@ const string TT_LEVELS   = "When a session ends, its high and low stay on the ch
 const string TT_LV_MAX   = "The oldest level is removed when this number is exceeded."
 const string TT_HISTORY  = "Keeps the lines of past days, weeks and months instead of showing only the current ones."
 const string TT_CUSTOM_O = "Opening price at this time of day on the clock below: the open of the bar that starts then. On a chart above 1 minute it is read from the 1-minute bars, so a chart with no bar at that time shows the same price."
-const string TT_O_CLOCK  = "The city whose local time 'Midnight open' and 'Custom open' use. 'My time' is your own timezone, set in ① General."
+const string TT_O_CLOCK  = "The city whose local time 'Midnight open' and 'Custom open' use. 'My time' is your own timezone, set in ① General. The two rows below have a city of their own."
+const string TT_O_ROW    = "Checkbox · hour · minute · city. One more opening price at a time of day, in the local time of the city in this row; it follows that city's daylight saving time. The label names the city: 09:30 New York Open. The price is found the same way as that of 'Custom open'."
+const string TT_O_COLS   = "Colours of the two rows above, in the same order."
 const string TT_OR_TIME  = "The window in which the opening range is measured, written in the local time of the clock below."
 const string TT_OR_CLOCK = "The city whose local time the window is written in. 'Exchange' follows the symbol; 'My time' is your own timezone, set in ① General."
 const string TT_OR_EXT   = "How long the range lines keep extending after the window closes."
@@ -389,6 +391,19 @@ bool i_alMonth  = input.bool(false, "Previous month high / low broken", group = 
 bool i_alOr     = input.bool(false, "Opening range breakout", tooltip = TT_AL_OR, group = G_ALERTS)
 bool i_alIb     = input.bool(false, "Initial balance breakout", tooltip = TT_AL_IB, group = G_ALERTS)
 
+// Shown in ⑦ under the clock of the midnight and the custom open. These two rows carry a city each and are laid out
+// like the session rows, with the colours on a row of their own: a fifth field does not fit into one line.
+bool  i_co2On    = input.bool(false, "Custom open 2", inline = "co2", group = G_OPENS)
+int   i_co2Hour  = input.int(9, "", minval = 0, maxval = 23, inline = "co2", group = G_OPENS, display = display.none)
+int   i_co2Min   = input.int(30, "", minval = 0, maxval = 59, inline = "co2", group = G_OPENS, display = display.none)
+Clock i_co2Clock = input.enum(Clock.newYork, "", inline = "co2", group = G_OPENS, tooltip = TT_O_ROW, display = display.none)
+bool  i_co3On    = input.bool(false, "Custom open 3", inline = "co3", group = G_OPENS)
+int   i_co3Hour  = input.int(8, "", minval = 0, maxval = 23, inline = "co3", group = G_OPENS, display = display.none)
+int   i_co3Min   = input.int(0, "", minval = 0, maxval = 59, inline = "co3", group = G_OPENS, display = display.none)
+Clock i_co3Clock = input.enum(Clock.london, "", inline = "co3", group = G_OPENS, tooltip = TT_O_ROW, display = display.none)
+color i_co2Col   = input.color(#BA68C8, "Colours of 2 and 3", inline = "coc", group = G_OPENS)
+color i_co3Col   = input.color(#64B5F6, "", inline = "coc", group = G_OPENS, tooltip = TT_O_COLS)
+
 //#endregion
 
 //#region ═════════════════════════════════════════ 4 · Environment ═══════════════════════════════════════
@@ -464,6 +479,8 @@ sessionZone(Clock c) =>
 
 var string KZ_TZ   = zoneOf(i_kClock)
 var string OPEN_TZ = zoneOf(i_oClock)
+var string CO2_TZ  = zoneOf(i_co2Clock)
+var string CO3_TZ  = zoneOf(i_co3Clock)
 var string OR_TZ   = zoneOf(i_orClock)
 var string IB1_TZ  = zoneOf(i_ib1Clock)
 var string IB2_TZ  = zoneOf(i_ib2Clock)
@@ -481,7 +498,7 @@ float  PIP        = syminfo.type == "forex" ? (syminfo.currency == "JPY" ? 0.01 
 string TEXT_SIZE  = sizeOf(i_textSize)
 string LV_STYLE   = strokeOf(i_lvStroke)
 color  DASH_TEXT  = i_textAuto ? chart.fg_color : i_textCol
-// When the chart has no bar at the time of the midnight or of the custom open, such as 08:30 on 1 hour, the
+// When the chart has no bar at the time of the midnight or of a custom open, such as 08:30 on 1 hour, the
 // price is looked for on 1-minute bars. A chart of 1 minute or lower has nothing finer to ask for.
 string OPEN_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : timeframe.period
 
@@ -793,16 +810,16 @@ onGrid(int startMin, int endMin, string tz) =>
     int offset  = hour(time, tz) * 3600 + minute(time, tz) * 60 + second(time, tz) - startMin * 60
     seconds % tfSec == 0 and offset % tfSec == 0
 
-// @function Moment of the given time of day on the day of the current bar, on the clock of the opening prices.
-clockTime(int hh, int mm) =>
-    timestamp(OPEN_TZ, year(time, OPEN_TZ), month(time, OPEN_TZ), dayofmonth(time, OPEN_TZ), hh, mm, 0)
+// @function Moment of the given time of day on the day of the current bar, both in the given timezone.
+clockTime(int hh, int mm, string tz) =>
+    timestamp(tz, year(time, tz), month(time, tz), dayofmonth(time, tz), hh, mm, 0)
 
 // @function True on the bar that opens at the given time of day. When no bar opens then, it is true on the first
 //           bar after it that opens within one bar length, or inside the chart bar that holds that time. The second
 //           case serves a request to 1-minute bars: on a 1-hour chart with bars on the hour, 08:30 is looked for up
 //           to the end of the bar of 08:00 and never in a later one.
-opensAt(int hh, int mm) =>
-    int target = clockTime(hh, mm)
+opensAt(int hh, int mm, string tz) =>
+    int target = clockTime(hh, mm, tz)
     not na(prevTime) and prevTime < target and time >= target and (time < target + tfMs or time(timeframe.main_period) <= target)
 
 // @function True when a level is too far from the last price to be drawn (see "Hide levels farther than").
@@ -1057,10 +1074,10 @@ method redraw(Period this) =>
 // @function Time and opening price of the latest bar that opened at the given time of day. It is written as the
 //           expression of a request: the bars are those of the requested timeframe, and both values stay until
 //           the next such bar.
-latestOpen(int hh, int mm) =>
+latestOpen(int hh, int mm, string tz) =>
     var int   since = na
     var float price = na
-    if opensAt(hh, mm)
+    if opensAt(hh, mm, tz)
         since := time
         price := open
     [since, price]
@@ -1077,6 +1094,13 @@ method capture(Anchor this, bool onBar, int since, float price) =>
             line.new(this.startTime, this.price, time, this.price, xloc = xloc.bar_time, color = color.new(this.col, 45), style = LV_STYLE, width = i_lvWidth)
         this.startTime := time
         this.price     := onBar ? open : price
+    true
+
+// @function Follows an opening price from bar to bar. One that is off asks for no data.
+followOpen(Anchor a, int hh, int mm, string tz) =>
+    if a.enabled
+        [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(hh, mm, tz))
+        a.capture(time == clockTime(hh, mm, tz), since, price)
     true
 
 // @function Redraws the line of the latest opening price. Called on the last bar only.
@@ -1241,6 +1265,13 @@ newZone(bool enabled, string title, string sess, string tz, color col) =>
 newPeriod(string code, bool showHL, bool showOpen, color hlCol, color openCol) =>
     Period.new(code, showHL, showOpen, hlCol, openCol, hiMk = Marker.new(), loMk = Marker.new(), openMk = Marker.new())
 
+// @function An opening price at a time of day, with its marker ready. A daily, weekly or monthly bar has no time of
+//           day, so it is followed on intraday charts only.
+// @param city Name for the label: the same hour can be shown for two cities. Empty leaves the time alone.
+newAnchor(bool shown, int hh, int mm, string city, color col) =>
+    string title = str.tostring(hh, "00") + ":" + str.tostring(mm, "00") + (city == "" ? "" : " " + city) + " Open"
+    Anchor.new(title, col, shown and timeframe.isintraday, mk = Marker.new())
+
 // @function A range built from its inputs, with its buffers ready.
 // @param id       Number of the range in its family.
 // @param capBelow True puts the size label under the box.
@@ -1274,9 +1305,10 @@ var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol)
 var Period weekPeriod  = newPeriod("W", i_pwOn, i_woOn, i_pwCol, i_woCol)
 var Period monthPeriod = newPeriod("M", i_pmOn, i_moOn, i_pmCol, i_moCol)
 
-// A daily, weekly or monthly bar has no time of day, so these two are followed on intraday charts only.
-var Anchor midnightOpen = Anchor.new("00:00 Open", i_mnCol, i_mnOn and timeframe.isintraday, mk = Marker.new())
-var Anchor customOpen   = Anchor.new(str.tostring(i_coHour, "00") + ":" + str.tostring(i_coMin, "00") + " Open", i_coCol, i_coOn and timeframe.isintraday, mk = Marker.new())
+var Anchor midnightOpen = newAnchor(i_mnOn, 0, 0, "", i_mnCol)
+var Anchor customOpen   = newAnchor(i_coOn, i_coHour, i_coMin, "", i_coCol)
+var Anchor customOpen2  = newAnchor(i_co2On, i_co2Hour, i_co2Min, str.tostring(i_co2Clock), i_co2Col)
+var Anchor customOpen3  = newAnchor(i_co3On, i_co3Hour, i_co3Min, str.tostring(i_co3Clock), i_co3Col)
 
 var OpeningRange openingRange = newRange(0, "Opening range", "OR", i_orTime, OR_TZ, i_orCol, i_orHours, i_orMid, array.from(i_orProj1, i_orProj2), i_orSignals, i_orSize, true, false)
 var OpeningRange balance1     = newRange(1, i_ib1Name, i_ib1Name, i_ib1Time, IB1_TZ, i_ib1Col, i_ib1Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true)
@@ -1321,12 +1353,10 @@ if i_pwOn or i_woOn or i_alWeek
     weekPeriod.feed(wStart, wOpen, pwh, pwl, tfSec < timeframe.in_seconds("W"))
 if i_pmOn or i_moOn or i_alMonth
     monthPeriod.feed(mStart, mOpen, pmh, pml, tfSec < timeframe.in_seconds("M"))
-if midnightOpen.enabled
-    [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(0, 0))
-    midnightOpen.capture(time == clockTime(0, 0), since, price)
-if customOpen.enabled
-    [since, price] = request.security(syminfo.tickerid, OPEN_TF, latestOpen(i_coHour, i_coMin))
-    customOpen.capture(time == clockTime(i_coHour, i_coMin), since, price)
+followOpen(midnightOpen, 0, 0, OPEN_TZ)
+followOpen(customOpen, i_coHour, i_coMin, OPEN_TZ)
+followOpen(customOpen2, i_co2Hour, i_co2Min, CO2_TZ)
+followOpen(customOpen3, i_co3Hour, i_co3Min, CO3_TZ)
 
 // The Day row of the dashboard: the range of the running day and the average daily range. A bar above 1 day
 // holds several days, so the chart bars cannot measure one: there the latest day and the average are read from
@@ -1346,6 +1376,8 @@ if barstate.islast
     monthPeriod.redraw()
     midnightOpen.refresh()
     customOpen.refresh()
+    customOpen2.refresh()
+    customOpen3.refresh()
 
 // 4. Opening range and initial balances.
 if (i_orOn or i_alOr) and intradayOk

@@ -189,9 +189,10 @@ These come from how Pine Script and TradingView work. They are listed so that no
 
 ## Project status
 
-Version 4.7.0 is the current release. It compiles and runs with no errors and no warnings, and it has been run on
-forex, crypto, futures and stock charts, on forex on every timeframe from 1 second to weekly. The verification log in
-[docs/TESTING.md](docs/TESTING.md) lists what has been checked and what is still open.
+Version 4.7.0 is the current release and the version published on TradingView. It compiles and runs with no errors and
+no warnings, and it has been run on forex, crypto, futures and stock charts, on forex on every timeframe from 1 second
+to weekly. The verification log in [docs/TESTING.md](docs/TESTING.md) lists what has been checked and what is still
+open.
 
 ## Roadmap
 

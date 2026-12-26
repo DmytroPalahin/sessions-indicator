@@ -10,9 +10,9 @@ How a release goes from this repository to the TradingView community library.
 | Title | Sessions, Killzones, Opening Range and Dashboard with Auto DST |
 | Author | [dmitry_plhn](https://www.tradingview.com/u/dmitry_plhn/) |
 | Access | Public, open-source: everyone can add it to a chart and read the code on the page. It is the code of this repository. |
-| Code | Version 4.6.0 — the file at the tag `v4.6.0` |
+| Code | Version 4.7.0 — the file at the tag `v4.7.0` |
 | First published | 2026-11-27, from version 4.4.0 |
-| Last update | 2026-12-24, version 4.6.0: alerts for the events of the chart, and no list of values after the name of the indicator |
+| Last update | 2026-12-26, version 4.7.0: two more opening prices with a city each, the opening range and the initial balance on every timeframe, and an optional fill between their lines |
 | Categories | Multi-timeframe · Pivot points and levels |
 | Tags | `sessions`, `killzones`, `forex` |
 | Picture | `OANDA:EURUSD`, 15 minutes, the settings listed under [The chart is the picture](#the-chart-is-the-picture) |

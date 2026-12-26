@@ -13,6 +13,11 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+## [4.7.0] - 2026-12-26
+
+Two more opening prices, the opening range and the initial balance on every timeframe, and an optional fill between
+their lines.
+
 ### Added
 
 - **Two more opening prices at a time of day**, *⑦ Custom open 2* and *Custom open 3*. Each row has an hour, a
@@ -425,7 +430,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.6.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.7.0...HEAD
+[4.7.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.6.0...v4.7.0
 [4.6.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.2...v4.6.0
 [4.5.2]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.1...v4.5.2
 [4.5.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.0...v4.5.1

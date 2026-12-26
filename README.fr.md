@@ -45,7 +45,7 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | ④ | **Session high / low levels** | Les plus hauts et les plus bas restent sur le graphique jusqu'à ce que le prix les traverse |
 | ⑤ | **Killzones** | 5 emplacements de plus avec leur propre apparence, préréglés sur les fenêtres habituelles Asia / London / New York |
 | ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML |
-| ⑦ | **Opening prices** | Ouverture du jour, de la semaine, du mois, de minuit et d'une heure de votre choix |
+| ⑦ | **Opening prices** | Ouverture du jour, de la semaine, du mois, de minuit et jusqu'à trois horaires de votre choix, dont deux avec leur propre ville |
 | ⑧ | **Opening range and initial balance** | Un opening range et deux initial balances — la première heure de Francfort et celle de New York — chacun avec son interrupteur : boîte du range, lignes prolongées avec étiquettes, médiane, projections, taille du range par rapport à sa moyenne, marqueurs de cassure en option |
 | ⑨ | **Time tools** | Séparateurs de jours et étiquettes des jours de la semaine |
 | ⑩ | **Dashboard** | Quelle session est ouverte, ses heures à votre propre heure, temps restant ou temps avant l'ouverture, amplitude en cours face à sa moyenne, amplitude du jour face à l'ADR |

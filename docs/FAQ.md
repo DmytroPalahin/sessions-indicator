@@ -195,7 +195,7 @@ Any symbol. What is drawn depends on the timeframe of the chart:
 - sessions, killzones, the opening range and the initial balance — intraday charts up to *① General → Hide
   sessions above, minutes*, 60 by default;
 - previous day, week and month levels and the day, week and month opens — timeframes lower than the period itself;
-- the midnight and the custom open, day separators and weekday labels — every intraday timeframe.
+- the midnight and the custom opens, day separators and weekday labels — every intraday timeframe.
 
 [TIMEFRAMES.md](TIMEFRAMES.md) shows the timeframes from 1 minute to 4 hours with snapshots and says which of
 them are exact.

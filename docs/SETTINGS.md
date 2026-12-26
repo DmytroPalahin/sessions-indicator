@@ -139,13 +139,20 @@ fainter than the current ones.
 | Midnight open (00:00) | off | `00:00 Open` — the price at 00:00 on the clock below |
 | Custom open (hour, minute) | off, `8`, `30` | `08:30 Open` — the price at this time on the clock below |
 | Midnight and custom clock | `New York` | — the city whose local time those two opens use |
+| Custom open 2 | off, `9`, `30`, `New York` | `09:30 New York Open` — the price at this time in the city of the row |
+| Custom open 3 | off, `8`, `0`, `London` | `08:00 London Open` — the same for a third time |
+| Colours of 2 and 3 | violet, blue | — the colours of those two rows, in the same order |
 
-Day, week and month follow the trading calendar of the symbol. Midnight and the custom time follow the clock under
-them. Each row has its own colour next to the checkbox. The day, week and month opens are shown on chart
-timeframes lower than their period, like the levels of *⑥*; the midnight and the custom open are shown on
-intraday charts only.
+Day, week and month follow the trading calendar of the symbol. Midnight and the first custom time follow the clock
+under them. *Custom open 2* and *3* are laid out like the session rows: checkbox · hour · minute · city, with the
+colours under them. The time is the local time of that city and follows its daylight saving time, so the opens of
+London and of New York can be on the chart together. Their labels name the city, because the same hour can be shown
+for two of them.
 
-The midnight and the custom open have the same price on every intraday timeframe. On a chart with a bar that
+Every price has a colour of its own. The day, week and month opens are shown on chart timeframes lower than their
+period, like the levels of *⑥*; the midnight and the custom opens are shown on intraday charts only.
+
+The midnight and the custom opens have the same price on every intraday timeframe. On a chart with a bar that
 opens at that time it is the open of that bar. On a chart with no such bar, like 08:30 on a 1-hour chart whose
 bars open on the hour, it is read from the 1-minute bars inside the bar that holds the time, and the line starts
 at that bar. When the market does not trade at that time, there is no line.

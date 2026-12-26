@@ -17,7 +17,7 @@ stay.
 | Previous day high and low, day open | every timeframe lower than a day |
 | Previous week high and low, week open | every timeframe lower than a week |
 | Previous month high and low, month open | every timeframe lower than a month |
-| Midnight open, custom open, day separators, weekday labels | every intraday timeframe, also above the limit |
+| Midnight open, custom opens, day separators, weekday labels | every intraday timeframe, also above the limit |
 | Dashboard | every timeframe. Above the limit the *Range* and *Avg* of the sessions and of the ranges show `—`; the *Day* row stays and shows the same day on every timeframe |
 
 ## Bars that fit a window
@@ -147,10 +147,10 @@ Three more things to know:
 
 ## Opening prices at a time with no bar
 
-*⑦ Opening prices → Midnight open* and *Custom open* are prices at a time of day, so they do not follow the
-bars of the chart the way a session does. On a chart with a bar that opens at that time, the line is at the open
-of that bar. On a chart with no such bar, the price is read from the 1-minute bars inside the chart bar that
-holds the time, and the line starts at that chart bar.
+*⑦ Opening prices → Midnight open* and the three rows *Custom open* are prices at a time of day, so they do not
+follow the bars of the chart the way a session does. On a chart with a bar that opens at that time, the line is at
+the open of that bar. On a chart with no such bar, the price is read from the 1-minute bars inside the chart bar
+that holds the time, and the line starts at that chart bar.
 
 On `OANDA:EURUSD` on Friday 4 December 2026, with both on the New York clock, every timeframe from 1 second to
 4 hours shows `00:00 Open` at 1.08134 and `08:30 Open` at 1.08051. The price jumped in the minutes after 08:30
@@ -175,7 +175,7 @@ Three things to know:
   chart with no bar at that time the price of a replayed day is the open of the bar that holds the time. With the
   replay set to update every minute the price is exact.
 
-The two opens are shown on intraday charts only: a bar of a day or more has no time of day.
+These opens are shown on intraday charts only: a bar of a day or more has no time of day.
 
 ## History on small timeframes
 

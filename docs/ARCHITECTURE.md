@@ -44,7 +44,7 @@ flowchart TD
     B --> D[addLevel<br/>on every session end]
     D --> E[updateLevels<br/>retire broken levels]
     A --> F[Period.feed × 3<br/>day, week, month]
-    A --> G[Anchor.capture × 2<br/>midnight, custom time]
+    A --> G[followOpen × 4<br/>midnight, three custom times]
     A --> H[runRange × 3<br/>opening range, two initial balances]
     F --> J{last bar?}
     G --> J
@@ -132,21 +132,21 @@ wrong or missing.
 Two values come from a lower timeframe, with no lookahead either: such a request returns the last of the bars
 inside the chart bar.
 
-- The midnight and the custom open ask for 1-minute bars on a chart whose bars are longer. The expression of the
+- The midnight and the custom opens ask for 1-minute bars on a chart whose bars are longer. The expression of the
   request, `latestOpen`, runs on the requested bars and keeps the time and the open of the latest bar at that time
   of day; `Anchor.capture` takes a price that was found inside the current chart bar.
 - The `Day` row of the dashboard asks for daily bars on a chart above 1 day, where a chart bar holds several days.
 
-Both requests sit in an `if`, so a chart that does not need them does not make them.
+These requests sit in an `if`, so a chart that does not need them does not make them.
 
 ### 5. Every time names its clock
 
-A session row and a row of the initial balance carry the city whose local time their hours are written in; the
-killzones, the opening range, the midnight and custom opens and the day separators each have a clock of their
-own, New York by default. A `Zone` stores its timezone, and everything that asks "is this bar inside?" goes
-through it: `time()`, the identity of a run and the dashboard countdown. Named IANA zones carry their own
-daylight saving rules, so the weeks in which New York, London and Sydney are out of step need no date arithmetic
-in the script.
+A session row, a row of the initial balance and the second and third custom open carry the city whose local time
+their hours are written in; the killzones, the opening range, the midnight open with the first custom open and the
+day separators each have a clock of their own, New York by default. A `Zone` stores its timezone, and everything
+that asks "is this bar inside?" goes through it: `time()`, the identity of a run and the dashboard countdown. Named
+IANA zones carry their own daylight saving rules, so the weeks in which New York, London and Sydney are out of step
+need no date arithmetic in the script.
 
 There is no timezone for the whole indicator. A global field called "timezone" is read by users as "my
 timezone", and it was set to the user's own city with every window moving as a result. A clock that sits next
@@ -187,10 +187,10 @@ Sessions and killzones have no second gate. A bar belongs to a window when it op
 session string), so on bars that do not fit a window the box follows the bars. The first gate is what keeps this
 off the chart: above one hour the bars of most symbols start somewhere else than the sessions do.
 
-The midnight and the custom open are prices, not windows, so the next bar is never good enough. The price is the
+The midnight and the custom opens are prices, not windows, so the next bar is never good enough. The price is the
 open of the chart bar that opens at that time or, on a chart with no such bar, the open of the first 1-minute bar
 at or after that time inside the chart bar that holds it (`opensAt`). A later chart bar is not used: a market that
-is closed at that time gets no line. Both opens are followed on intraday charts only.
+is closed at that time gets no line. All of them are followed on intraday charts only.
 [TIMEFRAMES.md](TIMEFRAMES.md) shows the result on every timeframe.
 
 ### 7. Breaks and breakouts are defined once

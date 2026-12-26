@@ -183,6 +183,7 @@ balance of New York is a common pair.
 | Projection 2 × | `0.0` | A second pair of projections. |
 | Breakout markers | off | A triangle on the first bar that closes outside the range, once per side: under the bar for a close above the range, over the bar for a close below it. A breakout is looked for while the lines extend, that is for *Extend for, hours* after the window closes. |
 | Size label | off | Prints the size of the range under its box and, once the window has closed, its share of the average of the last ranges: `OR`, `12.0 p`, `85% of avg`, one under the other. |
+| Opening range fill | off, `90` | Fills the area between the high and the low line after the window, in the colour of the range. The number is the transparency: `0` is solid, `100` is invisible. The row is at the end of the group. |
 
 ![Opening range with its line labels and two projections](images/opening-range.png)
 
@@ -208,6 +209,7 @@ both. Which hour it is depends on the market, so there are two rows, and both ca
 | IB extensions × | `0.5`, `1.0`, `0.0` | Three pairs of lines above the high and below the low, as multiples of the size of the initial balance: `0.5` is half a range away, `1.0` a whole range. `0` turns a pair off. |
 | IB size label | on | Prints the name and the size of an initial balance over its box and, once the window has closed, its share of the average of the last days: `NY IB`, `18.6 p`, `86% of avg`, one under the other. |
 | IB breakout markers | off | A triangle on the first bar that closes outside an initial balance, once per side, while its lines extend. |
+| IB fill | off, `90` | The same fill for both initial balances, each in its own colour. |
 
 ![Two initial balances with their size labels, their lines and the labels of the lines](images/initial-balance.png)
 
@@ -225,6 +227,9 @@ shows the number.
 
 - **Lines.** The high and the low are solid lines, the midline is dashed and the projections or extensions are
   dotted.
+- **Fill.** *Opening range fill* and *IB fill* colour the area between the high and the low for as long as the two
+  lines extend, also on past days. Where two filled ranges overlap, their colours mix; a higher number makes the
+  fill lighter.
 - **Labels.** With *⑪ Style → Level labels* on, the lines of the latest range carry their names at the right end:
   `ORH`, `ORL`, `OR 50%`, `OR ×1` and `NY IBH`, `NY IBL`, `NY IB 50%`, `NY IB ×0.5`, `NY IB ×1`. *Price in level
   labels* adds the price. When two ranges that are both still extending share a high or a low — the high of the

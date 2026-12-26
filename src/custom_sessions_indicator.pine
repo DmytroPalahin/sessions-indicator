@@ -86,6 +86,7 @@ const string TT_IB_COLS  = "Colours of the two rows above, in the same order."
 const string TT_IB_HOURS = "How long the lines keep extending after the window closes, for the two rows above, in the same order. 5.5 hours after 10:30 is the New York close at 16:00."
 const string TT_IB_EXT   = "Lines above the high and below the low of the initial balance, as multiples of its size: 0.5 is half a range away, 1 a whole range. 0 turns a pair off."
 const string TT_IB_SIZE  = "Prints the name and the size of an initial balance over its box and, once its window has closed, its share of the average of the last days: NY IB, 42.0 p, 78% of avg, one under the other. ⑩ Dashboard → Average length sets how many days the average takes."
+const string TT_FILL     = "Fills the area between the high and the low line after the window has closed, for as long as the lines extend, in the colour of the range. The number is the transparency: 0 is solid, 100 is invisible."
 const string TT_AVG      = "Number of completed sessions (and days) used for the 'Avg' column."
 const string TT_DAY_CLK  = "The city at whose midnight a new day starts for the separators and the weekday labels."
 const string TT_DASH_HRS = "Shows the hours of every session on your own clock: the timezone set in ① General → My timezone. With the dashboard off this is a small table of its own in the corner chosen above, with enabled killzones under the sessions; with the dashboard on it is the 'Hours' column."
@@ -404,6 +405,12 @@ Clock i_co3Clock = input.enum(Clock.london, "", inline = "co3", group = G_OPENS,
 color i_co2Col   = input.color(#BA68C8, "Colours of 2 and 3", inline = "coc", group = G_OPENS)
 color i_co3Col   = input.color(#64B5F6, "", inline = "coc", group = G_OPENS, tooltip = TT_O_COLS)
 
+// Shown at the end of ⑧.
+bool i_orFill = input.bool(false, "Opening range fill", inline = "orf", group = G_OR)
+int  i_orFade = input.int(90, "", minval = 0, maxval = 100, inline = "orf", group = G_OR, tooltip = TT_FILL, display = display.none)
+bool i_ibFill = input.bool(false, "IB fill", inline = "ibf", group = G_OR)
+int  i_ibFade = input.int(90, "", minval = 0, maxval = 100, inline = "ibf", group = G_OR, tooltip = TT_FILL, display = display.none)
+
 //#endregion
 
 //#region ═════════════════════════════════════════ 4 · Environment ═══════════════════════════════════════
@@ -643,6 +650,7 @@ type Anchor
 // @field sized    Prints the size of the range at its box.
 // @field capBelow Puts the size label under the box instead of over it.
 // @field slim     A finished day keeps its box, its high and its low; the other lines are removed.
+// @field tint     Colour of the area between the lines of the high and the low, na when it is not filled.
 // @field trk      The window.
 // @field stop     Moment at which the lines of the latest window stop extending.
 // @field asked    Its 1-minute bars were requested on the history of the chart, so they may be asked for again.
@@ -672,6 +680,7 @@ type OpeningRange
     bool          sized
     bool          capBelow
     bool          slim
+    color         tint
     Tracker       trk
     int           stop   = na
     bool          asked  = false
@@ -1180,9 +1189,13 @@ method release(OpeningRange this, int closed, bool visible, array<OpeningRange> 
     this.armed := this.hours > 0
     this.stop  := closed + int(this.hours * MS_HOUR)
     if visible
-        float span = t.lastHi - t.lastLo
+        float span  = t.lastHi - t.lastLo
+        int   first = this.rails.size()
         this.rail(t.lastHi, line.style_solid, this.code + "H", false, peers)
         this.rail(t.lastLo, line.style_solid, this.code + "L", true, peers)
+        // A fill belongs to its two lines: it extends with them and is removed with them.
+        if not na(this.tint)
+            linefill.new(this.rails.get(first), this.rails.get(first + 1), this.tint)
         if this.showMid
             this.rail((t.lastHi + t.lastLo) / 2, line.style_dashed, this.code + " 50%", false, peers)
         for k in this.steps
@@ -1364,8 +1377,9 @@ newAnchor(bool shown, int hh, int mm, string city, color col) =>
 // @param id       Number of the range in its family.
 // @param capBelow True puts the size label under the box.
 // @param slim     True removes the midline and the projections of a day when the next one starts.
-newRange(int id, string title, string code, string sess, string tz, color col, float hours, bool showMid, array<float> steps, bool signals, bool sized, bool capBelow, bool slim) =>
-    OpeningRange.new(id, title, code, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, newTracker(), rails = array.new<line>(), tags = array.new<label>(), names = array.new<string>(), spots = array.new<string>())
+// @param tint     Colour between the lines of the high and the low, na for none.
+newRange(int id, string title, string code, string sess, string tz, color col, float hours, bool showMid, array<float> steps, bool signals, bool sized, bool capBelow, bool slim, color tint) =>
+    OpeningRange.new(id, title, code, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, tint, newTracker(), rails = array.new<line>(), tags = array.new<label>(), names = array.new<string>(), spots = array.new<string>())
 
 var array<Zone>  sessions  = array.new<Zone>()
 var array<Zone>  killzones = array.new<Zone>()
@@ -1398,9 +1412,9 @@ var Anchor customOpen   = newAnchor(i_coOn, i_coHour, i_coMin, "", i_coCol)
 var Anchor customOpen2  = newAnchor(i_co2On, i_co2Hour, i_co2Min, str.tostring(i_co2Clock), i_co2Col)
 var Anchor customOpen3  = newAnchor(i_co3On, i_co3Hour, i_co3Min, str.tostring(i_co3Clock), i_co3Col)
 
-var OpeningRange openingRange = newRange(0, "Opening range", "OR", i_orTime, OR_TZ, i_orCol, i_orHours, i_orMid, array.from(i_orProj1, i_orProj2), i_orSignals, i_orSize, true, false)
-var OpeningRange balance1     = newRange(1, i_ib1Name, i_ib1Name, i_ib1Time, IB1_TZ, i_ib1Col, i_ib1Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true)
-var OpeningRange balance2     = newRange(2, i_ib2Name, i_ib2Name, i_ib2Time, IB2_TZ, i_ib2Col, i_ib2Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true)
+var OpeningRange openingRange = newRange(0, "Opening range", "OR", i_orTime, OR_TZ, i_orCol, i_orHours, i_orMid, array.from(i_orProj1, i_orProj2), i_orSignals, i_orSize, true, false, i_orFill ? color.new(i_orCol, i_orFade) : na)
+var OpeningRange balance1     = newRange(1, i_ib1Name, i_ib1Name, i_ib1Time, IB1_TZ, i_ib1Col, i_ib1Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true, i_ibFill ? color.new(i_ib1Col, i_ibFade) : na)
+var OpeningRange balance2     = newRange(2, i_ib2Name, i_ib2Name, i_ib2Time, IB2_TZ, i_ib2Col, i_ib2Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true, i_ibFill ? color.new(i_ib2Col, i_ibFade) : na)
 // The family is handed to each of its members, so that lines of two ranges at one price can share a label.
 var array<OpeningRange> ranges = array.new<OpeningRange>()
 if barstate.isfirst

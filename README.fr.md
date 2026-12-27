@@ -105,9 +105,21 @@ Chaque image ci-dessous montre le même indicateur avec quelques cases cochées.
 <sub>⑧ <i>Show opening range</i> · <i>Show initial balance</i>, pendant la matinée de New York</sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/dax-day.png"><img src="docs/images/dax-day.png" alt="Le future DAX avec l'enchère d'ouverture, l'heure qui la précède et l'enchère de la mi-journée en zones colorées, le prix à 17:30 et la clôture de la veille"></a>
+<b>Une journée sur le future DAX</b><br>
+<sub>⑧ <i>Opening range fill</i>, <i>IB fill</i> · ⑦ <i>Custom open 2</i> · ⑥ <i>Previous day close</i> · tous les réglages : <a href="docs/INITIAL-BALANCE.md#example-9--a-full-day-on-the-dax-future">exemple 9</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/opening-prices.png"><img src="docs/images/opening-prices.png" alt="Les prix d'ouverture de Londres et de New York, l'ouverture du jour et la clôture de la veille sur un même graphique"></a>
+<b>Prix d'ouverture par ville</b><br>
+<sub>⑦ <i>Day open</i>, <i>Custom open 2</i>, <i>Custom open 3</i> · ⑥ <i>Previous day close</i></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD en 15 et 5 minutes, thème de graphique clair. Cliquez sur une image pour l'ouvrir en taille réelle.</sub>
+<sub>EURUSD en 15 et 5 minutes et le future DAX en 15 minutes, thème de graphique clair. Cliquez sur une image pour l'ouvrir en taille réelle.</sub>
 
 ## Démarrage rapide
 

@@ -104,9 +104,21 @@ range breakout), начальный баланс первого часа (initia
 <sub>⑧ <i>Show opening range</i> · <i>Show initial balance</i>, утро по Нью-Йорку</sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/dax-day.png"><img src="docs/images/dax-day.png" alt="Фьючерс DAX: аукцион открытия, час перед ним и дневной аукцион в виде закрашенных зон, цена в 17:30 и закрытие прошлого дня"></a>
+<b>День на фьючерсе DAX</b><br>
+<sub>⑧ <i>Opening range fill</i>, <i>IB fill</i> · ⑦ <i>Custom open 2</i> · ⑥ <i>Previous day close</i> · все настройки: <a href="docs/INITIAL-BALANCE.md#example-9--a-full-day-on-the-dax-future">пример 9</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/opening-prices.png"><img src="docs/images/opening-prices.png" alt="Цены открытия Лондона и Нью-Йорка, открытие дня и закрытие прошлого дня на одном графике"></a>
+<b>Цены открытия по городам</b><br>
+<sub>⑦ <i>Day open</i>, <i>Custom open 2</i>, <i>Custom open 3</i> · ⑥ <i>Previous day close</i></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD на 15 и 5 минутах, светлая тема графика. Нажмите на картинку, чтобы открыть её в полном размере.</sub>
+<sub>EURUSD на 15 и 5 минутах и фьючерс DAX на 15 минутах, светлая тема графика. Нажмите на картинку, чтобы открыть её в полном размере.</sub>
 
 ## Быстрый старт
 

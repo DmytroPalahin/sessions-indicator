@@ -103,9 +103,21 @@ Every picture below is the same indicator with a few checkboxes switched on. The
 <sub>⑧ <i>Show opening range</i> · <i>Show initial balance</i>, during the New York morning</sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/dax-day.png"><img src="docs/images/dax-day.png" alt="The DAX future with the opening auction, the hour before it and the intraday auction as filled zones, the price at 17:30 and the previous close"></a>
+<b>A day on the DAX future</b><br>
+<sub>⑧ <i>Opening range fill</i>, <i>IB fill</i> · ⑦ <i>Custom open 2</i> · ⑥ <i>Previous day close</i> · all settings: <a href="docs/INITIAL-BALANCE.md#example-9--a-full-day-on-the-dax-future">example 9</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/opening-prices.png"><img src="docs/images/opening-prices.png" alt="The opening prices of London and of New York, the day open and the previous close on one chart"></a>
+<b>Opening prices by city</b><br>
+<sub>⑦ <i>Day open</i>, <i>Custom open 2</i>, <i>Custom open 3</i> · ⑥ <i>Previous day close</i></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD on 15 and 5 minutes, light chart theme. Click a picture to open it in full size.</sub>
+<sub>EURUSD on 15 and 5 minutes and the DAX future on 15 minutes, light chart theme. Click a picture to open it in full size.</sub>
 
 ## Quick start
 

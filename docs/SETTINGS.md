@@ -134,6 +134,12 @@ On futures the close is the **settlement**, the price the exchange fixes at the 
 last trade: on 22 December 2026 the DAX future settled at 26,181 and traded at 26,293 at the end of the evening session.
 `PDC` takes the settlement whatever the chart settings say. On every other symbol it is the close of the daily bar.
 
+![Previous day high, low and close on the DAX future, with the lines of earlier days](images/previous-day-close.png)
+
+*⑥ Previous day high / low, Previous day close and Keep past periods, ⑪ Price in level labels, DAX future on
+15 minutes. On 22 December the evening ended above the settlement, so `PDC` lies under the price at which the next day
+began.*
+
 ## ⑦ Opening prices
 
 | Input | Default | Label on the chart |
@@ -166,6 +172,12 @@ at that bar. When the market does not trade at that time, there is no line.
 ![Killzones, previous day high and low, day open and midnight open](images/killzones-levels.png)
 
 *⑤ Show killzones, ⑥ Previous day high / low, ⑦ Day open and Midnight open, EURUSD on 5 minutes.*
+
+![The opens of London and of New York with the day open and the previous close, whose lines share one label](images/opening-prices.png)
+
+*⑦ Day open, Custom open 2 and Custom open 3 with their default times, ⑥ Previous day close, ⑪ Level labels position =
+`After the line`, EURUSD on 15 minutes. The day opened one pip under the previous close, so the two lines share a label:
+[Labels that meet](#labels-that-meet).*
 
 ## ⑧ Opening range and initial balance
 
@@ -222,7 +234,7 @@ both. Which hour it is depends on the market, so there are two rows, and both ca
 *⑧ Show initial balance with every other input at its default, EURUSD on 5 minutes with the chart set to Paris
 time: the first hour of Frankfurt is 09:00 – 10:00 there and the first hour of New York 15:30 – 16:30.*
 
-Set-ups for the DAX, for US index futures, for London, Tokyo and crypto, and a day read line by line, are in
+Set-ups for the DAX, for US index futures, for London, Tokyo and crypto, and two days read line by line, are in
 [INITIAL-BALANCE.md](INITIAL-BALANCE.md).
 
 The size label tells a narrow first hour from a wide one. Many traders expect price to leave a narrow initial

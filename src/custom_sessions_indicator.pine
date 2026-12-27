@@ -519,12 +519,23 @@ string FINE_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : tim
 
 //#region ═════════════════════════════════════════ 5 · Types ═════════════════════════════════════════════
 
+// @type  The label of a level, at the right end of its line.
+// @field lb    The label.
+// @field name  Name of the level, without a price.
+// @field price Price of the level.
+// @field below The text is under the line instead of over it.
+type Tag
+    label  lb
+    string name
+    float  price
+    bool   below
+
 // @type  A horizontal segment with an optional text tag at its right end.
 // @field seg The line.
-// @field tag The label at the right end of the line.
+// @field tag The label at the right end of the line, na when level labels are off.
 type Marker
-    line  seg
-    label tag
+    line seg
+    Tag  tag
 
 // @type  State machine of one recurring time window. It never draws.
 // @field active     The current bar is inside the window.
@@ -601,7 +612,7 @@ type Level
     int    born
     bool   live = true
     line   seg
-    label  tag
+    Tag    tag
 
 // @type  A higher-timeframe period (day, week or month) with its previous high / low and its open.
 type Period
@@ -662,9 +673,8 @@ type Anchor
 // @field frame    The box of the running or latest window.
 // @field cap      The size label of that box.
 // @field rails    The extended lines: the high, the low, then the midline and the projections.
-// @field tags     The labels of the lines, in the same order. Empty when level labels are off.
-// @field names    The texts of those labels without a price. An empty text marks a label handed to another range.
-// @field spots    The styles of those labels: the side of the line the text is on.
+// @field tags     The labels of the lines, in the same order. Empty when level labels are off. A label without a name
+//                 has been handed to another range.
 type OpeningRange
     int           id
     string        title
@@ -692,9 +702,7 @@ type OpeningRange
     box           frame
     label         cap
     array<line>   rails
-    array<label>  tags
-    array<string> names
-    array<string> spots
+    array<Tag>    tags
 
 //#endregion
 
@@ -849,20 +857,47 @@ joinName(string list, string name) =>
 
 //#region ═════════════════════════════════════════ 7 · Engine ════════════════════════════════════════════
 
+// ── Tag ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+// @function Text of a level label: the name and, when the user wants it, the price.
+tagText(string name, float price) =>
+    i_tagPrice ? name + "  " + str.tostring(price, format.mintick) : name
+
+// @function Prints the label of a level at the right end of its line. With level labels off there is none.
+// @param x     Time of the right end of the line.
+// @param col   Colour of the line. The text gets a readable shade of it.
+// @param below True puts the text under the line. Ignored when the text follows the line.
+newTag(int x, float price, string name, color col, bool below) =>
+    Tag result = na
+    if i_tags
+        label lb = label.new(x, price, tagText(name, price), xloc = xloc.bar_time, style = levelTagStyle(below), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
+        result := Tag.new(lb, name, price, below and i_tagSpot != TagSpot.after)
+    result
+
+// @function Moves the label with the end of its line.
+method follow(Tag this, int x) =>
+    if not na(this)
+        this.lb.set_x(x)
+    true
+
+// @function Removes the label from the chart.
+method erase(Tag this) =>
+    if not na(this)
+        this.lb.delete()
+    true
+
 // ── Marker ───────────────────────────────────────────────────────────────────────────────────────────────
 
 // @function Redraws the marker from scratch. A marker with no price is erased.
 // @param below True puts the label under the line instead of over it.
 method place(Marker this, int x1, int x2, float y, string txt, color col, bool below) =>
     this.seg.delete()
-    this.tag.delete()
+    this.tag.erase()
     this.seg := na
     this.tag := na
     if not na(y) and not na(x1) and not tooFar(y)
         this.seg := line.new(x1, y, x2, y, xloc = xloc.bar_time, color = col, style = LV_STYLE, width = i_lvWidth)
-        if i_tags
-            string caption = i_tagPrice ? txt + "  " + str.tostring(y, format.mintick) : txt
-            this.tag := label.new(x2, y, caption, xloc = xloc.bar_time, style = levelTagStyle(below), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
+        this.tag := newTag(x2, y, txt, col, below)
     true
 
 // ── Tracker ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -1005,14 +1040,12 @@ addLevel(array<Level> levels, float price, int fromTime, bool isHigh, string tit
     Level lv = Level.new(price, isHigh, title, col, fromTime)
     if i_lvOn
         lv.seg := line.new(fromTime, price, barEnd, price, xloc = xloc.bar_time, color = col, style = LV_STYLE, width = i_lvWidth)
-        if i_tags
-            string caption = i_tagPrice ? title + "  " + str.tostring(price, format.mintick) : title
-            lv.tag := label.new(barEnd, price, caption, xloc = xloc.bar_time, style = levelTagStyle(not isHigh), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
+        lv.tag := newTag(barEnd, price, title, col, not isHigh)
     levels.push(lv)
     if levels.size() > i_lvMax
         Level oldest = levels.shift()
         oldest.seg.delete()
-        oldest.tag.delete()
+        oldest.tag.erase()
     true
 
 // @function Checks every live level against the current bar and retires the ones price has traded through.
@@ -1029,7 +1062,7 @@ updateLevels(array<Level> levels, array<string> broken) =>
                     // Only the realtime bar can send an alert, so the text is not built for history.
                     if barstate.isrealtime
                         broken.push(lv.title + " broken: " + str.tostring(lv.price, format.mintick))
-                    lv.tag.delete()
+                    lv.tag.erase()
                     if i_lvMode == Broken.erased
                         lv.seg.delete()
                         levels.remove(i)
@@ -1041,7 +1074,7 @@ updateLevels(array<Level> levels, array<string> broken) =>
                     // A level that is far from price is folded back to its first bar, so it cannot stretch the price scale.
                     int reach = tooFar(lv.price) ? lv.born : rightEdge
                     lv.seg.set_x2(reach)
-                    lv.tag.set_x(reach)
+                    lv.tag.follow(reach)
     true
 
 // ── Period ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -1159,25 +1192,20 @@ method stateText(OpeningRange this) =>
 //              keeps its labels where its lines ended, away from the new ones.
 method rail(OpeningRange this, float price, string style, string txt, bool below, array<OpeningRange> peers) =>
     this.rails.push(line.new(this.trk.lastEnd, price, barEnd, price, xloc = xloc.bar_time, color = this.col, style = style, width = 1))
-    if i_tags
-        string spot    = levelTagStyle(below)
+    Tag tag = newTag(barEnd, price, txt, this.col, below)
+    if not na(tag)
         float  slack   = (this.trk.lastHi - this.trk.lastLo) * NEAR_SHARE
-        string caption = i_tagPrice ? txt + "  " + str.tostring(price, format.mintick) : txt
+        string caption = tagText(txt, price)
         for peer in peers
-            if peer.id != this.id and peer.armed and peer.tags.size() > 0
-                for [i, ln] in peer.rails
-                    float  other = ln.get_y1()
-                    string twin  = peer.names.get(i)
-                    if twin != "" and peer.spots.get(i) == spot and math.abs(other - price) <= slack
+            if peer.id != this.id and peer.armed
+                for twin in peer.tags
+                    if twin.name != "" and twin.below == tag.below and math.abs(twin.price - price) <= slack
                         // A name at the same price joins the label as it is; a name at another price brings its price.
-                        if i_tagPrice and other != price
-                            twin += "  " + str.tostring(other, format.mintick)
-                        caption := twin + " · " + caption
-                        peer.names.set(i, "")
-                        peer.tags.get(i).set_text("")
-        this.names.push(txt)
-        this.spots.push(spot)
-        this.tags.push(label.new(barEnd, price, caption, xloc = xloc.bar_time, style = spot, color = color(na), textcolor = inkOf(this.col), size = TEXT_SIZE))
+                        caption := (twin.price != price ? tagText(twin.name, twin.price) : twin.name) + " · " + caption
+                        twin.name := ""
+                        twin.lb.set_text("")
+        tag.lb.set_text(caption)
+        this.tags.push(tag)
     true
 
 // @function Begins the lines of a window that is over. From here on they extend and a breakout is looked for.
@@ -1229,13 +1257,11 @@ method run(OpeningRange this, bool inside, int key, float hi, float lo, int clos
         // The drawings of the previous window stay on the chart, without the labels of its lines and, for a slim
         // range, without its midline and its projections.
         for tg in this.tags
-            tg.delete()
+            tg.erase()
         if this.slim and this.rails.size() > 2
             for i = 2 to this.rails.size() - 1
                 this.rails.get(i).delete()
         this.tags.clear()
-        this.names.clear()
-        this.spots.clear()
         this.rails.clear()
         this.frame := na
         this.cap   := na
@@ -1268,7 +1294,7 @@ method run(OpeningRange this, bool inside, int key, float hi, float lo, int clos
             for ln in this.rails
                 ln.set_x2(reach)
             for tg in this.tags
-                tg.set_x(reach)
+                tg.follow(reach)
             // A breakout is a close outside the range, confirmed at the end of the bar.
             if barstate.isconfirmed
                 if not this.upDone and close > t.lastHi
@@ -1379,7 +1405,7 @@ newAnchor(bool shown, int hh, int mm, string city, color col) =>
 // @param slim     True removes the midline and the projections of a day when the next one starts.
 // @param tint     Colour between the lines of the high and the low, na for none.
 newRange(int id, string title, string code, string sess, string tz, color col, float hours, bool showMid, array<float> steps, bool signals, bool sized, bool capBelow, bool slim, color tint) =>
-    OpeningRange.new(id, title, code, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, tint, newTracker(), rails = array.new<line>(), tags = array.new<label>(), names = array.new<string>(), spots = array.new<string>())
+    OpeningRange.new(id, title, code, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, tint, newTracker(), rails = array.new<line>(), tags = array.new<Tag>())
 
 var array<Zone>  sessions  = array.new<Zone>()
 var array<Zone>  killzones = array.new<Zone>()

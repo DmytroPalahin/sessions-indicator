@@ -158,6 +158,7 @@ The status has three forms:
 | A third pair of extensions, for example ×2 | Set the third number of *IB extensions ×* to `2` |
 | A mark on the bar that closes outside | Tick *IB breakout markers* |
 | The area between the high and the low in colour | Tick *IB fill*; the number next to it is the transparency |
+| Only the latest day, without the ranges of past days | Untick *Keep past ranges* |
 | Other colours | *IB colours*: the first is row 1, the second is row 2 |
 | An alert when a bar closes outside the range | Tick *⑫ Alerts → Initial balance breakout* and create an alert: [SETTINGS.md](SETTINGS.md#-alerts) |
 | An alert as soon as price touches `IBH` or `IBL` | Read the price from the label, right-click the chart at that price and choose **Add alert** |

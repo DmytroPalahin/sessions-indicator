@@ -118,12 +118,13 @@ room for the whole text after the line end, which the default margin does not gi
 
 ## Two level labels are printed over each other
 
-Two levels share one price — for example London and New York made the same high. Every level has its own label,
-and two labels at one price overlap. Nothing is wrong with the levels themselves. One label for such levels is on
-the roadmap.
+Up to version 4.7.0 every level had a label of its own, so two levels at one price printed two labels in one place.
+Later versions print one label with both names, `Asia High · PDH`, or move one of the two labels to the other side of
+its line: [SETTINGS.md](SETTINGS.md#labels-that-meet).
 
-The opening range and the initial balances already do it: lines of two of them at one price, or very close to
-each other, get one label, `ORH · NY IBH`.
+It can still happen where many levels lie close together and there is no free side, or on a chart that is zoomed far in
+or far out. Set *⑪ Style → Text size* to `Tiny`, or switch off the levels you do not use. Nothing is wrong with the
+levels themselves.
 
 ## A session label is crossed by candles
 
@@ -224,6 +225,12 @@ opening range next to them can stay on: all three are separate switches.
 
 [INITIAL-BALANCE.md](INITIAL-BALANCE.md) has worked examples: the set-up for several markets, a day read line by
 line, and the dashboard rows.
+
+## Can I see only today's opening range?
+
+Yes. Untick *⑧ Opening range and initial balance → Keep past ranges*. The chart then shows the latest opening range and
+the latest initial balance of each row, and a range goes when its next window starts. The averages and the dashboard
+stay the same.
 
 ## The opening range or the initial balance is not drawn
 

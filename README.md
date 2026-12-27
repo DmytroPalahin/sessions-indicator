@@ -44,7 +44,7 @@ hour. It is all of these in one script, and the session hours follow daylight-sa
 | ⑤ | **Killzones** | 5 more slots with their own look, preset to the usual Asia / London / New York windows |
 | ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML |
 | ⑦ | **Opening prices** | Day, week, month, midnight and up to three times of day of your choice, two of them with a city of their own |
-| ⑧ | **Opening range and initial balance** | An opening range and two initial balances — the first hour of Frankfurt and of New York — each with its own switch: range box, extended lines with labels, midline, projections, the size of the range against its average, an optional fill between the high and the low, optional breakout markers |
+| ⑧ | **Opening range and initial balance** | An opening range and two initial balances — the first hour of Frankfurt and of New York — each with its own switch: range box, extended lines with labels, midline, projections, the size of the range against its average, an optional fill between the high and the low, optional breakout markers; past days can be hidden |
 | ⑨ | **Time tools** | Day separators and weekday labels |
 | ⑩ | **Dashboard** | Which session is open, its hours on your own clock, time left or time to open, current range against its average, day range against ADR |
 | ⑪ | **Style** | Text size, line style and width, label options, a filter for distant levels |
@@ -199,7 +199,6 @@ open.
 - Standard-deviation projections of a chosen session range
 - Session volume profile
 - Statistics: how often one session breaks the range of another
-- One label for levels that share a price, instead of two labels printed over each other
 - When the level list is full, drop broken levels before live ones
 - Session VWAP, re-anchored at each session, day, week or month — built and run on live charts, part of
   versions 1.0 to 1.4: the tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) holds the code until a later release

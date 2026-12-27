@@ -46,7 +46,7 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | ⑤ | **Killzones** | 5 emplacements de plus avec leur propre apparence, préréglés sur les fenêtres habituelles Asia / London / New York |
 | ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML |
 | ⑦ | **Opening prices** | Ouverture du jour, de la semaine, du mois, de minuit et jusqu'à trois horaires de votre choix, dont deux avec leur propre ville |
-| ⑧ | **Opening range and initial balance** | Un opening range et deux initial balances — la première heure de Francfort et celle de New York — chacun avec son interrupteur : boîte du range, lignes prolongées avec étiquettes, médiane, projections, taille du range par rapport à sa moyenne, remplissage entre le haut et le bas et marqueurs de cassure en option |
+| ⑧ | **Opening range and initial balance** | Un opening range et deux initial balances — la première heure de Francfort et celle de New York — chacun avec son interrupteur : boîte du range, lignes prolongées avec étiquettes, médiane, projections, taille du range par rapport à sa moyenne, remplissage entre le haut et le bas et marqueurs de cassure en option ; les jours passés peuvent être masqués |
 | ⑨ | **Time tools** | Séparateurs de jours et étiquettes des jours de la semaine |
 | ⑩ | **Dashboard** | Quelle session est ouverte, ses heures à votre propre heure, temps restant ou temps avant l'ouverture, amplitude en cours face à sa moyenne, amplitude du jour face à l'ADR |
 | ⑪ | **Style** | Taille du texte, style et épaisseur des lignes, options des étiquettes, filtre des niveaux éloignés |
@@ -210,7 +210,6 @@ dans toutes les unités de temps, de 1 seconde à l'hebdomadaire. Le journal de 
 - Projections en écarts-types de l'amplitude d'une session choisie
 - Profil de volume par session
 - Statistiques : à quelle fréquence une session casse le range d'une autre
-- Une seule étiquette pour les niveaux au même prix, au lieu de deux étiquettes superposées
 - Quand la liste des niveaux est pleine, retirer d'abord les niveaux cassés, pas ceux encore valides
 - VWAP de session, recalculé à chaque session, jour, semaine ou mois — module écrit et testé sur des graphiques
   réels, présent dans les versions 1.0 à 1.4 : le tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) en garde le code jusqu'à

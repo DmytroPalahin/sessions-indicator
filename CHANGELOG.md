@@ -13,6 +13,21 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+### Added
+
+- **A switch for the ranges of past days**, *⑧ Keep past ranges*. Unticked, only the latest opening range and the latest
+  initial balance of each row stay on the chart; the box, the lines and the labels of a past day go when the next window
+  starts. The dashboard, the averages and the alerts do not change. It is ticked by default, so the chart looks as before.
+
+### Fixed
+
+- **Level labels are no longer printed over each other.** With session levels, previous days, opening prices and ranges
+  on together, levels that lie close to each other had labels nobody could read. Levels at almost the same price now
+  share one label, `Asia High · PDH`; until now only the opening range and the initial balances did. A label that would
+  cover the label of a level farther away moves to the other side of its line, and the size label of a range moves a
+  few lines away from its box when a level label needs the room. In a crowded spot with no free side two labels can
+  still touch.
+
 ## [4.7.0] - 2026-12-26
 
 Two more opening prices, the opening range and the initial balance on every timeframe, and an optional fill between

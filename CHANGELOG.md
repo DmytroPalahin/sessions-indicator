@@ -15,6 +15,9 @@ How versions are counted for an indicator:
 
 ### Added
 
+- **A ready set of sessions for US indices**, *② Session set*. `US index` draws Asia, London, NY AM, Lunch and NY PM in
+  place of the five rows, each on the clock of its own city; levels, labels, the dashboard and the alerts follow it. The
+  rows keep what was typed into them and are back with `My rows`, the default, so the chart looks as before.
 - **The close of the previous day**, *⑥ Previous day close*, a line labelled `PDC` with a colour of its own. On futures it
   is the settlement price of the exchange, also when the chart itself does not use the settlement as the daily close. It
   is off by default.

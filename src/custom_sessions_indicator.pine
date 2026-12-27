@@ -65,6 +65,7 @@ const string TT_OFFSET   = "How far to the right of the last bar the level lines
 const string TT_SESSION  = "Checkbox · name · hours · city. The hours are the local time of that city, not the time on your chart: London 08:00 - 16:00 is 8 to 16 o'clock in London, and it follows London's daylight saving time. Tick 'Hours on my clock' in ⑩ Dashboard to see the same session on your own clock. To type the hours as you see them on your chart, set the city to 'My time', or untick 'Hours are local' under the rows for all of them at once. Hours may cross midnight (1900-0400)."
 const string TT_S_COLS   = "Colours of the five rows above, in the same order."
 const string TT_S_LOCAL  = "Ticked: the hours of every row are the local time of the city in that row. That is why every row can start at 08:00: it is 8 o'clock in Tokyo, in Frankfurt, in London and in New York - four different moments on your chart. Unticked: every row is read in ① General → My timezone instead, whatever its city says, so you type the hours as you see them on your chart."
+const string TT_S_SET    = "'My rows' draws the five rows above. 'US index' draws a ready set in their place, made for the Nasdaq, the S&P 500 and the Dow: Asia 08:00 - 16:00 in Tokyo, London 08:00 - 13:30 in London, then NY AM 08:30 - 12:00, Lunch 12:00 - 13:00 and NY PM 13:00 - 16:00 in New York. All five are drawn. The rows, their colours and 'Hours are local' are not read then; they keep their values and are back with 'My rows'."
 const string TT_SLOT     = "Checkbox · name · time window · colour. The window is written in the local time of the clock above, New York by default; the chart draws it on its own clock. A window may cross midnight (1900-0400)."
 const string TT_KZ_CLOCK = "The city whose local time the killzone windows below are written in. The usual killzone times are New York times. 'My time' reads them in your own timezone, set in ① General."
 const string TT_UNIT     = "Unit of every range shown in labels and in the dashboard. 'Auto' uses pips on forex and price elsewhere."
@@ -182,6 +183,11 @@ enum Home
     sydney       = "Sydney"
     auckland     = "Auckland"
     exchange     = "Exchange"
+
+// What ② Sessions draws: the rows of the user, or a ready set in their place.
+enum SessionSet
+    rows    = "My rows"
+    usIndex = "US index"
 
 enum TagSpot
     atEnd = "At the line end"
@@ -417,6 +423,9 @@ bool i_rgKeep = input.bool(true, "Keep past ranges", tooltip = TT_RG_KEEP, group
 // Shown at the end of ⑥.
 bool  i_pcOn  = input.bool(false, "Previous day close", inline = "pc", group = G_PERIODS)
 color i_pcCol = input.color(#A1887F, "", inline = "pc", group = G_PERIODS, tooltip = TT_PD_CLOSE)
+
+// Shown at the end of ②.
+SessionSet i_sSet = input.enum(SessionSet.rows, "Session set", tooltip = TT_S_SET, group = G_SESSIONS, display = display.none)
 
 //#endregion
 
@@ -1538,11 +1547,19 @@ var array<Level> levels    = array.new<Level>()
 var bool KZ_USED = i_kzOn or i_alKz
 
 if barstate.isfirst
-    sessions.push(newZone(i_s1On, i_s1Name, i_s1Time, sessionZone(i_s1Clock), i_s1Col))
-    sessions.push(newZone(i_s2On, i_s2Name, i_s2Time, sessionZone(i_s2Clock), i_s2Col))
-    sessions.push(newZone(i_s3On, i_s3Name, i_s3Time, sessionZone(i_s3Clock), i_s3Col))
-    sessions.push(newZone(i_s4On, i_s4Name, i_s4Time, sessionZone(i_s4Clock), i_s4Col))
-    sessions.push(newZone(i_s5On, i_s5Name, i_s5Time, sessionZone(i_s5Clock), i_s5Col))
+    if i_sSet == SessionSet.usIndex
+        // The morning and the afternoon share the colour of New York; the grey lunch keeps them apart.
+        sessions.push(newZone(true, "Asia", "0800-1600", zoneOf(Clock.tokyo), #2962FF))
+        sessions.push(newZone(true, "London", "0800-1330", zoneOf(Clock.london), #4CAF50))
+        sessions.push(newZone(true, "NY AM", "0830-1200", zoneOf(Clock.newYork), #FF9800))
+        sessions.push(newZone(true, "Lunch", "1200-1300", zoneOf(Clock.newYork), #787B86))
+        sessions.push(newZone(true, "NY PM", "1300-1600", zoneOf(Clock.newYork), #FF9800))
+    else
+        sessions.push(newZone(i_s1On, i_s1Name, i_s1Time, sessionZone(i_s1Clock), i_s1Col))
+        sessions.push(newZone(i_s2On, i_s2Name, i_s2Time, sessionZone(i_s2Clock), i_s2Col))
+        sessions.push(newZone(i_s3On, i_s3Name, i_s3Time, sessionZone(i_s3Clock), i_s3Col))
+        sessions.push(newZone(i_s4On, i_s4Name, i_s4Time, sessionZone(i_s4Clock), i_s4Col))
+        sessions.push(newZone(i_s5On, i_s5Name, i_s5Time, sessionZone(i_s5Clock), i_s5Col))
     killzones.push(newZone(KZ_USED and i_k1On, i_k1Name, i_k1Time, KZ_TZ, i_k1Col))
     killzones.push(newZone(KZ_USED and i_k2On, i_k2Name, i_k2Time, KZ_TZ, i_k2Col))
     killzones.push(newZone(KZ_USED and i_k3On, i_k3Name, i_k3Time, KZ_TZ, i_k3Col))

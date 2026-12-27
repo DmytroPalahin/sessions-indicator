@@ -40,7 +40,7 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | N° | Module | Ce que vous obtenez |
 | --- | -------- | -------------- |
 | ① | **General** | Profondeur de l'historique, limite d'unité de temps et votre propre fuseau horaire, pour que le tableau affiche chaque session à votre heure |
-| ② | **Sessions** | 5 emplacements : Asia, Frankfurt, London, New York et un de réserve, chacun à l'heure locale de sa ville. Le nom, les heures, la ville et la couleur se modifient |
+| ② | **Sessions** | 5 emplacements : Asia, Frankfurt, London, New York et un de réserve, chacun à l'heure locale de sa ville. Le nom, les heures, la ville et la couleur se modifient. Un jeu prêt à l'emploi existe pour les indices américains |
 | ③ | **Session display** | Boîte, fond, les deux ou masqué · étiquette avec le nom et l'amplitude · ligne d'ouverture · médiane à 50 % |
 | ④ | **Session high / low levels** | Les plus hauts et les plus bas restent sur le graphique jusqu'à ce que le prix les traverse |
 | ⑤ | **Killzones** | 5 emplacements de plus avec leur propre apparence, préréglés sur les fenêtres habituelles Asia / London / New York |
@@ -154,6 +154,9 @@ Asia, London, New York et Sydney correspondent à la journée de travail 08:00 �
 l'heure qui précède l'ouverture de Londres. Asia est bleue, Frankfurt violette, London
 verte et New York orange, dessinées en boîtes douces sans bordure. *③ Session display → Style → Background* colore
 toute la hauteur du graphique au lieu de l'amplitude.
+
+Pour le Nasdaq, le S&P 500 et le Dow, *② Session set → US index* dessine un jeu prêt à l'emploi à la place des lignes :
+Asia, London, NY AM, Lunch et NY PM. Voir [les heures et une image](docs/SETTINGS.md#a-ready-set-for-us-indices).
 
 Killzones par défaut : Asia 20:00 – 00:00, London 02:00 – 05:00, NY AM 07:00 – 10:00, NY Lunch 12:00 – 13:00,
 NY PM 13:30 – 16:00, en heure de New York — le *Clock* de ce groupe. Ce sont des conventions, pas des règles :

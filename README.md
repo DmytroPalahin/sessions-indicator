@@ -115,9 +115,21 @@ Every picture below is the same indicator with a few checkboxes switched on. The
 <sub>⑦ <i>Day open</i>, <i>Custom open 2</i>, <i>Custom open 3</i> · ⑥ <i>Previous day close</i></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/sessions-us-index.png"><img src="docs/images/sessions-us-index.png" alt="The Nasdaq 100 with the sessions Asia, London, NY AM, Lunch and NY PM on two trading days"></a>
+<b>Sessions for US indices</b><br>
+<sub>② <i>Session set</i> = <code>US index</code> · ③ <i>Label</i> = <code>Name</code>, <code>Center</code> · <a href="docs/SETTINGS.md#a-ready-set-for-us-indices">the hours</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/previous-day-close.png"><img src="docs/images/previous-day-close.png" alt="Previous day high, low and close on the DAX future, with the lines of earlier days"></a>
+<b>Previous day with its close</b><br>
+<sub>⑥ <i>Previous day high / low</i>, <i>Previous day close</i>, <i>Keep past periods</i> · ⑪ <i>Price in level labels</i></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD on 15 and 5 minutes and the DAX future on 15 minutes, light chart theme. Click a picture to open it in full size.</sub>
+<sub>EURUSD on 15 and 5 minutes, the DAX future and the Nasdaq 100 on 15 minutes, light chart theme. Click a picture to open it in full size.</sub>
 
 ## Quick start
 

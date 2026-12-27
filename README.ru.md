@@ -116,9 +116,21 @@ range breakout), начальный баланс первого часа (initia
 <sub>⑦ <i>Day open</i>, <i>Custom open 2</i>, <i>Custom open 3</i> · ⑥ <i>Previous day close</i></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/sessions-us-index.png"><img src="docs/images/sessions-us-index.png" alt="Nasdaq 100 с сессиями Asia, London, NY AM, Lunch и NY PM за два торговых дня"></a>
+<b>Сессии для индексов США</b><br>
+<sub>② <i>Session set</i> = <code>US index</code> · ③ <i>Label</i> = <code>Name</code>, <code>Center</code> · <a href="docs/SETTINGS.md#a-ready-set-for-us-indices">часы сессий</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/previous-day-close.png"><img src="docs/images/previous-day-close.png" alt="High, low и закрытие прошлого дня на фьючерсе DAX, с линиями предыдущих дней"></a>
+<b>Прошлый день и его закрытие</b><br>
+<sub>⑥ <i>Previous day high / low</i>, <i>Previous day close</i>, <i>Keep past periods</i> · ⑪ <i>Price in level labels</i></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD на 15 и 5 минутах и фьючерс DAX на 15 минутах, светлая тема графика. Нажмите на картинку, чтобы открыть её в полном размере.</sub>
+<sub>EURUSD на 15 и 5 минутах, фьючерс DAX и Nasdaq 100 на 15 минутах, светлая тема графика. Нажмите на картинку, чтобы открыть её в полном размере.</sub>
 
 ## Быстрый старт
 

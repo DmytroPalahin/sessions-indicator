@@ -226,6 +226,11 @@ opening range next to them can stay on: all three are separate switches.
 [INITIAL-BALANCE.md](INITIAL-BALANCE.md) has worked examples: the set-up for several markets, a day read line by
 line, and the dashboard rows.
 
+## Where is the close of the previous day?
+
+Tick *⑥ Previous day / week / month → Previous day close*. The line is labelled `PDC`. On futures it shows the settlement
+price of the exchange, which can differ from the last trade of the day.
+
 ## Can I see only today's opening range?
 
 Yes. Untick *⑧ Opening range and initial balance → Keep past ranges*. The chart then shows the latest opening range and

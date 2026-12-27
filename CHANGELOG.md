@@ -15,6 +15,9 @@ How versions are counted for an indicator:
 
 ### Added
 
+- **The close of the previous day**, *⑥ Previous day close*, a line labelled `PDC` with a colour of its own. On futures it
+  is the settlement price of the exchange, also when the chart itself does not use the settlement as the daily close. It
+  is off by default.
 - **A switch for the ranges of past days**, *⑧ Keep past ranges*. Unticked, only the latest opening range and the latest
   initial balance of each row stay on the chart; the box, the lines and the labels of a past day go when the next window
   starts. The dashboard, the averages and the alerts do not change. It is ticked by default, so the chart looks as before.

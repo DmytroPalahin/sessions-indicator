@@ -44,7 +44,7 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | ③ | **Session display** | Boîte, fond, les deux ou masqué · étiquette avec le nom et l'amplitude · ligne d'ouverture · médiane à 50 % |
 | ④ | **Session high / low levels** | Les plus hauts et les plus bas restent sur le graphique jusqu'à ce que le prix les traverse |
 | ⑤ | **Killzones** | 5 emplacements de plus avec leur propre apparence, préréglés sur les fenêtres habituelles Asia / London / New York |
-| ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML |
+| ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML et la clôture de la veille (PDC) — le cours de compensation sur les futures |
 | ⑦ | **Opening prices** | Ouverture du jour, de la semaine, du mois, de minuit et jusqu'à trois horaires de votre choix, dont deux avec leur propre ville |
 | ⑧ | **Opening range and initial balance** | Un opening range et deux initial balances — la première heure de Francfort et celle de New York — chacun avec son interrupteur : boîte du range, lignes prolongées avec étiquettes, médiane, projections, taille du range par rapport à sa moyenne, remplissage entre le haut et le bas et marqueurs de cassure en option ; les jours passés peuvent être masqués |
 | ⑨ | **Time tools** | Séparateurs de jours et étiquettes des jours de la semaine |

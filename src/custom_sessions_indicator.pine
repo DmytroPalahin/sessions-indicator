@@ -70,6 +70,7 @@ const string TT_KZ_CLOCK = "The city whose local time the killzone windows below
 const string TT_UNIT     = "Unit of every range shown in labels and in the dashboard. 'Auto' uses pips on forex and price elsewhere."
 const string TT_LEVELS   = "When a session ends, its high and low stay on the chart as lines until price trades through them."
 const string TT_LV_MAX   = "The oldest level is removed when this number is exceeded."
+const string TT_PD_CLOSE = "The price at which the previous day closed, labelled PDC. On futures it is the settlement price of the exchange, on every other symbol the close of the daily bar."
 const string TT_HISTORY  = "Keeps the lines of past days, weeks and months instead of showing only the current ones."
 const string TT_CUSTOM_O = "Opening price at this time of day on the clock below: the open of the bar that starts then. On a chart above 1 minute it is read from the 1-minute bars, so a chart with no bar at that time shows the same price."
 const string TT_O_CLOCK  = "The city whose local time 'Midnight open' and 'Custom open' use. 'My time' is your own timezone, set in ① General. The two rows below have a city of their own."
@@ -413,6 +414,10 @@ bool i_ibFill = input.bool(false, "IB fill", inline = "ibf", group = G_OR)
 int  i_ibFade = input.int(90, "", minval = 0, maxval = 100, inline = "ibf", group = G_OR, tooltip = TT_FILL, display = display.none)
 bool i_rgKeep = input.bool(true, "Keep past ranges", tooltip = TT_RG_KEEP, group = G_OR)
 
+// Shown at the end of ⑥.
+bool  i_pcOn  = input.bool(false, "Previous day close", inline = "pc", group = G_PERIODS)
+color i_pcCol = input.color(#A1887F, "", inline = "pc", group = G_PERIODS, tooltip = TT_PD_CLOSE)
+
 //#endregion
 
 //#region ═════════════════════════════════════════ 4 · Environment ═══════════════════════════════════════
@@ -519,6 +524,12 @@ string FINE_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : tim
 [wStart, wOpen, pwh, pwl]      = request.security(syminfo.tickerid, "W", [time, open, high[1], low[1]], lookahead = barmerge.lookahead_on)
 [mStart, mOpen, pmh, pml]      = request.security(syminfo.tickerid, "M", [time, open, high[1], low[1]], lookahead = barmerge.lookahead_on)
 
+// The close of the previous day. On futures the daily bars are asked for with the settlement price as their close.
+float pdc = na
+if i_pcOn
+    string settled = syminfo.type == "futures" ? ticker.modify(syminfo.tickerid, settlement_as_close = settlement_as_close.on) : syminfo.tickerid
+    pdc := request.security(settled, "D", close[1], lookahead = barmerge.lookahead_on)
+
 //#endregion
 
 //#region ═════════════════════════════════════════ 5 · Types ═════════════════════════════════════════════
@@ -624,18 +635,21 @@ type Level
     line   seg
     Tag    tag
 
-// @type  A higher-timeframe period (day, week or month) with its previous high / low and its open.
+// @type  A higher-timeframe period (day, week or month) with its previous high / low / close and its open.
 type Period
     string code
     bool   showHL
     bool   showOpen
+    bool   showClose
     color  hlCol
     color  openCol
+    color  closeCol
     bool   visible   = false
     int    startTime = na
     float  openPrice = na
     float  prevHi    = na
     float  prevLo    = na
+    float  prevClose = na
     float  curHi     = na
     float  curLo     = na
     bool   hiTaken   = false
@@ -645,6 +659,7 @@ type Period
     Marker hiMk
     Marker loMk
     Marker openMk
+    Marker closeMk
 
 // @type  An opening price taken at a fixed time of day.
 type Anchor
@@ -1167,8 +1182,9 @@ updateLevels(array<Level> levels, array<string> broken) =>
 // @param pOpen   Open of the current period.
 // @param pHi     High of the previous period.
 // @param pLo     Low of the previous period.
+// @param pClose  Close of the previous period, na when it is not shown.
 // @param visible False on chart timeframes that are not lower than the period.
-method feed(Period this, int pStart, float pOpen, float pHi, float pLo, bool visible) =>
+method feed(Period this, int pStart, float pOpen, float pHi, float pLo, float pClose, bool visible) =>
     this.visible := visible
     bool rolled = not na(pStart) and (na(this.startTime) or pStart != this.startTime)
     if rolled
@@ -1179,6 +1195,8 @@ method feed(Period this, int pStart, float pOpen, float pHi, float pLo, bool vis
                 line.new(this.startTime, this.prevLo, time, this.prevLo, xloc = xloc.bar_time, color = color.new(this.hlCol, 45), style = LV_STYLE, width = i_lvWidth)
             if this.showOpen and not na(this.openPrice)
                 line.new(this.startTime, this.openPrice, time, this.openPrice, xloc = xloc.bar_time, color = color.new(this.openCol, 45), style = LV_STYLE, width = i_lvWidth)
+            if this.showClose and not na(this.prevClose)
+                line.new(this.startTime, this.prevClose, time, this.prevClose, xloc = xloc.bar_time, color = color.new(this.closeCol, 45), style = LV_STYLE, width = i_lvWidth)
         this.startTime := pStart
         this.openPrice := pOpen
         this.prevHi    := pHi
@@ -1190,6 +1208,8 @@ method feed(Period this, int pStart, float pOpen, float pHi, float pLo, bool vis
     else
         this.curHi := na(this.curHi) ? high : math.max(this.curHi, high)
         this.curLo := na(this.curLo) ? low : math.min(this.curLo, low)
+    // Taken on every bar: an exchange can publish a settlement after the next day has begun.
+    this.prevClose := pClose
     this.hiBreak := not this.hiTaken and not na(this.prevHi) and high > this.prevHi
     this.loBreak := not this.loTaken and not na(this.prevLo) and low < this.prevLo
     if this.hiBreak
@@ -1202,9 +1222,11 @@ method feed(Period this, int pStart, float pOpen, float pHi, float pLo, bool vis
 method redraw(Period this) =>
     bool hl = this.visible and this.showHL
     bool op = this.visible and this.showOpen
+    bool cl = this.visible and this.showClose
     this.hiMk.place(this.startTime, rightEdge, hl ? this.prevHi : na, "P" + this.code + "H", this.hlCol, false)
     this.loMk.place(this.startTime, rightEdge, hl ? this.prevLo : na, "P" + this.code + "L", this.hlCol, true)
     this.openMk.place(this.startTime, rightEdge, op ? this.openPrice : na, this.code + " Open", this.openCol, false)
+    this.closeMk.place(this.startTime, rightEdge, cl ? this.prevClose : na, "P" + this.code + "C", this.closeCol, false)
     true
 
 // ── Anchor ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -1490,9 +1512,9 @@ newTracker() =>
 newZone(bool enabled, string title, string sess, string tz, color col) =>
     Zone.new(enabled, title, sess, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, newTracker())
 
-// @function A period with its three markers ready.
-newPeriod(string code, bool showHL, bool showOpen, color hlCol, color openCol) =>
-    Period.new(code, showHL, showOpen, hlCol, openCol, hiMk = Marker.new(), loMk = Marker.new(), openMk = Marker.new())
+// @function A period with its four markers ready. Only the day has a close to show.
+newPeriod(string code, bool showHL, bool showOpen, color hlCol, color openCol, bool showClose = false, color closeCol = na) =>
+    Period.new(code, showHL, showOpen, showClose, hlCol, openCol, closeCol, hiMk = Marker.new(), loMk = Marker.new(), openMk = Marker.new(), closeMk = Marker.new())
 
 // @function An opening price at a time of day, with its marker ready. A daily, weekly or monthly bar has no time of
 //           day, so it is followed on intraday charts only.
@@ -1530,7 +1552,7 @@ if barstate.isfirst
 var ZoneView sessionView  = ZoneView.new(i_sStyle, i_sFill, i_sBand, i_sBorder, i_sWidth, strokeOf(i_sStroke), i_sCaption, i_sAlign, i_sOpen, i_sMid, false)
 var ZoneView killzoneView = ZoneView.new(i_kzOn ? i_kStyle : ZoneStyle.hidden, i_kFill, i_kBand, 55, 1, line.style_dotted, i_kzOn ? i_kCaption : Caption.hidden, i_kAlign, false, false, true)
 
-var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol)
+var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol, i_pcOn, i_pcCol)
 var Period weekPeriod  = newPeriod("W", i_pwOn, i_woOn, i_pwCol, i_woCol)
 var Period monthPeriod = newPeriod("M", i_pmOn, i_moOn, i_pmCol, i_moCol)
 
@@ -1575,12 +1597,12 @@ updateLevels(levels, brokenLevels)
 // 3. Previous day / week / month and the opening prices. A period or an opening price is followed only when
 //    something needs it: its lines, its alert, or the Day row of the dashboard. A consumer added later has to be
 //    added to these conditions too.
-if i_pdOn or i_doOn or i_alDay or (i_dashOn and i_dashDay)
-    dayPeriod.feed(dStart, dOpen, pdh, pdl, tfSec < timeframe.in_seconds("D"))
+if i_pdOn or i_doOn or i_pcOn or i_alDay or (i_dashOn and i_dashDay)
+    dayPeriod.feed(dStart, dOpen, pdh, pdl, pdc, tfSec < timeframe.in_seconds("D"))
 if i_pwOn or i_woOn or i_alWeek
-    weekPeriod.feed(wStart, wOpen, pwh, pwl, tfSec < timeframe.in_seconds("W"))
+    weekPeriod.feed(wStart, wOpen, pwh, pwl, na, tfSec < timeframe.in_seconds("W"))
 if i_pmOn or i_moOn or i_alMonth
-    monthPeriod.feed(mStart, mOpen, pmh, pml, tfSec < timeframe.in_seconds("M"))
+    monthPeriod.feed(mStart, mOpen, pmh, pml, na, tfSec < timeframe.in_seconds("M"))
 followOpen(midnightOpen, 0, 0, OPEN_TZ)
 followOpen(customOpen, i_coHour, i_coMin, OPEN_TZ)
 followOpen(customOpen2, i_co2Hour, i_co2Min, CO2_TZ)
@@ -1617,7 +1639,7 @@ if (i_ibOn or i_alIb) and i_ib2On and intradayOk
 
 // 5. The labels of all levels, after every module has put its lines in place.
 if barstate.islast and i_tags
-    array<Marker> markers = array.from(dayPeriod.hiMk, dayPeriod.loMk, dayPeriod.openMk, weekPeriod.hiMk, weekPeriod.loMk, weekPeriod.openMk, monthPeriod.hiMk, monthPeriod.loMk, monthPeriod.openMk, midnightOpen.mk, customOpen.mk, customOpen2.mk, customOpen3.mk)
+    array<Marker> markers = array.from(dayPeriod.hiMk, dayPeriod.loMk, dayPeriod.openMk, dayPeriod.closeMk, weekPeriod.hiMk, weekPeriod.loMk, weekPeriod.openMk, monthPeriod.hiMk, monthPeriod.loMk, monthPeriod.openMk, midnightOpen.mk, customOpen.mk, customOpen2.mk, customOpen3.mk)
     array<Tag>    tags    = array.new<Tag>()
     for lv in levels
         if lv.live and not na(lv.tag)

@@ -49,6 +49,9 @@ flowchart TD
     F --> J{last bar?}
     G --> J
     J -- yes --> K[Period.redraw / Anchor.refresh<br/>redraw current levels]
+    K --> P[placeLabels<br/>one place for the labels of all levels]
+    E --> P
+    H --> P
     B --> L[Plots]
     C --> L
     B --> M[Dashboard]
@@ -68,6 +71,7 @@ flowchart TD
 | `Tracker` | State machine of one recurring time window: active / started / ended, open, high, low, the times of the extremes, the last completed window and a buffer of past ranges. | never |
 | `ZoneView` | How a family of zones looks: style, transparencies, border, caption. One instance for sessions, one for killzones. | — |
 | `Zone` | One slot of the settings panel: its configuration, the timezone its hours are written in, its `Tracker` and the drawings of the running window. | yes |
+| `Tag` | The label of a level line: its name, its price, the side of the line it belongs to, and what it prints on this bar. | yes |
 | `Level` | A session high or low waiting to be broken. | yes |
 | `Marker` | A horizontal segment with a tag at its right end. | yes |
 | `Period` | Day, week or month: previous high and low, open, running range, break flags, three `Marker`s. | through `Marker`; the frozen lines of past periods itself |
@@ -103,15 +107,9 @@ window, the name, the colour, the projections and the switches are fields, fille
 differ only in the values they were built with. A third initial balance would be one row of inputs and one more
 object in the family.
 
-Each range is handed the whole family when it runs. A line drawn at a price where another range has a line takes
-that label over and prints both names, `ORH · NY IBH`: the high of the first half hour is often the high of the
-first hour, and two labels at one point would be printed over each other. Lines closer than `NEAR_SHARE` of a
-range are treated the same way when their text is on the same side, and with prices in the labels each name then
-keeps its own. Only a range whose lines are still extending can hand a label over: one that has stopped keeps its
-labels where its lines ended, so the level of yesterday is never renamed by a line of today.
-
 The size label of a range sits over the middle of its box — under it for the opening range — one fact per line.
-That keeps it about as narrow as the box, and inside the box's own time no bar of the window can reach it.
+That keeps it about as narrow as the box, and inside the box's own time no bar of the window can reach it. When the
+label of a level needs that place, the size label moves away from the box ([11a](#11a-level-labels-are-placed-together)).
 
 ### 3. Live levels are redrawn, history is frozen
 
@@ -239,6 +237,30 @@ to it: with TradingView's default margin the price scale cut `London High` after
 label is therefore anchored at the end of the line and grows to the left — over the line, or under it for a low,
 which is the side price is not on while the level is unbroken. `levelTagStyle` picks the label style; the old
 placement stays available as `After the line`.
+
+### 11a. Level labels are placed together
+
+Session levels, previous periods, opening prices and ranges are drawn by different types, and each knows only its own
+lines. Their labels meet all the same, so no type prints its own text. Each keeps a `Tag`, and on the last bar
+`placeLabels` gets the tags of all of them and gives every one a side and a text:
+
+1. the usual side, over a high and under a low;
+2. a label that already has its place there prints both names when the two lines are close too: `Asia High · PDH`;
+3. otherwise the other side of the line, by the same two rules;
+4. with no room on either side the label stays where it belongs and overlaps.
+
+Names are joined only when the *lines* are close, not when only the texts are. Two texts can meet between two lines that
+are far apart, and a shared label at one of these lines would name a level that is not there.
+
+The size label of a range comes last. `clearSize` tries four distances from the box and takes the one where the level
+labels cover least of it. The distance is made of empty lines in the text, so it is exact at any zoom.
+
+The tags are seated from the last line drawn to the first. Of two lines at one price the last one is seen, so its label
+is the one that stays, in the colour the reader sees.
+
+A script can read neither the zoom nor the height of the chart. The height of a text in price is therefore an estimate:
+a share of the range of the last `VIEW_BARS` bars, one share for each text size. The shares were measured on a chart
+785 pixels high.
 
 ### 12. New inputs go last
 
@@ -373,8 +395,8 @@ levels fold back to their first bar.
 - On a phone-width chart the dashboard with the *Hours* column is wider than the pane, and its first column
   is cut off. Without that column, and as the hours table alone, it fits.
 - The dashboard status uses the wall clock; it does not know the exchange calendar.
-- Every level has its own label. Two levels at one price therefore print two labels over each other. Only the
-  opening range and the initial balances share a label at a shared price.
+- Two level labels can still overlap where many levels lie close together and neither side of a line is free, or on a
+  chart zoomed far in or out: how much room a text needs is an estimate ([11a](#11a-level-labels-are-placed-together)).
 - A level label ends at the end of its line, `i_offset` bars after the last bar. It is complete only when the
   right margin of the chart is at least that wide.
 - Lines keep the colours of the inputs. A thin line in a pale default colour can be faint on a white chart.

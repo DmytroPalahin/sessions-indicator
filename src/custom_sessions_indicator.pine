@@ -42,8 +42,8 @@ const int    MS_DAY    = 86400000
 const string NO_VALUE  = "—"
 // Contrast that label text must reach against the chart background (WCAG AA for normal text).
 const float  INK_CONTRAST = 4.5
-// Two lines of the opening range and the initial balance that are closer than this share of a range share one label.
-const float  NEAR_SHARE = 0.05
+// Bars that a chart of usual width shows: their high and low stand for the height of the price scale.
+const int    VIEW_BARS = 150
 
 const string G_GENERAL  = "① General"
 const string G_SESSIONS = "② Sessions"
@@ -87,6 +87,7 @@ const string TT_IB_HOURS = "How long the lines keep extending after the window c
 const string TT_IB_EXT   = "Lines above the high and below the low of the initial balance, as multiples of its size: 0.5 is half a range away, 1 a whole range. 0 turns a pair off."
 const string TT_IB_SIZE  = "Prints the name and the size of an initial balance over its box and, once its window has closed, its share of the average of the last days: NY IB, 42.0 p, 78% of avg, one under the other. ⑩ Dashboard → Average length sets how many days the average takes."
 const string TT_FILL     = "Fills the area between the high and the low line after the window has closed, for as long as the lines extend, in the colour of the range. The number is the transparency: 0 is solid, 100 is invisible."
+const string TT_RG_KEEP  = "Keeps the opening ranges and the initial balances of past days on the chart. Switched off, only the latest one of each is shown: when its window starts again, the box, the lines, the labels, the fill and the breakout markers of the window before it are removed. The dashboard, the averages and the alerts stay the same."
 const string TT_AVG      = "Number of completed sessions (and days) used for the 'Avg' column."
 const string TT_DAY_CLK  = "The city at whose midnight a new day starts for the separators and the weekday labels."
 const string TT_DASH_HRS = "Shows the hours of every session on your own clock: the timezone set in ① General → My timezone. With the dashboard off this is a small table of its own in the corner chosen above, with enabled killzones under the sessions; with the dashboard on it is the 'Hours' column."
@@ -410,6 +411,7 @@ bool i_orFill = input.bool(false, "Opening range fill", inline = "orf", group = 
 int  i_orFade = input.int(90, "", minval = 0, maxval = 100, inline = "orf", group = G_OR, tooltip = TT_FILL, display = display.none)
 bool i_ibFill = input.bool(false, "IB fill", inline = "ibf", group = G_OR)
 int  i_ibFade = input.int(90, "", minval = 0, maxval = 100, inline = "ibf", group = G_OR, tooltip = TT_FILL, display = display.none)
+bool i_rgKeep = input.bool(true, "Keep past ranges", tooltip = TT_RG_KEEP, group = G_OR)
 
 //#endregion
 
@@ -499,6 +501,8 @@ bool   intradayOk = timeframe.isintraday and tfSec <= i_maxTf * 60
 bool   inWindow   = i_lookback == 0 or time >= last_bar_time - i_lookback * MS_DAY
 int    barEnd     = nz(time_close, time + tfMs)
 int    rightEdge  = time + (i_offset + 1) * tfMs
+float  viewHi     = nz(ta.highest(high, VIEW_BARS), high)
+float  viewLo     = nz(ta.lowest(low, VIEW_BARS), low)
 int    prevTime   = time[1]
 bool   dayRolled  = (i_sepOn or i_wdOn) and not na(prevTime) and dayofmonth(time, DAY_TZ) != dayofmonth(prevTime, DAY_TZ)
 float  PIP        = syminfo.type == "forex" ? (syminfo.currency == "JPY" ? 0.01 : 0.0001) : syminfo.mintick
@@ -519,12 +523,29 @@ string FINE_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : tim
 
 //#region ═════════════════════════════════════════ 5 · Types ═════════════════════════════════════════════
 
+// @type  The label of a level, at the right end of its line.
+// @field lb      The label.
+// @field name    Name of the level, without a price.
+// @field price   Price of the level.
+// @field below   The text belongs under the line instead of over it.
+// @field under   The text is under the line on this bar: a label moves to the other side when its own is taken.
+// @field caption The text of the label on this bar. Empty when another label prints its name.
+// @field quoted  Price of the first name in that text.
+type Tag
+    label  lb
+    string name
+    float  price
+    bool   below
+    bool   under
+    string caption
+    float  quoted
+
 // @type  A horizontal segment with an optional text tag at its right end.
 // @field seg The line.
-// @field tag The label at the right end of the line.
+// @field tag The label at the right end of the line, na when level labels are off.
 type Marker
-    line  seg
-    label tag
+    line seg
+    Tag  tag
 
 // @type  State machine of one recurring time window. It never draws.
 // @field active     The current bar is inside the window.
@@ -601,7 +622,7 @@ type Level
     int    born
     bool   live = true
     line   seg
-    label  tag
+    Tag    tag
 
 // @type  A higher-timeframe period (day, week or month) with its previous high / low and its open.
 type Period
@@ -636,7 +657,6 @@ type Anchor
 
 // @type  A range measured in a window at the start of a session - the opening range or an initial balance - with
 //        the lines extended from it and its breakout state.
-// @field id       Number of the range in its family, which tells it from the others.
 // @field title    Name in the dashboard.
 // @field code     Name at the start of its labels on the chart.
 // @field tz       Timezone the window is written in.
@@ -649,7 +669,8 @@ type Anchor
 // @field signals  Marks the first close outside the range, once per side.
 // @field sized    Prints the size of the range at its box.
 // @field capBelow Puts the size label under the box instead of over it.
-// @field slim     A finished day keeps its box, its high and its low; the other lines are removed.
+// @field slim     A finished day keeps its box, its high and its low; the other lines are removed. Without *Keep past
+//                 ranges* a finished day keeps nothing.
 // @field tint     Colour of the area between the lines of the high and the low, na when it is not filled.
 // @field trk      The window.
 // @field stop     Moment at which the lines of the latest window stop extending.
@@ -663,10 +684,8 @@ type Anchor
 // @field cap      The size label of that box.
 // @field rails    The extended lines: the high, the low, then the midline and the projections.
 // @field tags     The labels of the lines, in the same order. Empty when level labels are off.
-// @field names    The texts of those labels without a price. An empty text marks a label handed to another range.
-// @field spots    The styles of those labels: the side of the line the text is on.
+// @field marks    The breakout markers of the latest window.
 type OpeningRange
-    int           id
     string        title
     string        code
     string        tz
@@ -692,9 +711,8 @@ type OpeningRange
     box           frame
     label         cap
     array<line>   rails
-    array<label>  tags
-    array<string> names
-    array<string> spots
+    array<Tag>    tags
+    array<label>  marks
 
 //#endregion
 
@@ -775,6 +793,19 @@ fmtDuration(int ms) =>
     int minutes  = totalMin % 60
     hours > 0 ? str.tostring(hours) + "h " + str.tostring(minutes, "00") + "m" : str.tostring(minutes) + "m"
 
+// @function Size of label text as a share of the price scale. A script knows prices and no pixels, so this is an
+//           estimate for a chart of usual height, about 700 pixels, on which bars and levels fill the price scale.
+textShare(TextSize s) =>
+    switch s
+        TextSize.tiny  => 0.014
+        TextSize.small => 0.017
+        TextSize.large => 0.031
+        => 0.021
+
+// @function Room a text takes on the time axis. At the usual zoom a small character is a little wider than a bar.
+textWidth(string txt) =>
+    int(str.length(txt) * 1.25 * tfMs * textShare(i_textSize) / textShare(TextSize.small))
+
 // @function Reads "HHMM" at a position of a session string and returns minutes since midnight.
 clockMinutes(string sess, int pos) =>
     float hh = str.tonumber(str.substring(sess, pos, pos + 2))
@@ -849,20 +880,107 @@ joinName(string list, string name) =>
 
 //#region ═════════════════════════════════════════ 7 · Engine ════════════════════════════════════════════
 
+// ── Tag ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+// @function Text of a level label: the name and, when the user wants it, the price.
+tagText(string name, float price) =>
+    i_tagPrice ? name + "  " + str.tostring(price, format.mintick) : name
+
+// @function Prints the label of a level at the right end of its line. With level labels off there is none.
+// @param x     Time of the right end of the line.
+// @param col   Colour of the line. The text gets a readable shade of it.
+// @param below True puts the text under the line. Ignored when the text follows the line.
+newTag(int x, float price, string name, color col, bool below) =>
+    Tag result = na
+    if i_tags
+        label lb = label.new(x, price, tagText(name, price), xloc = xloc.bar_time, style = levelTagStyle(below), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
+        bool  side = below and i_tagSpot != TagSpot.after
+        result := Tag.new(lb, name, price, side, side, name, price)
+    result
+
+// @function Moves the label with the end of its line.
+method follow(Tag this, int x) =>
+    if not na(this)
+        this.lb.set_x(x)
+    true
+
+// @function Removes the label from the chart.
+method erase(Tag this) =>
+    if not na(this)
+        this.lb.delete()
+    true
+
+// @function Price at the middle of the text of a label. TradingView prints the text a little away from its line.
+// @param font Size of the text, as a price distance.
+method middle(Tag this, float font) =>
+    this.price + (this.under ? -1.4 : 1.4) * font
+
+// @function Finds room for a label among the labels that have their place. When its text would be printed over the text
+//           of a level at nearly the same price, that label prints both names.
+// @returns  False when the text would be printed over the text of a level farther away.
+method seat(Tag this, array<Tag> seated, float font) =>
+    float room = 1.2 * font
+    Tag   host = na
+    bool  free = true
+    for other in seated
+        // A text ends where its line ends. Lines that end farther apart than a text is long leave room for both.
+        int width = math.max(textWidth(this.caption), textWidth(other.caption))
+        if math.abs(this.lb.get_x() - other.lb.get_x()) < width and math.abs(this.middle(font) - other.middle(font)) <= room
+            free := false
+            if na(host) and math.abs(this.price - other.price) <= room
+                host := other
+    if not na(host)
+        // Names at one price are followed by that price once.
+        host.caption := (this.price == host.quoted ? this.name : this.caption) + " · " + host.caption
+        host.quoted  := this.price
+        this.caption := ""
+    else if free
+        seated.push(this)
+    free or not na(host)
+
+// @function Gives every level label its place and its text for this bar, so that no two texts are printed over each
+//           other.
+// @param tags The labels in the order in which their lines were drawn. They take their places from the last one to the
+//             first: of two lines at one price the last one is seen, so its label prints the names of both.
+// @returns  Size of the text, as a price distance.
+placeLabels(array<Tag> tags) =>
+    float top    = viewHi
+    float bottom = viewLo
+    for t in tags
+        // The price scale also has room for the levels that reach past the last bar.
+        if t.lb.get_x() > time
+            top    := math.max(top, t.price)
+            bottom := math.min(bottom, t.price)
+    float font = (top - bottom) * textShare(i_textSize)
+    array<Tag> seated = array.new<Tag>()
+    tags.reverse()
+    for t in tags
+        t.under   := t.below
+        t.caption := tagText(t.name, t.price)
+        t.quoted  := t.price
+        if not t.seat(seated, font)
+            t.under := not t.below
+            if not t.seat(seated, font)
+                // There is no room on either side: the label stays where it belongs.
+                t.under := t.below
+                seated.push(t)
+    for t in tags
+        t.lb.set_style(levelTagStyle(t.under))
+        t.lb.set_text(t.caption)
+    font
+
 // ── Marker ───────────────────────────────────────────────────────────────────────────────────────────────
 
 // @function Redraws the marker from scratch. A marker with no price is erased.
 // @param below True puts the label under the line instead of over it.
 method place(Marker this, int x1, int x2, float y, string txt, color col, bool below) =>
     this.seg.delete()
-    this.tag.delete()
+    this.tag.erase()
     this.seg := na
     this.tag := na
     if not na(y) and not na(x1) and not tooFar(y)
         this.seg := line.new(x1, y, x2, y, xloc = xloc.bar_time, color = col, style = LV_STYLE, width = i_lvWidth)
-        if i_tags
-            string caption = i_tagPrice ? txt + "  " + str.tostring(y, format.mintick) : txt
-            this.tag := label.new(x2, y, caption, xloc = xloc.bar_time, style = levelTagStyle(below), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
+        this.tag := newTag(x2, y, txt, col, below)
     true
 
 // ── Tracker ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -1005,14 +1123,12 @@ addLevel(array<Level> levels, float price, int fromTime, bool isHigh, string tit
     Level lv = Level.new(price, isHigh, title, col, fromTime)
     if i_lvOn
         lv.seg := line.new(fromTime, price, barEnd, price, xloc = xloc.bar_time, color = col, style = LV_STYLE, width = i_lvWidth)
-        if i_tags
-            string caption = i_tagPrice ? title + "  " + str.tostring(price, format.mintick) : title
-            lv.tag := label.new(barEnd, price, caption, xloc = xloc.bar_time, style = levelTagStyle(not isHigh), color = color(na), textcolor = inkOf(col), size = TEXT_SIZE)
+        lv.tag := newTag(barEnd, price, title, col, not isHigh)
     levels.push(lv)
     if levels.size() > i_lvMax
         Level oldest = levels.shift()
         oldest.seg.delete()
-        oldest.tag.delete()
+        oldest.tag.erase()
     true
 
 // @function Checks every live level against the current bar and retires the ones price has traded through.
@@ -1029,7 +1145,7 @@ updateLevels(array<Level> levels, array<string> broken) =>
                     // Only the realtime bar can send an alert, so the text is not built for history.
                     if barstate.isrealtime
                         broken.push(lv.title + " broken: " + str.tostring(lv.price, format.mintick))
-                    lv.tag.delete()
+                    lv.tag.erase()
                     if i_lvMode == Broken.erased
                         lv.seg.delete()
                         levels.remove(i)
@@ -1041,7 +1157,7 @@ updateLevels(array<Level> levels, array<string> broken) =>
                     // A level that is far from price is folded back to its first bar, so it cannot stretch the price scale.
                     int reach = tooFar(lv.price) ? lv.born : rightEdge
                     lv.seg.set_x2(reach)
-                    lv.tag.set_x(reach)
+                    lv.tag.follow(reach)
     true
 
 // ── Period ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -1146,6 +1262,36 @@ method sizeText(OpeningRange this, float hi, float lo, bool closed) =>
 method sizeX(OpeningRange this) =>
     math.round((this.trk.startTime + this.trk.endTime) / 2.0)
 
+// @function Keeps the size label clear of the labels of the levels: it moves away from its box by up to three lines, to
+//           the place where they cover least of it.
+// @param tags The labels of all levels, after they got their places.
+// @param font Size of the text, as a price distance.
+method clearSize(OpeningRange this, array<Tag> tags, float font) =>
+    if not na(this.cap)
+        Tracker t    = this.trk
+        float   hi   = t.active ? t.hi : t.lastHi
+        float   lo   = t.active ? t.lo : t.lastLo
+        int     half = int(textWidth("100% of avg") / 2)
+        int     best = na
+        int     gap  = 0
+        for tries = 0 to 3
+            int covered = 0
+            for tg in tags
+                int   width = textWidth(tg.caption)
+                int   left  = tg.lb.get_x() - (i_tagSpot == TagSpot.after ? 0 : width)
+                int   both  = math.min(left + width, this.sizeX() + half) - math.max(left, this.sizeX() - half)
+                float away  = (this.capBelow ? lo - tg.middle(font) : tg.middle(font) - hi) / font
+                // The three lines of the size label are 1.6, 2.8 and 4 text heights away from the box.
+                if tg.caption != "" and both > 0 and away > 0.5 + 1.2 * tries and away < 5.1 + 1.2 * tries
+                    covered += both
+            if na(best) or covered < best
+                best := covered
+                gap  := tries
+        string pad = str.repeat("\n", gap)
+        string txt = this.sizeText(hi, lo, not t.active)
+        this.cap.set_text(this.capBelow ? pad + txt : txt + pad)
+    true
+
 // @function Breakout state of the latest window, as the dashboard prints it.
 method stateText(OpeningRange this) =>
     this.upDone and this.dnDone ? "Broken both ways" : this.upDone ? "Broken up" : this.dnDone ? "Broken down" : "Inside"
@@ -1153,56 +1299,35 @@ method stateText(OpeningRange this) =>
 // @function Adds one extended line of a range and, with level labels on, its label.
 // @param txt   Text of the label, without the price.
 // @param below True puts the label under the line.
-// @param peers Every range of the family. A line of another range that is still extending, at the same price or
-//              within NEAR_SHARE of a range from it, hands its label over when the text is on the same side: the
-//              names share one label instead of being printed over each other. A range that has stopped extending
-//              keeps its labels where its lines ended, away from the new ones.
-method rail(OpeningRange this, float price, string style, string txt, bool below, array<OpeningRange> peers) =>
+method rail(OpeningRange this, float price, string style, string txt, bool below) =>
     this.rails.push(line.new(this.trk.lastEnd, price, barEnd, price, xloc = xloc.bar_time, color = this.col, style = style, width = 1))
-    if i_tags
-        string spot    = levelTagStyle(below)
-        float  slack   = (this.trk.lastHi - this.trk.lastLo) * NEAR_SHARE
-        string caption = i_tagPrice ? txt + "  " + str.tostring(price, format.mintick) : txt
-        for peer in peers
-            if peer.id != this.id and peer.armed and peer.tags.size() > 0
-                for [i, ln] in peer.rails
-                    float  other = ln.get_y1()
-                    string twin  = peer.names.get(i)
-                    if twin != "" and peer.spots.get(i) == spot and math.abs(other - price) <= slack
-                        // A name at the same price joins the label as it is; a name at another price brings its price.
-                        if i_tagPrice and other != price
-                            twin += "  " + str.tostring(other, format.mintick)
-                        caption := twin + " · " + caption
-                        peer.names.set(i, "")
-                        peer.tags.get(i).set_text("")
-        this.names.push(txt)
-        this.spots.push(spot)
-        this.tags.push(label.new(barEnd, price, caption, xloc = xloc.bar_time, style = spot, color = color(na), textcolor = inkOf(this.col), size = TEXT_SIZE))
+    Tag tag = newTag(barEnd, price, txt, this.col, below)
+    if not na(tag)
+        this.tags.push(tag)
     true
 
 // @function Begins the lines of a window that is over. From here on they extend and a breakout is looked for.
 // @param closed  Moment the window closed.
 // @param visible False follows the range without drawing it.
-// @param peers   Every range of the family (see rail).
-method release(OpeningRange this, int closed, bool visible, array<OpeningRange> peers) =>
+method release(OpeningRange this, int closed, bool visible) =>
     Tracker t = this.trk
     this.armed := this.hours > 0
     this.stop  := closed + int(this.hours * MS_HOUR)
     if visible
         float span  = t.lastHi - t.lastLo
         int   first = this.rails.size()
-        this.rail(t.lastHi, line.style_solid, this.code + "H", false, peers)
-        this.rail(t.lastLo, line.style_solid, this.code + "L", true, peers)
+        this.rail(t.lastHi, line.style_solid, this.code + "H", false)
+        this.rail(t.lastLo, line.style_solid, this.code + "L", true)
         // A fill belongs to its two lines: it extends with them and is removed with them.
         if not na(this.tint)
             linefill.new(this.rails.get(first), this.rails.get(first + 1), this.tint)
         if this.showMid
-            this.rail((t.lastHi + t.lastLo) / 2, line.style_dashed, this.code + " 50%", false, peers)
+            this.rail((t.lastHi + t.lastLo) / 2, line.style_dashed, this.code + " 50%", false)
         for k in this.steps
             if k > 0
                 string txt = this.code + " ×" + str.tostring(k)
-                this.rail(t.lastHi + span * k, line.style_dotted, txt, false, peers)
-                this.rail(t.lastLo - span * k, line.style_dotted, txt, true, peers)
+                this.rail(t.lastHi + span * k, line.style_dotted, txt, false)
+                this.rail(t.lastLo - span * k, line.style_dotted, txt, true)
     true
 
 // @function Advances a range by one bar: measures the window, extends its lines and detects the breakout.
@@ -1213,30 +1338,34 @@ method release(OpeningRange this, int closed, bool visible, array<OpeningRange> 
 // @param closed  Moment the window closed, when that happened inside this bar. Otherwise na: a window whose last
 //                bar ends with it is over when the next bar opens.
 // @param visible False on bars older than the history window: the range is followed but not drawn.
-// @param peers   Every range of the family (see rail).
-method run(OpeningRange this, bool inside, int key, float hi, float lo, int closed, bool visible, array<OpeningRange> peers) =>
+method run(OpeningRange this, bool inside, int key, float hi, float lo, int closed, bool visible) =>
     Tracker t = this.trk
     t.advance(inside, key, hi, lo)
     this.upNow := false
     this.dnNow := false
-    // The size label of a window that has just closed gets its final text before a new window can take the field.
-    if t.ended and not na(this.cap)
+    // The size label of a window that is over gets its final text before a new window takes the field.
+    if (t.ended or t.started) and not na(this.cap)
         this.cap.set_text(this.sizeText(t.lastHi, t.lastLo, true))
     if t.started
         this.armed  := false
         this.upDone := false
         this.dnDone := false
         // The drawings of the previous window stay on the chart, without the labels of its lines and, for a slim
-        // range, without its midline and its projections.
+        // range, without its midline and its projections. A fill is removed with its lines.
         for tg in this.tags
-            tg.delete()
-        if this.slim and this.rails.size() > 2
-            for i = 2 to this.rails.size() - 1
-                this.rails.get(i).delete()
+            tg.erase()
+        int kept = not i_rgKeep ? 0 : this.slim ? 2 : this.rails.size()
+        for [i, ln] in this.rails
+            if i >= kept
+                ln.delete()
+        if not i_rgKeep
+            this.frame.delete()
+            this.cap.delete()
+            for mk in this.marks
+                mk.delete()
         this.tags.clear()
-        this.names.clear()
-        this.spots.clear()
         this.rails.clear()
+        this.marks.clear()
         this.frame := na
         this.cap   := na
         if visible
@@ -1251,13 +1380,13 @@ method run(OpeningRange this, bool inside, int key, float hi, float lo, int clos
             this.cap.set_xy(this.sizeX(), this.capBelow ? t.lo : t.hi)
             this.cap.set_text(this.sizeText(t.hi, t.lo, false))
     if t.ended
-        this.release(t.lastEnd, visible, peers)
+        this.release(t.lastEnd, visible)
     if not na(closed)
         t.settle()
         t.active := false
         if not na(this.cap)
             this.cap.set_text(this.sizeText(t.lastHi, t.lastLo, true))
-        this.release(closed, visible, peers)
+        this.release(closed, visible)
     if this.armed
         if time >= this.stop
             this.armed := false
@@ -1268,19 +1397,19 @@ method run(OpeningRange this, bool inside, int key, float hi, float lo, int clos
             for ln in this.rails
                 ln.set_x2(reach)
             for tg in this.tags
-                tg.set_x(reach)
+                tg.follow(reach)
             // A breakout is a close outside the range, confirmed at the end of the bar.
             if barstate.isconfirmed
                 if not this.upDone and close > t.lastHi
                     this.upDone := true
                     this.upNow  := true
                     if visible and this.signals
-                        label.new(time, low, "", xloc = xloc.bar_time, yloc = yloc.belowbar, color = this.col, style = label.style_triangleup, size = size.tiny)
+                        this.marks.push(label.new(time, low, "", xloc = xloc.bar_time, yloc = yloc.belowbar, color = this.col, style = label.style_triangleup, size = size.tiny))
                 if not this.dnDone and close < t.lastLo
                     this.dnDone := true
                     this.dnNow  := true
                     if visible and this.signals
-                        label.new(time, high, "", xloc = xloc.bar_time, yloc = yloc.abovebar, color = this.col, style = label.style_triangledown, size = size.tiny)
+                        this.marks.push(label.new(time, high, "", xloc = xloc.bar_time, yloc = yloc.abovebar, color = this.col, style = label.style_triangledown, size = size.tiny))
     true
 
 // @function State of a window on the bars of a request, for a chart whose own bars do not fit it. It is written as
@@ -1320,8 +1449,7 @@ method abandon(OpeningRange this) =>
 // @param sess  The window, as a session string.
 // @param tz    Timezone the window is written in.
 // @param shown False follows the range for its alert without drawing it.
-// @param peers Every range of the family (see rail).
-runRange(OpeningRange r, string sess, string tz, bool shown, array<OpeningRange> peers) =>
+runRange(OpeningRange r, string sess, string tz, bool shown) =>
     bool  fits   = onGrid(r.startMin, r.endMin, tz)
     bool  inside = fits and not na(time(timeframe.period, sess, tz))
     int   key    = inside ? windowKey(r.startMin, r.endMin, tz) : na
@@ -1348,7 +1476,7 @@ runRange(OpeningRange r, string sess, string tz, bool shown, array<OpeningRange>
             hi     := top
             lo     := bottom
             closed := running ? na : last
-    r.run(inside, key, hi, lo, closed, shown and inWindow, peers)
+    r.run(inside, key, hi, lo, closed, shown and inWindow)
 
 //#endregion
 
@@ -1374,12 +1502,11 @@ newAnchor(bool shown, int hh, int mm, string city, color col) =>
     Anchor.new(title, col, shown and timeframe.isintraday, mk = Marker.new())
 
 // @function A range built from its inputs, with its buffers ready.
-// @param id       Number of the range in its family.
 // @param capBelow True puts the size label under the box.
 // @param slim     True removes the midline and the projections of a day when the next one starts.
 // @param tint     Colour between the lines of the high and the low, na for none.
-newRange(int id, string title, string code, string sess, string tz, color col, float hours, bool showMid, array<float> steps, bool signals, bool sized, bool capBelow, bool slim, color tint) =>
-    OpeningRange.new(id, title, code, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, tint, newTracker(), rails = array.new<line>(), tags = array.new<label>(), names = array.new<string>(), spots = array.new<string>())
+newRange(string title, string code, string sess, string tz, color col, float hours, bool showMid, array<float> steps, bool signals, bool sized, bool capBelow, bool slim, color tint) =>
+    OpeningRange.new(title, code, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, hours, showMid, steps, signals, sized, capBelow, slim, tint, newTracker(), rails = array.new<line>(), tags = array.new<Tag>(), marks = array.new<label>())
 
 var array<Zone>  sessions  = array.new<Zone>()
 var array<Zone>  killzones = array.new<Zone>()
@@ -1412,10 +1539,9 @@ var Anchor customOpen   = newAnchor(i_coOn, i_coHour, i_coMin, "", i_coCol)
 var Anchor customOpen2  = newAnchor(i_co2On, i_co2Hour, i_co2Min, str.tostring(i_co2Clock), i_co2Col)
 var Anchor customOpen3  = newAnchor(i_co3On, i_co3Hour, i_co3Min, str.tostring(i_co3Clock), i_co3Col)
 
-var OpeningRange openingRange = newRange(0, "Opening range", "OR", i_orTime, OR_TZ, i_orCol, i_orHours, i_orMid, array.from(i_orProj1, i_orProj2), i_orSignals, i_orSize, true, false, i_orFill ? color.new(i_orCol, i_orFade) : na)
-var OpeningRange balance1     = newRange(1, i_ib1Name, i_ib1Name, i_ib1Time, IB1_TZ, i_ib1Col, i_ib1Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true, i_ibFill ? color.new(i_ib1Col, i_ibFade) : na)
-var OpeningRange balance2     = newRange(2, i_ib2Name, i_ib2Name, i_ib2Time, IB2_TZ, i_ib2Col, i_ib2Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true, i_ibFill ? color.new(i_ib2Col, i_ibFade) : na)
-// The family is handed to each of its members, so that lines of two ranges at one price can share a label.
+var OpeningRange openingRange = newRange("Opening range", "OR", i_orTime, OR_TZ, i_orCol, i_orHours, i_orMid, array.from(i_orProj1, i_orProj2), i_orSignals, i_orSize, true, false, i_orFill ? color.new(i_orCol, i_orFade) : na)
+var OpeningRange balance1     = newRange(i_ib1Name, i_ib1Name, i_ib1Time, IB1_TZ, i_ib1Col, i_ib1Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true, i_ibFill ? color.new(i_ib1Col, i_ibFade) : na)
+var OpeningRange balance2     = newRange(i_ib2Name, i_ib2Name, i_ib2Time, IB2_TZ, i_ib2Col, i_ib2Hours, i_ibMid, array.from(i_ibExt1, i_ibExt2, i_ibExt3), i_ibSignals, i_ibSize, false, true, i_ibFill ? color.new(i_ib2Col, i_ibFade) : na)
 var array<OpeningRange> ranges = array.new<OpeningRange>()
 if barstate.isfirst
     ranges.push(openingRange)
@@ -1483,13 +1609,32 @@ if barstate.islast
 
 // 4. Opening range and initial balances.
 if (i_orOn or i_alOr) and intradayOk
-    runRange(openingRange, i_orTime, OR_TZ, i_orOn, ranges)
+    runRange(openingRange, i_orTime, OR_TZ, i_orOn)
 if (i_ibOn or i_alIb) and i_ib1On and intradayOk
-    runRange(balance1, i_ib1Time, IB1_TZ, i_ibOn, ranges)
+    runRange(balance1, i_ib1Time, IB1_TZ, i_ibOn)
 if (i_ibOn or i_alIb) and i_ib2On and intradayOk
-    runRange(balance2, i_ib2Time, IB2_TZ, i_ibOn, ranges)
+    runRange(balance2, i_ib2Time, IB2_TZ, i_ibOn)
 
-// 5. Time tools.
+// 5. The labels of all levels, after every module has put its lines in place.
+if barstate.islast and i_tags
+    array<Marker> markers = array.from(dayPeriod.hiMk, dayPeriod.loMk, dayPeriod.openMk, weekPeriod.hiMk, weekPeriod.loMk, weekPeriod.openMk, monthPeriod.hiMk, monthPeriod.loMk, monthPeriod.openMk, midnightOpen.mk, customOpen.mk, customOpen2.mk, customOpen3.mk)
+    array<Tag>    tags    = array.new<Tag>()
+    for lv in levels
+        if lv.live and not na(lv.tag)
+            tags.push(lv.tag)
+    for r in ranges
+        // The high and the low of a range go last: they keep their labels rather than its midline and projections.
+        array<Tag> own = r.tags.copy()
+        own.reverse()
+        tags.concat(own)
+    for mk in markers
+        if not na(mk.tag)
+            tags.push(mk.tag)
+    float font = placeLabels(tags)
+    for r in ranges
+        r.clearSize(tags, font)
+
+// 6. Time tools.
 if dayRolled and inWindow and timeframe.isintraday
     if i_sepOn
         line.new(time, low, time, high + syminfo.mintick, xloc = xloc.bar_time, extend = extend.both, color = i_sepCol, style = line.style_dotted, width = 1)

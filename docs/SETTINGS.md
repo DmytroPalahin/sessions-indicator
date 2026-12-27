@@ -210,6 +210,7 @@ both. Which hour it is depends on the market, so there are two rows, and both ca
 | IB size label | on | Prints the name and the size of an initial balance over its box and, once the window has closed, its share of the average of the last days: `NY IB`, `18.6 p`, `86% of avg`, one under the other. |
 | IB breakout markers | off | A triangle on the first bar that closes outside an initial balance, once per side, while its lines extend. |
 | IB fill | off, `90` | The same fill for both initial balances, each in its own colour. |
+| Keep past ranges | on | Keeps the opening ranges and the initial balances of past days on the chart. Untick it to see only the latest one of each. |
 
 ![Two initial balances with their size labels, their lines and the labels of the lines](images/initial-balance.png)
 
@@ -232,17 +233,18 @@ shows the number.
   fill lighter.
 - **Labels.** With *⑪ Style → Level labels* on, the lines of the latest range carry their names at the right end:
   `ORH`, `ORL`, `OR 50%`, `OR ×1` and `NY IBH`, `NY IBL`, `NY IB 50%`, `NY IB ×0.5`, `NY IB ×1`. *Price in level
-  labels* adds the price. When two ranges that are both still extending share a high or a low — the high of the
-  first half hour is often the high of the first hour — the names share one label, `ORH · NY IBH`, instead of two
-  printed over each other. So do two lines closer than a twentieth of a range, `OR ×1 · NY IB ×0.5`; with the
-  price on, each name then keeps its own price.
+  labels* adds the price. Lines at almost the same price share one label, `ORH · NY IBH`: the high of the first
+  half hour is often the high of the first hour. The rule is the same for every level line of the indicator:
+  [⑪ Style](#labels-that-meet).
 - **Size label.** It sits over the middle of the box — under it for the opening range — with one fact per line, so
   it stays about as narrow as the box and the bars of the window cannot cross it.
 - **Line end.** While the lines extend they end *① General → Level labels offset, bars* to the right of the last
   bar, like every other level line, and never later than their *Extend for* time.
 - **Past days.** The opening range keeps all its lines. An initial balance keeps its box, its high and its low;
   the midline and the extensions stay for the latest day only, which keeps the chart readable and leaves room
-  within TradingView's limit of 500 lines.
+  within TradingView's limit of 500 lines. Without *Keep past ranges* a range leaves the chart when its next window
+  starts, so there is never more than one opening range and one of each initial balance. The dashboard, the
+  averages and the alerts are the same with and without it.
 - **Average.** The average behind `% of avg` and behind the dashboard is taken over the last
   *⑩ Dashboard → Average length* ranges, from the bars loaded on the chart. The share is printed from the second
   completed window on the chart.
@@ -308,6 +310,24 @@ set to Paris time, the default of ① My timezone.*
 | Hide levels farther than, × ADR (0 = never) | `0.0` | The lines of *⑥* and *⑦* that are farther from the last price than this many average daily ranges are not drawn, and the session levels of *④* fold back to the bar where they formed. Use it when a distant weekly or monthly level squeezes the candles. The lines of *⑧* and the lines kept by *Keep past periods* are not filtered. The average daily range is taken over *⑩ Dashboard → Average length* days. |
 | Level labels position | `At the line end` | `At the line end` prints the text over the right end of the line — under it for lows — inside the chart, where the price scale cannot cut it off. `After the line` prints it to the right of the line; that needs a right margin wide enough for the whole text. |
 | Label text adapts to the chart background | on | A label takes the colour of its line or zone. When this is on, a colour that would be hard to read on the chart background is darkened on a light chart and lightened on a dark one until its contrast reaches 4.5 : 1 — for the text only: captions, level labels and the session names in the dashboard. Lines and zones keep their colour. Switch it off to print text in the exact colour. |
+
+### Labels that meet
+
+Two level lines are often close together: London made the high of the previous day, or an opening price lies next to
+the low of a range. The labels then arrange themselves, on every bar:
+
+- **Almost the same price: one label with all the names**, `Asia High · PDH`. It is printed in the colour of the line
+  that lies on top. With *Price in level labels* on, names at one price are followed by that price once,
+  `ORH · NY IBH  1.09552`, and names at different prices keep their own.
+- **Close, but too far apart for one label: the other side of the line.** The label of a high moves under its line, or
+  the label of a low over it, when its usual place is taken.
+- **No room on either side:** the label stays in its usual place, and two labels can touch.
+- **The size label of a range** makes way: it moves up to three lines farther from its box, to the place where the
+  level labels cover least of it.
+
+How close is close depends on the size of the text and on the height of the chart. A script cannot read the zoom, so it
+takes the highest and the lowest price of the last 150 bars for the height of the chart. If you zoom far in or far out,
+names can share a label a little early or labels can come closer to each other.
 
 ## ⑫ Alerts
 

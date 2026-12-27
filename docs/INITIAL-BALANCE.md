@@ -74,7 +74,8 @@ Xetra opens at 09:00 and closes at 17:30 in Frankfurt.
 | Row 2, `NY IB` | untick its checkbox |
 | IB extend, hours, first number | `7.5`, so the lines run to the Xetra close at 17:30 |
 
-This window starts on the hour, so it is also drawn on a 1-hour chart.
+This window starts on the hour, so it is also drawn on a 1-hour chart. For the DAX future with the
+auctions of Xetra and the settlement see [Example 9](#example-9--a-full-day-on-the-dax-future).
 
 ## Example 4 — another first hour: London, Tokyo, crypto
 
@@ -162,6 +163,59 @@ The status has three forms:
 | Other colours | *IB colours*: the first is row 1, the second is row 2 |
 | An alert when a bar closes outside the range | Tick *⑫ Alerts → Initial balance breakout* and create an alert: [SETTINGS.md](SETTINGS.md#-alerts) |
 | An alert as soon as price touches `IBH` or `IBL` | Read the price from the label, right-click the chart at that price and choose **Add alert** |
+
+## Example 9 — a full day on the DAX future
+
+Traders of the DAX future often mark more than the first hour: the opening and the intraday auction of Xetra, the price
+at 17:30 and the settlement of the day before. All of it fits on one chart.
+
+| Input | Set it to | What it is |
+| ------- | ----------- | ------------ |
+| Show opening range | on, window `0850-0900`, clock `Frankfurt` | The opening auction of the DAX shares |
+| Show initial balance | on | |
+| Row 1, `EU IB` | `0800-0900`, `Frankfurt` | The hour before Xetra opens |
+| Row 2 | name `IDA`, `1300-1302`, `Frankfurt` | The intraday auction of the DAX shares |
+| Extend for, hours and IB extend, hours | `13`; `13` and `9` | The lines run to 22:00, the end of the evening trading |
+| Midline and IB midline | off | |
+| Projection 1 × and IB extensions × | `0` | |
+| IB size label | off | |
+| Opening range fill and IB fill | on | The levels become zones |
+| Keep past ranges | off | Only the latest day |
+| *⑦ Custom open 2* | on, `17`, `30`, `Frankfurt` | The price when Xetra stops its continuous trading |
+| *⑥ Previous day close* | on | The settlement of the day before |
+| *③ Style* | `Hidden` | No session boxes behind the zones |
+| *⑪ Level labels position* | `After the line` | The names stand to the right of the bars |
+
+![The opening auction, the hour before it, the intraday auction, the price at 17:30 and the previous close on the DAX future](images/dax-day.png)
+
+The picture is the DAX future, `EUREX:FDAX1!`, on 15 minutes, 23 December 2026, with the chart set to Paris time,
+which is the time of Frankfurt:
+
+| What | Window | High | Low | Size |
+| ------ | -------- | ------ | ----- | ------ |
+| `EU IB`, violet | 08:00 – 09:00 | 26,428 | 26,337 | 91 points |
+| `OR`, cyan | 08:50 – 09:00 | 26,428 | 26,397 | 31 points |
+| `IDA`, pink | 13:00 – 13:02 | 26,544 | 26,529 | 15 points |
+
+| Line | Price |
+| ------ | ------- |
+| `17:30 Frankfurt Open` | 26,548 |
+| `PDC` | 26,181 |
+
+How to read it:
+
+- **One high for two windows.** The high of the hour was made in its last ten minutes, so `ORH` and `EU IBH` are one line
+  with one label, and the zone of the auction is the upper third of the zone of the hour.
+- **A window of two minutes on a chart of 15.** The high and the low come from the 1-minute bars, so on 1 hour the zone
+  has the same prices. Its box is one bar wide, because a box cannot be narrower than a bar.
+- **The price at 17:30 is close to the settlement, but it is not the settlement.** The exchange settled this day at 26,544,
+  four points under the line. The official price is on the chart from the next day on, as `PDC`.
+- **`PDC` is the settlement of 22 December**, 26,181, and not the last trade of that evening, 26,293. The price stayed
+  above it all day.
+
+Deutsche Börse publishes [the schedule of the auctions](https://cashmarket.deutsche-boerse.com/cash-en/trading/Xetra/continuous-trading-with-auctions/auctionschedule).
+Two of its notes matter here: an auction ends at a random moment shortly after its time, and on the settlement days of
+Eurex the intraday auction of the DAX shares takes five minutes instead of two. On those days `1300-1305` fits better.
 
 ## When nothing is drawn
 

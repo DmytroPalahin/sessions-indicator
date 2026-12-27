@@ -117,9 +117,21 @@ Chaque image ci-dessous montre le même indicateur avec quelques cases cochées.
 <sub>⑦ <i>Day open</i>, <i>Custom open 2</i>, <i>Custom open 3</i> · ⑥ <i>Previous day close</i></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/sessions-us-index.png"><img src="docs/images/sessions-us-index.png" alt="Le Nasdaq 100 avec les sessions Asia, London, NY AM, Lunch et NY PM sur deux jours de bourse"></a>
+<b>Sessions pour les indices américains</b><br>
+<sub>② <i>Session set</i> = <code>US index</code> · ③ <i>Label</i> = <code>Name</code>, <code>Center</code> · <a href="docs/SETTINGS.md#a-ready-set-for-us-indices">les heures</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/previous-day-close.png"><img src="docs/images/previous-day-close.png" alt="Plus haut, plus bas et clôture de la veille sur le future DAX, avec les lignes des jours précédents"></a>
+<b>La veille et sa clôture</b><br>
+<sub>⑥ <i>Previous day high / low</i>, <i>Previous day close</i>, <i>Keep past periods</i> · ⑪ <i>Price in level labels</i></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD en 15 et 5 minutes et le future DAX en 15 minutes, thème de graphique clair. Cliquez sur une image pour l'ouvrir en taille réelle.</sub>
+<sub>EURUSD en 15 et 5 minutes, le future DAX et le Nasdaq 100 en 15 minutes, thème de graphique clair. Cliquez sur une image pour l'ouvrir en taille réelle.</sub>
 
 ## Démarrage rapide
 

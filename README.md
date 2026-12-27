@@ -206,8 +206,9 @@ These come from how Pine Script and TradingView work. They are listed so that no
 
 - Sessions, killzones, the opening range and the initial balance are intraday tools. They hide above the timeframe
   set in *① General*, 1 hour by default, because the bars of higher timeframes do not start where sessions start.
-  The ranges also need bars that fit their window: a chart whose bars open on the hour cannot measure
-  09:30 – 10:30, so nothing is drawn there. [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) shows every timeframe.
+  Up to that limit the levels of the ranges are exact on every timeframe; the box covers the bars that hold the window,
+  so 09:30 – 10:30 on 1 hour has a box from 09:00 to 11:00. [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) shows every
+  timeframe.
 - Levels far from price squeeze the candles, because TradingView fits every level of an indicator into the price
   scale. *⑪ Style → Hide levels farther than* removes them; so does *Scale price chart only* in the price-scale menu.
 - The dashboard clock follows the schedule, not the exchange calendar: it does not know about weekends and holidays.

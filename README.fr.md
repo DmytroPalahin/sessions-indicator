@@ -215,9 +215,9 @@ surprenne.
 
 - Les sessions, les killzones, l'opening range et l'initial balance sont des outils intrajournaliers. Ils se masquent
   au-dessus de l'unité de temps définie dans *① General*, 1 heure par défaut, car les barres des unités de temps
-  supérieures ne commencent pas là où commencent les sessions. Les ranges demandent aussi des barres qui
-  s'accordent avec leur fenêtre : un graphique dont les barres ouvrent à l'heure pile ne peut pas mesurer
-  09:30 – 10:30, et rien n'y est tracé. [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) montre chaque unité de temps.
+  supérieures ne commencent pas là où commencent les sessions. Jusqu'à cette limite, les niveaux des ranges sont exacts
+  dans toutes les unités de temps ; la boîte couvre les barres qui contiennent la fenêtre : 09:30 – 10:30 en 1 heure a
+  une boîte de 09:00 à 11:00. [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) montre chaque unité de temps.
 - Les niveaux éloignés du prix écrasent les bougies, car TradingView fait tenir tous les niveaux d'un indicateur dans
   l'échelle des prix. *⑪ Style → Hide levels farther than* les retire ; l'option *Scale price chart only* du menu de
   l'échelle des prix aussi.

@@ -4,14 +4,19 @@
 
 Check these in order.
 
-1. **Timeframe.** Sessions are hidden above *① General → Hide sessions above, minutes* (60 by default). Switch to
-   a lower timeframe. Raising the limit shows them, but above 1 hour the boxes follow the bars and not the hours:
+1. **Timeframe.** Sessions are hidden above *① General → Hide sessions above, minutes* (60 by default). When nothing
+   else is switched on, a line in the corner says up to which timeframe they are shown (after 4.7.0). Switch to a lower
+   timeframe. Raising the limit shows them, but above 1 hour the boxes follow the bars and not the hours:
    see [TIMEFRAMES.md](TIMEFRAMES.md#4-hours).
 2. **History.** Boxes, lines and labels are drawn for the last *History, days* only. Scroll to recent bars or
    raise the value. A background covers the whole loaded history.
 3. **The slot is off.** In *② Sessions* the checkbox of the row must be ticked, and *Session set* must be at `My rows`.
 4. **The market does not trade then.** A US stock chart without extended hours has no bars during the working day
    of Tokyo, so there is no Asia session to draw, and London starts only at the opening bell of the stock market.
+
+![A 4-hour chart without drawings and the line "Sessions are shown on 1 hour or lower" in its corner](images/empty-chart-note.png)
+
+*The default settings on 4 hours, EURUSD. ① Note when the timeframe hides everything switches the line off.*
 
 ## Why does every session start at 08:00 in the settings?
 

@@ -61,6 +61,7 @@ const string G_ALERTS   = "⑫ Alerts"
 const string TT_HOME     = "The timezone your own chart shows - the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in three places: the hours table (⑩ Dashboard → Hours on my clock), which shows every session on your clock; every clock set to 'My time'; and every row of ② Sessions once 'Hours are local' is unticked there. With the settings the indicator starts with, nothing on the chart depends on it: sessions are drawn in the right place whatever is chosen here."
 const string TT_LOOKBACK = "Boxes, lines and labels older than this many days are skipped. 0 draws them on the whole loaded history, where TradingView still keeps only the newest 500 of each kind. A session or killzone background has no such limit and always covers the whole loaded history."
 const string TT_MAX_TF   = "Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this many minutes, where they stop being meaningful."
+const string TT_NOTE     = "Sessions, killzones and ranges are hidden above the limit set in this group. When nothing else is switched on, the chart would stay empty without a word: this line says up to which timeframe they are shown. It is never there when the indicator draws anything. It sits in the corner set in ⑩ Dashboard → Position."
 const string TT_OFFSET   = "How far to the right of the last bar the level lines end: one bar more than this number, so 5 ends them six bars after it and 0 one bar after it. Their labels sit at that end. The lines of the opening range and of the initial balance end there too while they extend."
 const string TT_SESSION  = "Checkbox · name · hours · city. The hours are the local time of that city, not the time on your chart: London 08:00 - 16:00 is 8 to 16 o'clock in London, and it follows London's daylight saving time. Tick 'Hours on my clock' in ⑩ Dashboard to see the same session on your own clock. To type the hours as you see them on your chart, set the city to 'My time', or untick 'Hours are local' under the rows for all of them at once. Hours may cross midnight (1900-0400)."
 const string TT_S_COLS   = "Colours of the five rows above, in the same order."
@@ -426,6 +427,9 @@ color i_pcCol = input.color(#A1887F, "", inline = "pc", group = G_PERIODS, toolt
 
 // Shown at the end of ②.
 SessionSet i_sSet = input.enum(SessionSet.rows, "Session set", tooltip = TT_S_SET, group = G_SESSIONS, display = display.none)
+
+// Shown at the end of ①.
+bool i_note = input.bool(true, "Note when the timeframe hides everything", tooltip = TT_NOTE, group = G_GENERAL)
 
 //#endregion
 
@@ -1716,7 +1720,18 @@ int DASH_SHIFT = i_dashHrs ? 1 : 0
 // With the dashboard off the hours get a small table of their own.
 bool HOURS_ONLY = i_dashHrs and not i_dashOn
 
-var table dashboard = i_dashOn or HOURS_ONLY ? table.new(positionOf(i_dashPos), HOURS_ONLY ? 2 : 4 + DASH_SHIFT, 12, bgcolor = color.new(chart.bg_color, 10), frame_color = color.new(chart.fg_color, 80), frame_width = 1, border_width = 0) : na
+// Above the limit of ① the default settings draw nothing, which looks like a broken indicator. EMPTY is true when the
+// timeframe hides everything that is switched on. A module added later has to be added to one of the two lists.
+bool SESSIONS_ON = i_sSet == SessionSet.usIndex or i_s1On or i_s2On or i_s3On or i_s4On or i_s5On
+bool SESSIONS_UP = SESSIONS_ON and (i_sStyle != ZoneStyle.hidden or i_sCaption != Caption.hidden or i_sOpen or i_sMid or i_lvOn)
+bool HIDDEN_HERE = not intradayOk and (SESSIONS_UP or i_kzOn or i_orOn or i_ibOn or HOURS_ONLY)
+bool DRAWN_DAY   = tfSec < timeframe.in_seconds("D") and (i_pdOn or i_pcOn or i_doOn)
+bool DRAWN_WEEK  = tfSec < timeframe.in_seconds("W") and (i_pwOn or i_woOn)
+bool DRAWN_MONTH = tfSec < timeframe.in_seconds("M") and (i_pmOn or i_moOn)
+bool DRAWN_TIME  = timeframe.isintraday and (i_mnOn or i_coOn or i_co2On or i_co3On or i_sepOn or i_wdOn)
+bool EMPTY       = i_note and HIDDEN_HERE and not (i_dashOn or DRAWN_DAY or DRAWN_WEEK or DRAWN_MONTH or DRAWN_TIME)
+
+var table dashboard = i_dashOn or HOURS_ONLY or EMPTY ? table.new(positionOf(i_dashPos), i_dashOn ? 4 + DASH_SHIFT : 2, 12, bgcolor = color.new(chart.bg_color, 10), frame_color = color.new(chart.fg_color, 80), frame_width = 1, border_width = 0) : na
 
 // @function Writes one cell of the dashboard.
 dashCell(int column, int row, string txt, color col, string halign) =>
@@ -1750,6 +1765,19 @@ rangeRow(OpeningRange r, int row) =>
     dashCell(1 + DASH_SHIFT, row, status, forming or inPlay ? DASH_TEXT : dim, text.align_left)
     dashCell(2 + DASH_SHIFT, row, fmtSpan(span, base), DASH_TEXT, text.align_right)
     dashCell(3 + DASH_SHIFT, row, fmtSpan(t.spans.avg(), base), dim, text.align_right)
+
+// @function The timeframes on which the sessions are drawn, in words.
+limitText() =>
+    bool   whole = i_maxTf % 60 == 0
+    int    count = whole ? int(i_maxTf / 60) : i_maxTf
+    string unit  = (whole ? " hour" : " minute") + (count == 1 ? "" : "s")
+    // A daily chart is as long as the highest limit, but it is not intraday.
+    i_maxTf == 1440 ? "below 1 day" : "on " + str.tostring(count) + unit + " or lower"
+
+if EMPTY and barstate.islast
+    string what = SESSIONS_UP or HOURS_ONLY ? "Sessions" : i_kzOn ? "Killzones" : "Ranges"
+    dashCell(0, 0, what + " are shown " + limitText(), DASH_TEXT, text.align_left)
+    table.cell_set_tooltip(dashboard, 0, 0, "The limit is ① General → Hide sessions above, minutes. The switch of this note is in the same group.")
 
 if HOURS_ONLY and intradayOk and barstate.islast
     color dim = color.new(DASH_TEXT, 45)

@@ -176,6 +176,12 @@ o'clock in the row's city*. Its title is read by everyone who opens the dialog, 
 capitals and a tooltip were not. Unticked, it reads every row in *My timezone*, for those who want to type the
 hours as their chart shows them. It is declared last and joins its group at the end, so no saved setting moved.
 
+The one text the default settings can put on a chart is the note of `EMPTY`, and only where they draw nothing: above the
+timeframe limit an empty chart cannot be told from a broken script. `EMPTY` is worked out from the inputs and the
+timeframe before the first bar, not from what has been drawn, so it never flickers. That is why every module is named in
+one of two lists there, those the limit hides and those it does not, and why a new module has to be added to one of them.
+The note is a cell of the dashboard table, which is never needed at the same time.
+
 A script cannot write into its own settings, so a list that fills the rows with other hours is not possible. *Session
 set* therefore takes the place of the rows: on the first bar `sessions` is filled either from the inputs or from the
 ready set, and nothing after that line knows which one it was. The names, hours and colours of a set are fixed in the

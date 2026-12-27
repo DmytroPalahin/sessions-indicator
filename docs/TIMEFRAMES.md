@@ -112,8 +112,8 @@ of them, and a session written on the hour starts with the first bar of the day,
 *EURUSD on 4 hours, zoomed in, with ① General → Hide sessions above, minutes raised to 240. New York of Friday
 reads 26.3 pips here and 60.2 on the timeframes that fit.*
 
-With the default settings a 4-hour chart shows no sessions. The picture shows why: the limit is raised, and every
-box follows the bars. Asia runs from 11:00 to 19:00 in Tokyo, London from 10:00 to 18:00, New York from 09:00 to
+With the default settings a 4-hour chart shows no sessions, only a line in the corner that names the limit: `Sessions
+are shown on 1 hour or lower`. The picture shows why: the limit is raised, and every box follows the bars. Asia runs from 11:00 to 19:00 in Tokyo, London from 10:00 to 18:00, New York from 09:00 to
 17:00, and Frankfurt has no bar of its own. The New York box of Friday starts after the move of 08:30, so its
 range is less than half of the real one.
 

@@ -15,6 +15,11 @@ How versions are counted for an indicator:
 
 ### Added
 
+- **A note when the timeframe hides everything**, *① Note when the timeframe hides everything*. With the default settings
+  the indicator drew nothing above 1 hour and said nothing about it. A small line in the corner of the dashboard now says
+  `Sessions are shown on 1 hour or lower`, with the limit that is set. It appears only on a chart that would otherwise be
+  empty: one level, opening price, separator or the dashboard keeps it away. It is on by default; charts on which the
+  indicator draws anything look as before.
 - **A ready set of sessions for US indices**, *② Session set*. `US index` draws Asia, London, NY AM, Lunch and NY PM in
   place of the five rows, each on the clock of its own city; levels, labels, the dashboard and the alerts follow it. The
   rows keep what was typed into them and are back with `My rows`, the default, so the chart looks as before.

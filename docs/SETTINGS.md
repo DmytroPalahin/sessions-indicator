@@ -118,6 +118,31 @@ of the session: `London High`, `London Low`. Its look is set in *⑪ Style*.
 *③ Label = `Name + range` and ④ Extend session high / low until broken, EURUSD on 15 minutes. The dotted lines
 are levels that price has already traded through.*
 
+### Overnight and regular hours
+
+On US index futures and stocks many traders watch two pairs of levels: the high and the low of the night, and those of the
+regular session, 09:30 – 16:00 in New York. Two session rows and the switch above draw them:
+
+| Input | Set it to |
+| ------- | ----------- |
+| *② Session set* | `My rows` |
+| *②* Row 1 | name `Overnight`, `1800-0930`, `New York` |
+| *②* Row 4 | name `Regular`, `0930-1600`, `New York` |
+| *②* Rows 2, 3 and 5 | off |
+| *③ Label* | `Name` |
+| *④ Extend session high / low until broken* | on |
+
+![The night and the regular session of the Nasdaq 100 as two boxes, with their lows extended to the right](images/overnight-regular.png)
+
+*Nasdaq 100 on 15 minutes, 22 to 24 December 2026, the chart set to Paris time. The earlier highs were broken, so only the
+lows still extend. The low of the regular session of 22 December and that of the night after it share one label.*
+
+- **Timeframe.** 09:30 is on the half hour: use 30 minutes or lower.
+- **Extended hours.** The night needs bars. A stock chart that shows regular hours only has none, so switch on extended hours
+  in the settings of the chart. For the pre-market alone type `0400-0930`.
+- **More of the same day.** *⑦ Custom open* at `9`, `30` in `New York` adds the opening price of the regular session, and
+  `NY IB` in *⑧* its first hour.
+
 ## ⑤ Killzones
 
 The windows are written in the local time of the *Clock* above them — `New York` by default, the clock killzones
@@ -145,6 +170,35 @@ NY Lunch grey, NY PM KZ red. A row is drawn when its own checkbox and *Show kill
 | Box fill transparency | `88` | Used by the `Box` styles. |
 | Background transparency | `90` | Used by the `Background` styles. |
 | Label | `Name`, `Left` | Caption content and position. Killzone captions sit below the zone, so they do not collide with session captions above it. |
+
+### Vertical lines at chosen hours
+
+A killzone of one minute is a vertical line: with the style `Background` it shades the one bar that opens at that minute, over
+the whole height of the chart. Each of the five rows gives one line a day.
+
+| Input | Set it to |
+| ------- | ----------- |
+| Show killzones | on |
+| Clock | `New York` |
+| Row 1 | name `London`, `0300-0301` |
+| Row 2 | name `NY 08:30`, `0830-0831` |
+| Row 3 | name `NY 09:30`, `0930-0931` |
+| Row 4 | name `Close`, `1600-1601` |
+| Row 5 | off |
+| Style | `Background` |
+| Background transparency | `60` |
+
+![Four coloured vertical lines a day on the Nasdaq 100, at the open of London, at 08:30, 09:30 and 16:00 in New York](images/vertical-lines.png)
+
+*Nasdaq 100 on 15 minutes, the chart set to Paris time: 09:30 in New York is 15:30 there. The default sessions stay on
+behind the lines.*
+
+- **A bar has to open at that minute.** 09:30 is there on 30 minutes and lower, but not on a 1-hour chart whose bars open on
+  the hour. The same goes for hours in which the symbol does not trade. The line is as wide as the bar.
+- **The names.** *Label* → `Hidden` leaves only the lines.
+- **A line at midnight** needs no killzone: *⑨ Day separators* draws it.
+- All rows share one clock. 03:00 in New York is 08:00 in London for most of the year, not in the weeks when only one of the
+  two cities has changed its clock.
 
 ## ⑥ Previous day / week / month
 

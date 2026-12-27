@@ -128,6 +128,18 @@ range breakout), начальный баланс первого часа (initia
 <sub>⑥ <i>Previous day high / low</i>, <i>Previous day close</i>, <i>Keep past periods</i> · ⑪ <i>Price in level labels</i></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/overnight-regular.png"><img src="docs/images/overnight-regular.png" alt="Ночь и основная сессия Nasdaq 100 двумя боксами, их low продлены вправо"></a>
+<b>Ночь и основная сессия США</b><br>
+<sub>② <code>1800-0930</code>, <code>0930-1600</code> · ④ <i>Extend session high / low until broken</i> · <a href="docs/SETTINGS.md#overnight-and-regular-hours">все настройки</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/vertical-lines.png"><img src="docs/images/vertical-lines.png" alt="Четыре цветные вертикальные линии в день на Nasdaq 100: открытие Лондона, 08:30, 09:30 и 16:00 по Нью-Йорку"></a>
+<b>Вертикальные линии в выбранные часы</b><br>
+<sub>⑤ <i>Show killzones</i>, строка длиной в одну минуту: <code>0930-0931</code> · <a href="docs/SETTINGS.md#vertical-lines-at-chosen-hours">все настройки</a></sub>
+</td>
+</tr>
 </table>
 
 <sub>EURUSD на 15 и 5 минутах, фьючерс DAX и Nasdaq 100 на 15 минутах, светлая тема графика. Нажмите на картинку, чтобы открыть её в полном размере.</sub>

@@ -129,6 +129,18 @@ Chaque image ci-dessous montre le même indicateur avec quelques cases cochées.
 <sub>⑥ <i>Previous day high / low</i>, <i>Previous day close</i>, <i>Keep past periods</i> · ⑪ <i>Price in level labels</i></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/overnight-regular.png"><img src="docs/images/overnight-regular.png" alt="La nuit et la séance régulière du Nasdaq 100 dans deux boîtes, leurs plus bas prolongés vers la droite"></a>
+<b>La nuit et la séance régulière</b><br>
+<sub>② <code>1800-0930</code>, <code>0930-1600</code> · ④ <i>Extend session high / low until broken</i> · <a href="docs/SETTINGS.md#overnight-and-regular-hours">tous les réglages</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/vertical-lines.png"><img src="docs/images/vertical-lines.png" alt="Quatre lignes verticales colorées par jour sur le Nasdaq 100 : l'ouverture de Londres, 08:30, 09:30 et 16:00 à New York"></a>
+<b>Lignes verticales aux heures choisies</b><br>
+<sub>⑤ <i>Show killzones</i>, une ligne d'une minute : <code>0930-0931</code> · <a href="docs/SETTINGS.md#vertical-lines-at-chosen-hours">tous les réglages</a></sub>
+</td>
+</tr>
 </table>
 
 <sub>EURUSD en 15 et 5 minutes, le future DAX et le Nasdaq 100 en 15 minutes, thème de graphique clair. Cliquez sur une image pour l'ouvrir en taille réelle.</sub>

@@ -339,6 +339,17 @@ colours are not read. Choose `My rows` and the rows are back as you left them.
 Choose *② Session set → US index*. It draws Asia, London, NY AM, Lunch and NY PM, each on the clock of its own city. The
 hours are in [SETTINGS.md](SETTINGS.md#a-ready-set-for-us-indices).
 
+## How do I show the overnight high and low?
+
+Give one session row the hours `1800-0930` in New York and tick *④ Extend session high / low until broken*. A second row with
+`0930-1600` does the same for the regular session. The settings and a picture are in
+[SETTINGS.md](SETTINGS.md#overnight-and-regular-hours).
+
+## Can I draw a vertical line at a chosen time?
+
+Yes, with a killzone of one minute: `0930-0931` in the style `Background` marks the bar that opens at 09:30. The settings and a
+picture are in [SETTINGS.md](SETTINGS.md#vertical-lines-at-chosen-hours).
+
 ## Pips look wrong on my symbol
 
 `Pips` is defined for forex pairs: 0.0001, or 0.01 for JPY pairs. On other markets it falls back to the minimum tick.

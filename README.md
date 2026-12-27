@@ -127,6 +127,18 @@ Every picture below is the same indicator with a few checkboxes switched on. The
 <sub>⑥ <i>Previous day high / low</i>, <i>Previous day close</i>, <i>Keep past periods</i> · ⑪ <i>Price in level labels</i></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/overnight-regular.png"><img src="docs/images/overnight-regular.png" alt="The night and the regular session of the Nasdaq 100 as two boxes, with their lows extended to the right"></a>
+<b>Overnight and regular hours</b><br>
+<sub>② <code>1800-0930</code>, <code>0930-1600</code> · ④ <i>Extend session high / low until broken</i> · <a href="docs/SETTINGS.md#overnight-and-regular-hours">all settings</a></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/vertical-lines.png"><img src="docs/images/vertical-lines.png" alt="Four coloured vertical lines a day on the Nasdaq 100, at the open of London, at 08:30, 09:30 and 16:00 in New York"></a>
+<b>Vertical lines at chosen hours</b><br>
+<sub>⑤ <i>Show killzones</i>, a row of one minute: <code>0930-0931</code> · <a href="docs/SETTINGS.md#vertical-lines-at-chosen-hours">all settings</a></sub>
+</td>
+</tr>
 </table>
 
 <sub>EURUSD on 15 and 5 minutes, the DAX future and the Nasdaq 100 on 15 minutes, light chart theme. Click a picture to open it in full size.</sub>

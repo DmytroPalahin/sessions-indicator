@@ -124,10 +124,15 @@ NY Lunch grey, NY PM KZ red. A row is drawn when its own checkbox and *Show kill
 | Previous week high / low | off | Lines labelled `PWH` and `PWL`. |
 | Previous month high / low | off | Lines labelled `PMH` and `PML`. |
 | Keep past periods | off | Keeps the lines of earlier days, weeks and months. Also applies to *⑦ Opening prices*. |
+| Previous day close | off | A line labelled `PDC`: the price at which the previous day closed. |
 
-Each row has its own colour next to the checkbox: grey for the day, yellow for the week, orange for the month. A
-period is shown only on chart timeframes lower than the period itself. The lines kept by *Keep past periods* are
-fainter than the current ones.
+Each row has its own colour next to the checkbox: grey for the day, yellow for the week, orange for the month, brown for
+the close. A period is shown only on chart timeframes lower than the period itself. The lines kept by *Keep past
+periods* are fainter than the current ones.
+
+On futures the close is the **settlement**, the price the exchange fixes at the end of the day. It can be far from the
+last trade: on 22 December 2026 the DAX future settled at 26,181 and traded at 26,293 at the end of the evening session.
+`PDC` takes the settlement whatever the chart settings say. On every other symbol it is the close of the daily bar.
 
 ## ⑦ Opening prices
 

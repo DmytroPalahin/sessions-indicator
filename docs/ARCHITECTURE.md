@@ -74,7 +74,7 @@ flowchart TD
 | `Tag` | The label of a level line: its name, its price, the side of the line it belongs to, and what it prints on this bar. | yes |
 | `Level` | A session high or low waiting to be broken. | yes |
 | `Marker` | A horizontal segment with a tag at its right end. | yes |
-| `Period` | Day, week or month: previous high and low, open, running range, break flags, three `Marker`s. | through `Marker`; the frozen lines of past periods itself |
+| `Period` | Day, week or month: previous high and low, open, running range, break flags; for the day also the previous close. Four `Marker`s. | through `Marker`; the frozen lines of past periods itself |
 | `Anchor` | An opening price taken at a fixed time of day, with one `Marker`. | through `Marker`; the frozen lines of past days itself |
 | `OpeningRange` | A range measured at the start of a session: its window and its look, a `Tracker`, the lines extended from it with their labels, and the breakout state. Three instances: the opening range and the two initial balances. | yes |
 
@@ -123,6 +123,11 @@ Previous day, week and month values come from `request.security` with `lookahead
 (`high[1]`, `low[1]`). This is the documented non-repainting pattern: a historical bar receives the value that was
 already final when the bar opened. The open and the start time of the current period are known from its first bar, so
 reading them is not a look-ahead either.
+
+The previous close, `close[1]`, follows the same pattern in a request of its own, made only when its line is on. On
+futures that request goes to a symbol changed by `ticker.modify` with `settlement_as_close.on`, so the close is the
+settlement whatever the chart uses. `Period.feed` takes it on every bar and not only on the first bar of a day, because
+an exchange can publish a settlement after the next day has begun.
 
 Tracking these values by hand was rejected: a 1-minute chart loads only a few weeks, so the previous month would be
 wrong or missing.
@@ -358,7 +363,7 @@ and in the name of an alert. With 74 of them the list hid the name, so each has 
 | --------- | ------------------- | ------------------------ |
 | Boxes | 4 | 12 |
 | Labels | 0 | about 26 |
-| Lines | 0 | about 34 |
+| Lines | 0 | about 35 |
 
 The initial balances are drawn with this budget in mind: a finished day keeps its box, its high and its low, and the
 midline, the extensions and the line labels exist for the latest day only.

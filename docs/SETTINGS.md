@@ -27,11 +27,12 @@ the symbol. Pick the entry whose clock is yours: it follows the daylight saving 
 ## ② Sessions
 
 Five rows. Each row is: checkbox · name · hours · city. Under them sit the colours of the five rows, in the same
-order, and one line that says how the hours are read.
+order, one line that says how the hours are read, and a list that puts a ready set in place of the rows.
 
 | Input | Default | What it does |
 | ------- | --------- | -------------- |
 | Hours are local: 08:00 is 8 o'clock in the row's city | on | On: the hours of every row are the local time of the city in that row. That is why every row can start at 08:00: it is 8 o'clock in Tokyo, in Frankfurt, in London and in New York, four different moments on your chart. London `0800-1600` follows London's daylight saving time. Off: every row is read in *① General → My timezone*, whatever its city says, so the hours are typed as you see them on your chart. |
+| Session set | `My rows` | `My rows` draws the five rows. `US index` draws a [ready set for US indices](#a-ready-set-for-us-indices) in their place. |
 
 The chart draws every session on its own clock, so nothing has to be converted. Tick *⑩ Dashboard → Hours on my
 clock* to read the result in a small table.
@@ -53,6 +54,34 @@ Cities: `Sydney`, `Tokyo`, `Hong Kong`, `Singapore`, `Shanghai`, `Mumbai`, `Duba
 the row in *① General → My timezone*: type them as you see them on your chart.
 
 Hours may cross midnight and may be up to 24 hours long (`1800-1800` restarts every day at 18:00).
+
+### A ready set for US indices
+
+Traders of the Nasdaq, the S&P 500 and the Dow split the New York day into a morning, a lunch and an afternoon. *Session
+set* → `US index` draws that day, with nothing to type:
+
+| Name | Hours | City | Colour |
+| ------ | ------- | ------ | -------- |
+| Asia | 08:00 – 16:00 | Tokyo | blue |
+| London | 08:00 – 13:30 | London | green |
+| NY AM | 08:30 – 12:00 | New York | orange |
+| Lunch | 12:00 – 13:00 | New York | grey |
+| NY PM | 13:00 – 16:00 | New York | orange |
+
+![Asia, London, NY AM, Lunch and NY PM on the Nasdaq](images/sessions-us-index.png)
+
+*② Session set → US index, ③ Label → Name and Center; Nasdaq 100 on 15 minutes, 22 and 23 December 2026, the chart set to
+Paris time.*
+
+All five sessions are drawn. The checkboxes, names, hours, cities and colours of the rows and *Hours are local* are not
+read while the set is on. They keep their values, so `My rows` brings your own sessions back. Everything built on the
+sessions follows the set: the labels, the levels, the dashboard, the hours table and the alerts.
+
+London ends at 13:30, which is 08:30 in New York for most of the year. In the weeks when only one of the two cities has
+changed its clock, three in March and one in autumn, New York starts an hour earlier for London, and the last hour of
+London lies over the first hour of NY AM.
+
+To change one of these sessions, stay with `My rows` and type the hours and cities of the table into the rows.
 
 ## ③ Session display
 
@@ -384,8 +413,8 @@ One alert receives every ticked event of that symbol and that timeframe. What to
 Two things live outside the settings groups above.
 
 - **Data Window.** The indicator plots the running high and low of every session row: `Session 1 high`,
-  `Session 1 low` … `Session 5 high`, `Session 5 low`, numbered like the rows of *② Sessions*. They draw nothing
-  on the chart: open TradingView's *Data Window* and move the cursor over a bar to read them. A value is shown
+  `Session 1 low` … `Session 5 high`, `Session 5 low`, numbered like the rows of *② Sessions*, or
+  like the sessions of the ready set while it is on. They draw nothing on the chart: open TradingView's *Data Window* and move the cursor over a bar to read them. A value is shown
   while the bar is inside the session and is empty outside it.
 - **Style tab.** The full-height bands of the `Background` styles are listed on the *Style* tab of the settings as
   `Session 1 background` … `Session 5 background` and `Killzone 1 background` … `Killzone 5 background`. The

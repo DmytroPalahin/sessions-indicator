@@ -9,7 +9,7 @@ Check these in order.
    see [TIMEFRAMES.md](TIMEFRAMES.md#4-hours).
 2. **History.** Boxes, lines and labels are drawn for the last *History, days* only. Scroll to recent bars or
    raise the value. A background covers the whole loaded history.
-3. **The slot is off.** In *② Sessions* the checkbox of the row must be ticked.
+3. **The slot is off.** In *② Sessions* the checkbox of the row must be ticked, and *Session set* must be at `My rows`.
 4. **The market does not trade then.** A US stock chart without extended hours has no bars during the working day
    of Tokyo, so there is no Asia session to draw, and London starts only at the opening bell of the stock market.
 
@@ -323,6 +323,16 @@ of the new version.
 ## Can I rename "Asia" to something else?
 
 Yes. The name field in each row is free text, and the new name is used in labels and in the dashboard.
+
+## I change a session row and nothing happens on the chart
+
+*② Session set* is at `US index`. The ready set takes the place of the rows, so their checkboxes, names, hours, cities and
+colours are not read. Choose `My rows` and the rows are back as you left them.
+
+## How do I set the sessions for the Nasdaq or the S&P 500?
+
+Choose *② Session set → US index*. It draws Asia, London, NY AM, Lunch and NY PM, each on the clock of its own city. The
+hours are in [SETTINGS.md](SETTINGS.md#a-ready-set-for-us-indices).
 
 ## Pips look wrong on my symbol
 

@@ -176,6 +176,12 @@ o'clock in the row's city*. Its title is read by everyone who opens the dialog, 
 capitals and a tooltip were not. Unticked, it reads every row in *My timezone*, for those who want to type the
 hours as their chart shows them. It is declared last and joins its group at the end, so no saved setting moved.
 
+A script cannot write into its own settings, so a list that fills the rows with other hours is not possible. *Session
+set* therefore takes the place of the rows: on the first bar `sessions` is filled either from the inputs or from the
+ready set, and nothing after that line knows which one it was. The names, hours and colours of a set are fixed in the
+code; whoever wants to change one uses the rows. A set always has five sessions, because the plots of the *Data Window*
+and the backgrounds are declared for five.
+
 Up to 2.1.1 there was one timezone for all sessions, New York by default. It kept the engine one line shorter and
 made the settings hard to read: "London 03:00 – 11:00" only makes sense to someone who knows that the numbers are
 New York time, and no label fixed that. It also put every session defined in another city's hours an hour off

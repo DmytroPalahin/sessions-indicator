@@ -38,7 +38,7 @@ hour. It is all of these in one script, and the session hours follow daylight-sa
 | # | Module | What you get |
 | --- | -------- | -------------- |
 | ① | **General** | History depth, timeframe limit, and your own timezone, so the dashboard can show every session on your clock |
-| ② | **Sessions** | 5 slots: Asia, Frankfurt, London, New York and one spare, each in the local time of its city. Name, hours, city and colour are yours to change |
+| ② | **Sessions** | 5 slots: Asia, Frankfurt, London, New York and one spare, each in the local time of its city. Name, hours, city and colour are yours to change. There is also a ready set for US indices |
 | ③ | **Session display** | Box, background, both or hidden · label with name and range · open line · 50% midline |
 | ④ | **Session high / low levels** | Highs and lows stay on the chart until price trades through them |
 | ⑤ | **Killzones** | 5 more slots with their own look, preset to the usual Asia / London / New York windows |
@@ -151,6 +151,9 @@ Asia, London, New York and Sydney are the 08:00 – 16:00 working day of their c
 Frankfurt is the hour before London opens. Asia is blue, Frankfurt purple, London green and New York orange, drawn
 as soft boxes without a border. *③ Session display → Style → Background* shades the whole height of the chart
 instead of the range.
+
+For the Nasdaq, the S&P 500 and the Dow, *② Session set → US index* draws a ready set in place of the rows: Asia, London,
+NY AM, Lunch and NY PM. See [the hours and a picture](docs/SETTINGS.md#a-ready-set-for-us-indices).
 
 Killzone presets: Asia 20:00 – 00:00, London 02:00 – 05:00, NY AM 07:00 – 10:00, NY Lunch 12:00 – 13:00,
 NY PM 13:30 – 16:00, in New York time — the *Clock* of that group. These are conventions, not rules: every window

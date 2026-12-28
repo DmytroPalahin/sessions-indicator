@@ -30,6 +30,10 @@ the symbol. Pick the entry whose clock is yours: it follows the daylight saving 
 Five rows. Each row is: checkbox · name · hours · city. Under them sit the colours of the five rows, in the same
 order, one line that says how the hours are read, and a list that puts a ready set in place of the rows.
 
+> [!NOTE]
+> The hours of a row are the local time of the city in that row, daylight saving time included. Do not convert them to your
+> own timezone and do not change them in spring or autumn: see [HOURS.md](HOURS.md).
+
 | Input | Default | What it does |
 | ------- | --------- | -------------- |
 | Hours are local: 08:00 is 8 o'clock in the row's city | on | On: the hours of every row are the local time of the city in that row. That is why every row can start at 08:00: it is 8 o'clock in Tokyo, in Frankfurt, in London and in New York, four different moments on your chart. London `0800-1600` follows London's daylight saving time. Off: every row is read in *① General → My timezone*, whatever its city says, so the hours are typed as you see them on your chart. |

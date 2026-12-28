@@ -155,7 +155,7 @@ their hours are written in; the killzones, the opening range, the midnight open 
 day separators each have a clock of their own, New York by default. A `Zone` stores its timezone, and everything
 that asks "is this bar inside?" goes through it: `time()`, the identity of a run and the dashboard countdown. Named
 IANA zones carry their own daylight saving rules, so the weeks in which New York, London and Sydney are out of step
-need no date arithmetic in the script.
+need no date arithmetic in the script. [HOURS.md](HOURS.md) shows the result to users, with a chart of such a week.
 
 There is no timezone for the whole indicator. A global field called "timezone" is read by users as "my
 timezone", and it was set to the user's own city with every window moving as a result. A clock that sits next

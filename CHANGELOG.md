@@ -13,6 +13,12 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+## [4.8.0] - 2026-12-28
+
+Session names inside the boxes, levels of the previous day, week and month that stop where they are broken, statistics
+of one session, a ready set of sessions for US indices, and level labels that no longer cover each other. Everything new
+is off by default, apart from a small note on charts that would otherwise be empty.
+
 ### Added
 
 - **The name of a session inside its box**, *③ Name inside the box*, and the same switch for killzones in *⑤*. The name
@@ -468,7 +474,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.7.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.0...HEAD
+[4.8.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.7.0...v4.8.0
 [4.7.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.6.0...v4.7.0
 [4.6.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.2...v4.6.0
 [4.5.2]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.1...v4.5.2

@@ -39,10 +39,10 @@ hour. It is all of these in one script, and the session hours follow daylight-sa
 | --- | -------- | -------------- |
 | ① | **General** | History depth, timeframe limit, and your own timezone, so the dashboard can show every session on your clock |
 | ② | **Sessions** | 5 slots: Asia, Frankfurt, London, New York and one spare, each in the local time of its city. Name, hours, city and colour are yours to change. There is also a ready set for US indices |
-| ③ | **Session display** | Box, background, both or hidden · label with name and range · open line · 50% midline |
+| ③ | **Session display** | Box, background, both or hidden · label with name and range, or the name inside the box · open line · 50% midline |
 | ④ | **Session high / low levels** | Highs and lows stay on the chart until price trades through them |
 | ⑤ | **Killzones** | 5 more slots with their own look, preset to the usual Asia / London / New York windows |
-| ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML, and the previous day's close (PDC) — the settlement on futures |
+| ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML, their 50% midlines, and the previous day's close (PDC) — the settlement on futures. Broken levels can stop or disappear |
 | ⑦ | **Opening prices** | Day, week, month, midnight and up to three times of day of your choice, two of them with a city of their own |
 | ⑧ | **Opening range and initial balance** | An opening range and two initial balances — the first hour of Frankfurt and of New York — each with its own switch: range box, extended lines with labels, midline, projections, the size of the range against its average, an optional fill between the high and the low, optional breakout markers; past days can be hidden |
 | ⑨ | **Time tools** | Day separators and weekday labels |
@@ -139,9 +139,21 @@ Every picture below is the same indicator with a few checkboxes switched on. The
 <sub>⑤ <i>Show killzones</i>, a row of one minute: <code>0930-0931</code> · <a href="docs/SETTINGS.md#vertical-lines-at-chosen-hours">all settings</a></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/name-inside-the-box.png"><img src="docs/images/name-inside-the-box.png" alt="The names Asia, London and New York printed large and pale inside their boxes"></a>
+<b>Session names inside the boxes</b><br>
+<sub>③ <i>Name inside the box</i></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/previous-day-broken.png"><img src="docs/images/previous-day-broken.png" alt="Previous day high, low and midline on EURUSD, the broken ones dotted and stopped at the bar that broke them"></a>
+<b>Which levels are still untouched</b><br>
+<sub>⑥ <i>Previous day high / low</i>, <i>Midline (50%)</i>, <i>Broken levels</i> = <code>Stop, faded</code> · <a href="docs/SETTINGS.md#levels-that-have-been-broken">how it works</a></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD on 15 and 5 minutes, the DAX future and the Nasdaq 100 on 15 minutes, light chart theme. Click a picture to open it in full size.</sub>
+<sub>EURUSD on 30, 15 and 5 minutes, the DAX future and the Nasdaq 100 on 15 minutes, light chart theme. Click a picture to open it in full size.</sub>
 
 ## Quick start
 

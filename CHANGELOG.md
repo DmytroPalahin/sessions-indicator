@@ -15,6 +15,15 @@ How versions are counted for an indicator:
 
 ### Added
 
+- **The name of a session inside its box**, *③ Name inside the box*, and the same switch for killzones in *⑤*. The name
+  stands in the middle of the zone, large and pale, and grows and shrinks with it. The number next to the switch is its
+  transparency. It works with every *Style*, also without a box. Both are off by default.
+- **Broken levels of the previous day, week and month can stop**, *⑥ Broken levels*. `Stop, faded` ends the line at the
+  bar that broke it, dotted and without its label; `Remove` takes it off the chart. The lines kept by *Keep past periods*
+  follow the same rule, so the chart shows which of them were taken and when. The default, `Extend`, draws every line to
+  the end as before.
+- **The middle of the previous day, week and month**, *⑥ Midline (50%)*, dashed lines labelled `PD 50%`, `PW 50%` and
+  `PM 50%`. It is off by default.
 - **A note when the timeframe hides everything**, *① Note when the timeframe hides everything*. With the default settings
   the indicator drew nothing above 1 hour and said nothing about it. A small line in the corner of the dashboard now says
   `Sessions are shown on 1 hour or lower`, with the limit that is set. It appears only on a chart that would otherwise be
@@ -37,7 +46,7 @@ How versions are counted for an indicator:
   share one label, `Asia High · PDH`; until now only the opening range and the initial balances did. A label that would
   cover the label of a level farther away moves to the other side of its line, and the size label of a range moves a
   few lines away from its box when a level label needs the room. In a crowded spot with no free side two labels can
-  still touch.
+  still touch. The lines left by *Keep past periods* are taken into account too.
 
 ## [4.7.0] - 2026-12-26
 

@@ -97,10 +97,19 @@ To change one of these sessions, stay with `My rows` and type the hours and citi
 | Range unit | `Auto` | Unit of every range in labels and in the dashboard: `Price`, `Ticks`, `Pips` or `Percent`. `Auto` uses pips on forex and price elsewhere. Pips are printed as `24.0 p`, ticks as `240 t`, percent as `0.22%`. |
 | Open line | off | A dotted line at the opening price of the session, in the colour of the session. |
 | Midline (50%) | off | A dashed line at the middle of the session range, in the colour of the session. It moves while the range grows. |
+| Name inside the box | off, `70` | The name in the middle of the zone, large and pale. The number is its transparency: 0 is solid, 100 is invisible. |
 
 ![Sessions as full-height background bands](images/sessions-background.png)
 
 *③ Style = `Background`: every session shades the whole height of the chart. EURUSD on 15 minutes.*
+
+![The names Asia, London and New York printed large and pale inside their boxes](images/name-inside-the-box.png)
+
+*③ Name inside the box with its default transparency. EURUSD on 15 minutes.*
+
+The name fits itself to the range of the session: it grows while the session runs, and a short session such as Frankfurt
+has a small one. Zoom in and it becomes larger with the box. It works with every *Style*; with `Background` and `Hidden` it
+stands where the box would be. *Label* is separate, so the caption with the range can stay over the box.
 
 ## ④ Session high / low levels
 
@@ -170,6 +179,7 @@ NY Lunch grey, NY PM KZ red. A row is drawn when its own checkbox and *Show kill
 | Box fill transparency | `88` | Used by the `Box` styles. |
 | Background transparency | `90` | Used by the `Background` styles. |
 | Label | `Name`, `Left` | Caption content and position. Killzone captions sit below the zone, so they do not collide with session captions above it. |
+| Name inside the box | off, `70` | The name in the middle of the killzone, as in *③*. The number is its transparency. |
 
 ### Vertical lines at chosen hours
 
@@ -209,6 +219,8 @@ behind the lines.*
 | Previous month high / low | off | Lines labelled `PMH` and `PML`. |
 | Keep past periods | off | Keeps the lines of earlier days, weeks and months. Also applies to *⑦ Opening prices*. |
 | Previous day close | off | A line labelled `PDC`: the price at which the previous day closed. |
+| Midline (50%) | off | A dashed line half-way between the previous high and low, labelled `PD 50%`, `PW 50%` or `PM 50%`. Drawn for every period whose high and low are on. |
+| Broken levels | `Extend` | What happens to a high, a low or a midline once price has been there. `Extend` draws the line to the end all the same. `Stop, faded` ends it at the bar that broke it, dotted and pale, without its label. `Remove` takes it off the chart. |
 
 Each row has its own colour next to the checkbox: grey for the day, yellow for the week, orange for the month, brown for
 the close. A period is shown only on chart timeframes lower than the period itself. The lines kept by *Keep past
@@ -223,6 +235,25 @@ last trade: on 22 December 2026 the DAX future settled at 26,181 and traded at 2
 *⑥ Previous day high / low, Previous day close and Keep past periods, ⑪ Price in level labels, DAX future on
 15 minutes. On 22 December the evening ended above the settlement, so `PDC` lies under the price at which the next day
 began.*
+
+### Levels that have been broken
+
+A high counts as broken when a bar trades above it, a low when a bar trades below it, and the middle when a bar trades at
+it. With *Broken levels* set to `Stop, faded` a line that runs on is a level price has not been to yet, and a dotted end
+shows when the others were taken:
+
+![Previous day high, low and midline on EURUSD, the broken ones dotted and stopped at the bar that broke them](images/previous-day-broken.png)
+
+*⑥ Previous day high / low with a blue colour, Keep past periods, Midline (50%), Broken levels = `Stop, faded`; EURUSD on
+30 minutes. On 27 December only `PDH` still runs on: the low of the day before was broken in the morning, and its middle by
+the first bar.*
+
+- **Past periods follow the same rule** when *Keep past periods* is on: each line ends where its own day, week or month
+  broke it.
+- **A level broken before the first bar of the chart** has no bar to end at. A 1-minute chart can begin in the middle of the
+  month; the line then ends at the left edge of the loaded bars.
+- **`PDC` and the opening prices** always run to the end.
+- The alerts do not depend on this setting.
 
 ## ⑦ Opening prices
 

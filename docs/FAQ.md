@@ -236,6 +236,17 @@ line, and the dashboard rows.
 Tick *⑥ Previous day / week / month → Previous day close*. The line is labelled `PDC`. On futures it shows the settlement
 price of the exchange, which can differ from the last trade of the day.
 
+## Which previous highs and lows has price already taken?
+
+Set *⑥ Previous day / week / month → Broken levels* to `Stop, faded`. The line of a broken level ends at the bar that broke
+it, so a line that still runs on is a level price has not reached. `Remove` leaves only those.
+[SETTINGS.md](SETTINGS.md#levels-that-have-been-broken) has a picture.
+
+## Can the name of a session stand inside its box?
+
+Yes: *③ Session display → Name inside the box*. The number next to it sets how pale the name is. *⑤ Killzones* has the same
+switch. To remove the small caption over the box, set *Label* to `Hidden`, which is the default.
+
 ## Can I see only today's opening range?
 
 Yes. Untick *⑧ Opening range and initial balance → Keep past ranges*. The chart then shows the latest opening range and

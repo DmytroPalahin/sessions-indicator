@@ -35,6 +35,11 @@ People look for it under different names: a TradingView session indicator, sessi
 range, ICT killzones, previous day high and low, an opening range breakout tool, the initial balance of the first
 hour. It is all of these in one script, and the session hours follow daylight-saving time on their own.
 
+> [!NOTE]
+> **No hours to convert, nothing to change in spring and autumn.** Every session keeps the clock of its own city, daylight
+> saving time included: London starts at 08:00 in London all year, whatever timezone your chart shows.
+> [How it works, with a picture of a clock change](docs/HOURS.md)
+
 | # | Module | What you get |
 | --- | -------- | -------------- |
 | ① | **General** | History depth, timeframe limit, and your own timezone, so the dashboard can show every session on your clock |
@@ -173,7 +178,8 @@ The indicator needs an intraday chart for sessions (60 minutes or lower by defau
 ## Default sessions
 
 Every session is written in the local time of its own city and follows that city's daylight saving time. The chart
-draws it on your clock, so there is nothing to convert.
+draws it on your clock, so there is nothing to convert. [HOURS.md](docs/HOURS.md) shows how that works in the weeks when
+only some of the cities have changed their clocks.
 
 | Slot | Name | Hours | City | On |
 | ------ | ------ | ------- | ------ | ---- |
@@ -204,6 +210,7 @@ To type the hours as you see them on your chart, untick *Hours are local* under 
 | Document | Read it when you want to |
 | ---------- | -------------------------- |
 | [docs/SETTINGS.md](docs/SETTINGS.md) | know what every input does and what its default is |
+| [docs/HOURS.md](docs/HOURS.md) | see why the sessions stay right when the clocks change, and which clock each part uses |
 | [docs/INITIAL-BALANCE.md](docs/INITIAL-BALANCE.md) | set up the initial balance for your market and read what it draws, by example |
 | [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) | see what each chart timeframe shows, from 1 minute to 4 hours, with snapshots |
 | [docs/FAQ.md](docs/FAQ.md) | fix "nothing is drawn" or "sessions are an hour off" |

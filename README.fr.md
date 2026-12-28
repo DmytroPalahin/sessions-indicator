@@ -37,6 +37,11 @@ range asiatique (Asian range), killzones ICT, plus haut et plus bas de la veille
 (opening range breakout), balance initiale de la première heure (initial balance). Il réunit tout cela dans un seul
 script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure d'été.
 
+> [!NOTE]
+> **Aucune heure à convertir, rien à modifier au printemps ni en automne.** Chaque session suit l'horloge de sa propre
+> ville, heure d'été comprise : London commence à 08:00 à Londres toute l'année, quel que soit le fuseau horaire de votre
+> graphique. [Comment ça marche, avec l'image d'un changement d'heure](docs/HOURS.md)
+
 | N° | Module | Ce que vous obtenez |
 | --- | -------- | -------------- |
 | ① | **General** | Profondeur de l'historique, limite d'unité de temps et votre propre fuseau horaire, pour que le tableau affiche chaque session à votre heure |
@@ -176,7 +181,8 @@ Les sessions nécessitent un graphique intrajournalier (60 minutes ou moins par 
 ## Sessions par défaut
 
 Chaque session est écrite à l'heure locale de sa propre ville et suit le changement d'heure de cette ville. Le
-graphique la dessine à votre heure : il n'y a rien à convertir.
+graphique la dessine à votre heure : il n'y a rien à convertir. [HOURS.md](docs/HOURS.md) montre ce qui se passe pendant les semaines
+où seules certaines villes ont changé d'heure.
 
 | Emplacement | Nom | Heures | Ville | Activé |
 | ------ | ------ | ------- | ------ | ---- |
@@ -210,6 +216,7 @@ La documentation détaillée est rédigée en anglais.
 | Document | À lire pour |
 | ---------- | -------------------------- |
 | [docs/SETTINGS.md](docs/SETTINGS.md) | savoir ce que fait chaque paramètre et quelle est sa valeur par défaut |
+| [docs/HOURS.md](docs/HOURS.md) | comprendre pourquoi les sessions restent justes au changement d'heure, et quelle horloge suit chaque partie |
 | [docs/INITIAL-BALANCE.md](docs/INITIAL-BALANCE.md) | régler l'initial balance pour votre marché et lire ce qu'il trace, par l'exemple |
 | [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) | voir ce que montre chaque unité de temps du graphique, de 1 minute à 4 heures, avec des captures |
 | [docs/FAQ.md](docs/FAQ.md) | régler « rien ne s'affiche » ou « les sessions sont décalées d'une heure » |

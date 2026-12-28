@@ -18,6 +18,15 @@ Check these in order.
 
 *The default settings on 4 hours, EURUSD. ① Note when the timeframe hides everything switches the line off.*
 
+## Do I have to change the hours for my timezone or for daylight saving time?
+
+> [!NOTE]
+> **No, neither.** Each session is kept on the clock of its own city. It is drawn at the right moment on a chart set to any
+> timezone, and it follows the clock changes of that city by itself. Leave the hours as they are.
+
+[HOURS.md](HOURS.md) explains how that works, shows a chart in the week of a clock change and has a check that takes a
+minute.
+
 ## Why does every session start at 08:00 in the settings?
 
 Because the hours of a row are the local time of the city on that row: 08:00 in Tokyo, 08:00 in Frankfurt, 08:00
@@ -73,12 +82,15 @@ dashboard on, the hours are a column of the dashboard instead.
   your chart.
 - The city changed its clocks and yours did not, or the other way round — see the next entry.
 
+[HOURS.md](HOURS.md#when-a-session-can-still-be-off) has the full list and a way to check the hours on your chart.
+
 ## The sessions move on my chart for a few weeks in spring and autumn
 
 Every session follows the clock of its own city. The United States, Europe and Australia change their clocks on
 different dates, and Tokyo does not change them at all. So for a few weeks a year the distance between two sessions
 on the chart is an hour shorter or longer than usual, and Asia moves by an hour against a European or American
 chart twice a year. This is real: the markets do open at another time on your clock then.
+[HOURS.md](HOURS.md#how-it-is-solved-here) shows those weeks in a picture and in a table.
 
 ## After an update my sessions are in the wrong place
 

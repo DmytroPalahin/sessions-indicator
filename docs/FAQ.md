@@ -5,7 +5,7 @@
 Check these in order.
 
 1. **Timeframe.** Sessions are hidden above *① General → Hide sessions above, minutes* (60 by default). When nothing
-   else is switched on, a line in the corner says up to which timeframe they are shown (after 4.7.0). Switch to a lower
+   else is switched on, a line in the corner says up to which timeframe they are shown (since 4.8.0). Switch to a lower
    timeframe. Raising the limit shows them, but above 1 hour the boxes follow the bars and not the hours:
    see [TIMEFRAMES.md](TIMEFRAMES.md#4-hours).
 2. **History.** Boxes, lines and labels are drawn for the last *History, days* only. Scroll to recent bars or

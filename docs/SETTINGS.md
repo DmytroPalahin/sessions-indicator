@@ -498,6 +498,42 @@ One alert receives every ticked event of that symbol and that timeframe. What to
 - **It follows the chart timeframe.** A session starts with the first bar that opens inside it, and above
   *① Hide sessions above, minutes* there are no sessions, killzones and ranges to report.
 
+## ⑬ Statistics
+
+| Input | Default | What it does |
+| ------- | --------- | -------------- |
+| Show statistics | off | A small table that counts what happened to the high and the low of one session after it had ended. |
+| High and low of | `Row 1` | The session that is followed, by its place in *②*: `Row 1` is Asia at the start. With *Session set* at `US index` it is the place in that set. |
+| Position | `Bottom right` | Corner of the table. Choose another one than that of *⑩ Dashboard*: two tables in one corner cover each other. |
+
+![A table that counts in which session the high and the low of Asia were broken first](images/statistics.png)
+
+*⑬ Show statistics and ⑩ Show dashboard, EURUSD on 15 minutes.*
+
+How to read the picture. The chart holds 214 days with an Asian session. On 43% of them the high of Asia was broken first
+in London, on 8% in Frankfurt and on 14% in New York. On 35% it held until the next Asian session began. The right column
+says the same about the low. On 39% of the days both were broken, on 2% neither.
+
+How it counts:
+
+- **A break is a trade beyond the level**, by a wick too: a bar with a higher high, or with a lower low.
+- **From the end of the session to its next start.** What Friday leaves is followed until the session opens again on Monday.
+- **Only the first break counts.** Each high and each low belongs to one line of the table, so a column adds up to 100%,
+  give or take the rounding.
+- **When two sessions are open, the break belongs to the one that started last.** From the start of New York to the end of
+  London that is New York. `Between sessions` is a break while none was open.
+- **The day that is still running is not in the numbers.** It is added when the session starts again.
+
+What to keep in mind:
+
+- **It is a count of the past, not a forecast**, and it says nothing about how far price went after the break.
+- **The number of days matters.** The table counts the bars loaded on the chart, and TradingView loads more or fewer of them
+  depending on your plan. A higher timeframe reaches farther back: the same symbol gave 214 days on 15 minutes and 1,032 on
+  1 hour, with London at 43% and 45%. Ten days are too few to say anything.
+- **The hours and the switches in *②* decide the result.** A session that is unticked is not in the table, and its breaks go to
+  another open session or to `Between sessions`.
+- **Up to *① Hide sessions above, minutes*.** Above that timeframe there are no sessions to count.
+
 ## Data Window and the Style tab
 
 Two things live outside the settings groups above.

@@ -24,6 +24,9 @@ How versions are counted for an indicator:
   the end as before.
 - **The middle of the previous day, week and month**, *⑥ Midline (50%)*, dashed lines labelled `PD 50%`, `PW 50%` and
   `PM 50%`. It is off by default.
+- **Statistics of one session**, *⑬ Statistics*. A small table counts how often the high and the low of a session were
+  broken before that session came round again, and in which session it happened first: how often London takes the high of
+  Asia, for example. It counts the bars loaded on the chart and says how many days that is. It is off by default.
 - **A note when the timeframe hides everything**, *① Note when the timeframe hides everything*. With the default settings
   the indicator drew nothing above 1 hour and said nothing about it. A small line in the corner of the dashboard now says
   `Sessions are shown on 1 hour or lower`, with the limit that is set. It appears only on a chart that would otherwise be

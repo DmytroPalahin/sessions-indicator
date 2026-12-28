@@ -254,6 +254,13 @@ Set *⑥ Previous day / week / month → Broken levels* to `Stop, faded`. The li
 it, so a line that still runs on is a level price has not reached. `Remove` leaves only those.
 [SETTINGS.md](SETTINGS.md#levels-that-have-been-broken) has a picture.
 
+## How often does London take the high or the low of Asia?
+
+Tick *⑬ Statistics → Show statistics*. The table says in which session the high and the low of Asia were broken first and on
+how many days they held; *High and low of* chooses another session. It counts the bars loaded on your chart, so it describes
+the past of that symbol and does not predict the next day.
+[SETTINGS.md](SETTINGS.md#-statistics) explains how it counts.
+
 ## Can the name of a session stand inside its box?
 
 Yes: *③ Session display → Name inside the box*. The number next to it sets how pale the name is. *⑤ Killzones* has the same

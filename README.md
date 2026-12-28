@@ -54,6 +54,7 @@ hour. It is all of these in one script, and the session hours follow daylight-sa
 | ⑩ | **Dashboard** | Which session is open, its hours on your own clock, time left or time to open, current range against its average, day range against ADR |
 | ⑪ | **Style** | Text size, line style and width, label options, a filter for distant levels |
 | ⑫ | **Alerts** | Session and killzone starts, broken session and previous day, week or month levels, range breakouts — one TradingView alert for all of them |
+| ⑬ | **Statistics** | How often the high and the low of a session were broken later, and in which session first — counted on the bars of your chart |
 
 ## Screenshots
 
@@ -154,6 +155,17 @@ Every picture below is the same indicator with a few checkboxes switched on. The
 <a href="docs/images/previous-day-broken.png"><img src="docs/images/previous-day-broken.png" alt="Previous day high, low and midline on EURUSD, the broken ones dotted and stopped at the bar that broke them"></a>
 <b>Which levels are still untouched</b><br>
 <sub>⑥ <i>Previous day high / low</i>, <i>Midline (50%)</i>, <i>Broken levels</i> = <code>Stop, faded</code> · <a href="docs/SETTINGS.md#levels-that-have-been-broken">how it works</a></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/statistics.png"><img src="docs/images/statistics.png" alt="A table that counts in which session the high and the low of Asia were broken first"></a>
+<b>Statistics</b><br>
+<sub>⑬ <i>Show statistics</i> · ⑩ <i>Show dashboard</i></sub>
+</td>
+<td width="50%" valign="top">
+<b>How to read it</b><br>
+The chart holds 214 days. On 43% of them London was the first to break the high of Asia, on 48% the low. On 35% the high held until the next Asian session. It is a count of the past, not a forecast: <a href="docs/SETTINGS.md#-statistics">how it counts</a>.
 </td>
 </tr>
 </table>
@@ -258,7 +270,6 @@ open.
 
 - Standard-deviation projections of a chosen session range
 - Session volume profile
-- Statistics: how often one session breaks the range of another
 - When the level list is full, drop broken levels before live ones
 - Session VWAP, re-anchored at each session, day, week or month — built and run on live charts, part of
   versions 1.0 to 1.4: the tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) holds the code until a later release

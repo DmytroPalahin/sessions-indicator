@@ -20,7 +20,7 @@ indicator("Sessions, Killzones, Opening Range and Dashboard with Auto DST", "Ses
 //    8 · State          the long-lived objects of the script
 //    9 · Pipeline       the per-bar orchestration, top to bottom
 //   10 · Plots          bgcolor / plot calls (must live in the global scope)
-//   11 · Dashboard      the table, rendered on the last bar only
+//   11 · Dashboard      the tables, rendered on the last bar only
 //   12 · Alerts         the events of the engine as one message per tick
 //
 //  Design rules:
@@ -57,6 +57,7 @@ const string G_TIME     = "⑨ Time tools"
 const string G_DASH     = "⑩ Dashboard"
 const string G_STYLE    = "⑪ Style"
 const string G_ALERTS   = "⑫ Alerts"
+const string G_STATS    = "⑬ Statistics"
 
 const string TT_HOME     = "The timezone your own chart shows - the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in three places: the hours table (⑩ Dashboard → Hours on my clock), which shows every session on your clock; every clock set to 'My time'; and every row of ② Sessions once 'Hours are local' is unticked there. With the settings the indicator starts with, nothing on the chart depends on it: sessions are drawn in the right place whatever is chosen here."
 const string TT_LOOKBACK = "Boxes, lines and labels older than this many days are skipped. 0 draws them on the whole loaded history, where TradingView still keeps only the newest 500 of each kind. A session or killzone background has no such limit and always covers the whole loaded history."
@@ -100,6 +101,9 @@ const string TT_DASH_HRS = "Shows the hours of every session on your own clock: 
 const string TT_MAX_DIST = "TradingView fits every level of an indicator into the price scale, so a level far from price squeezes the candles. Levels farther from the last price than this many average daily ranges are not drawn. 0 draws all of them."
 const string TT_TAG_SPOT = "'At the line end' prints the text over the right end of the line (under it for lows), inside the chart, where the price scale cannot cut it off. 'After the line' prints it to the right of the line and needs a right margin wide enough for the text."
 const string TT_INK      = "A label takes the colour of its line or zone. When this is on, a colour that would be hard to read on the chart background is darkened on a light chart and lightened on a dark one, for the text only. Lines and zones keep their colour."
+const string TT_STATS    = "A small table that counts how often the high and the low of one session were broken before that session came round again, and in which session it happened first. It counts the past on the bars loaded on the chart: more bars, more days. It is a count, not a forecast."
+const string TT_ST_ROW   = "The session whose high and low are followed, by its place in ② Sessions: row 1 is Asia at the start. With 'Session set' at 'US index' it is the place in that set. A break belongs to the session in which it happens; when two are open, to the one that started last."
+const string TT_ST_POS   = "Corner of the table. Choose another one than that of ⑩ Dashboard: two tables in one corner cover each other."
 const string TT_ALERTS   = "Nothing is sent until you create an alert: press Alt + A on the chart, choose this indicator as the condition and, one line below, change 'Crossing' to 'Any alert() function call'. One alert receives every event ticked in this group. It keeps the settings it was created with, so create it again after a change here. An event is sent also while its lines are hidden."
 const string TT_AL_KZ    = "The killzones ticked in ⑤, also while 'Show killzones' is off."
 const string TT_AL_LEVELS = "Sent as soon as price trades through the high or the low of a finished session, for every session ticked in ②, also while ④ is off. A level is watched until it breaks or until 'Max levels on chart' pushes it out."
@@ -159,6 +163,13 @@ enum Corner
 enum Broken
     faded  = "Keep, faded"
     erased = "Remove"
+
+enum SessionRow
+    row1 = "Row 1"
+    row2 = "Row 2"
+    row3 = "Row 3"
+    row4 = "Row 4"
+    row5 = "Row 5"
 
 enum Passed
     kept   = "Extend"
@@ -449,6 +460,11 @@ int  i_kNameFade = input.int(70, "", minval = 0, maxval = 100, inline = "kn", gr
 bool   i_pMid    = input.bool(false, "Midline (50%)", tooltip = TT_P_MID, group = G_PERIODS)
 Passed i_pBroken = input.enum(Passed.kept, "Broken levels", tooltip = TT_P_BROKEN, group = G_PERIODS, display = display.none)
 
+// ⑬ Statistics
+bool       i_stOn  = input.bool(false, "Show statistics", tooltip = TT_STATS, group = G_STATS)
+SessionRow i_stRow = input.enum(SessionRow.row1, "High and low of", tooltip = TT_ST_ROW, group = G_STATS, display = display.none)
+Corner     i_stPos = input.enum(Corner.bottomRight, "Position", tooltip = TT_ST_POS, group = G_STATS, display = display.none)
+
 //#endregion
 
 //#region ═════════════════════════════════════════ 4 · Environment ═══════════════════════════════════════
@@ -499,6 +515,8 @@ homeZoneOf(Home h) =>
 
 // Open time of the first bar of the chart.
 var int FIRST_TIME = time
+// Place of "no session" in the counts of ⑬, after the five sessions.
+const int OUTSIDE = 5
 
 // The inputs cannot change while the script runs, so every timezone is resolved once, on the first bar.
 var string MY_TZ = homeZoneOf(i_home)
@@ -677,6 +695,32 @@ type Level
     bool   live = true
     line   seg
     Tag    tag
+
+// @type  Counts how often the high and the low of one session were broken before it came round again, and in which
+//        session it happened first.
+// @field row   Place of that session in the list of sessions.
+// @field open  Its latest window is over and the next one has not begun: the high and the low are being followed.
+// @field hi    High that is followed.
+// @field lo    Low that is followed.
+// @field hiBy  Place of the session in which the high was broken, OUTSIDE when none was open, na while it holds.
+// @field loBy  The same for the low.
+// @field ups   Number of highs broken in each session and, last, outside of all sessions.
+// @field downs The same for the lows.
+// @field days  Number of windows counted.
+// @field both  Number of windows whose high and low were both broken.
+// @field none  Number of windows whose high and low both held.
+type Tally
+    int        row
+    bool       open = false
+    float      hi   = na
+    float      lo   = na
+    int        hiBy = na
+    int        loBy = na
+    array<int> ups
+    array<int> downs
+    int        days = 0
+    int        both = 0
+    int        none = 0
 
 // @type  A higher-timeframe period (day, week or month) with its previous high / low / close and its open.
 // @field hiStop  Open time of the first bar of the running period that traded above the previous high, na before that.
@@ -1237,6 +1281,51 @@ updateLevels(array<Level> levels, array<string> broken) =>
                     lv.tag.follow(reach)
     true
 
+// ── Tally ────────────────────────────────────────────────────────────────────────────────────────────────
+
+// @function Place of the session a bar belongs to. Where two are open it is the one that started last.
+sessionNow(array<Zone> zones) =>
+    int place = OUTSIDE
+    int since = 0
+    for [i, z] in zones
+        if z.trk.active and z.trk.startTime >= since
+            place := i
+            since := z.trk.startTime
+    place
+
+// @function Counts one finished high or low.
+// @param place Place of the session that broke it, na when it held.
+addBreak(array<int> counts, int place) =>
+    if not na(place)
+        counts.set(place, counts.get(place) + 1)
+    true
+
+// @function Advances the count by one bar, after the sessions have been advanced.
+method advanceTally(Tally this, array<Zone> zones) =>
+    Tracker t = zones.get(this.row).trk
+    if t.started and this.open
+        this.open := false
+        this.days += 1
+        addBreak(this.ups, this.hiBy)
+        addBreak(this.downs, this.loBy)
+        if not na(this.hiBy) and not na(this.loBy)
+            this.both += 1
+        if na(this.hiBy) and na(this.loBy)
+            this.none += 1
+    // A window that was already running on the first bar of the chart is not complete.
+    if t.ended and not t.active and t.startTime > FIRST_TIME
+        this.open := true
+        this.hi   := t.lastHi
+        this.lo   := t.lastLo
+        this.hiBy := na
+        this.loBy := na
+    if this.open
+        if na(this.hiBy) and high > this.hi
+            this.hiBy := sessionNow(zones)
+        if na(this.loBy) and low < this.lo
+            this.loBy := sessionNow(zones)
+    true
+
 // ── Period ───────────────────────────────────────────────────────────────────────────────────────────────
 
 // @function Middle of the previous period.
@@ -1695,6 +1784,9 @@ if barstate.isfirst
     ranges.push(balance1)
     ranges.push(balance2)
 
+// The rows of the dropdown are named after their places.
+var Tally tally = Tally.new(int(str.tonumber(str.substring(str.tostring(i_stRow), 4))) - 1, ups = array.new<int>(OUTSIDE + 1, 0), downs = array.new<int>(OUTSIDE + 1, 0))
+
 var array<string> WEEKDAYS = array.from("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
 //#endregion
@@ -1718,6 +1810,8 @@ if (i_lvOn or i_alLevels) and inWindow
             addLevel(levels, z.trk.lastHi, z.trk.lastHiTime, true, z.title + " High", z.col)
             addLevel(levels, z.trk.lastLo, z.trk.lastLoTime, false, z.title + " Low", z.col)
 updateLevels(levels, brokenLevels)
+if i_stOn and intradayOk
+    tally.advanceTally(sessions)
 
 // 3. Previous day / week / month and the opening prices. A period or an opening price is followed only when
 //    something needs it: its lines, its alert, or the Day row of the dashboard. A consumer added later has to be
@@ -1828,7 +1922,7 @@ bool HOURS_ONLY = i_dashHrs and not i_dashOn
 // timeframe hides everything that is switched on. A module added later has to be added to one of the two lists.
 bool SESSIONS_ON = i_sSet == SessionSet.usIndex or i_s1On or i_s2On or i_s3On or i_s4On or i_s5On
 bool SESSIONS_UP = SESSIONS_ON and (i_sStyle != ZoneStyle.hidden or i_sCaption != Caption.hidden or i_sName or i_sOpen or i_sMid or i_lvOn)
-bool HIDDEN_HERE = not intradayOk and (SESSIONS_UP or i_kzOn or i_orOn or i_ibOn or HOURS_ONLY)
+bool HIDDEN_HERE = not intradayOk and (SESSIONS_UP or i_kzOn or i_orOn or i_ibOn or HOURS_ONLY or i_stOn)
 bool DRAWN_DAY   = tfSec < timeframe.in_seconds("D") and (i_pdOn or i_pcOn or i_doOn)
 bool DRAWN_WEEK  = tfSec < timeframe.in_seconds("W") and (i_pwOn or i_woOn)
 bool DRAWN_MONTH = tfSec < timeframe.in_seconds("M") and (i_pmOn or i_moOn)
@@ -1879,7 +1973,7 @@ limitText() =>
     i_maxTf == 1440 ? "below 1 day" : "on " + str.tostring(count) + unit + " or lower"
 
 if EMPTY and barstate.islast
-    string what = SESSIONS_UP or HOURS_ONLY ? "Sessions" : i_kzOn ? "Killzones" : "Ranges"
+    string what = SESSIONS_UP or HOURS_ONLY or i_stOn ? "Sessions" : i_kzOn ? "Killzones" : "Ranges"
     dashCell(0, 0, what + " are shown " + limitText(), DASH_TEXT, text.align_left)
     table.cell_set_tooltip(dashboard, 0, 0, "The limit is ① General → Hide sessions above, minutes. The switch of this note is in the same group.")
 
@@ -1938,6 +2032,44 @@ if i_dashOn and barstate.islast
         dashCell(1 + DASH_SHIFT, row, share, dim, text.align_left)
         dashCell(2 + DASH_SHIFT, row, fmtSpan(daySpan, dayLo), DASH_TEXT, text.align_right)
         dashCell(3 + DASH_SHIFT, row, fmtSpan(dayAvg, dayLo), dim, text.align_right)
+
+// The table of ⑬. It has a corner of its own, so it can stand next to the dashboard.
+var table statistics = i_stOn ? table.new(positionOf(i_stPos), 3, OUTSIDE + 6, bgcolor = color.new(chart.bg_color, 10), frame_color = color.new(chart.fg_color, 80), frame_width = 1, border_width = 0) : na
+
+// @function Writes one cell of the statistics.
+statCell(int column, int row, string txt, color col, string halign) =>
+    table.cell(statistics, column, row, txt, text_color = col, text_halign = halign, text_size = sizeOf(i_dashSize))
+
+// @function A count as a share of the days counted.
+shareText(int count) =>
+    tally.days == 0 ? NO_VALUE : str.tostring(100.0 * count / tally.days, "0") + "%"
+
+// @function Writes one line of the statistics: name · share of the highs · share of the lows.
+statRow(int row, string name, int ups, int downs, color col) =>
+    statCell(0, row, name, col, text.align_left)
+    statCell(1, row, shareText(ups), DASH_TEXT, text.align_right)
+    statCell(2, row, shareText(downs), DASH_TEXT, text.align_right)
+
+if i_stOn and intradayOk and barstate.islast
+    color dim   = color.new(DASH_TEXT, 45)
+    Zone  watch = sessions.get(tally.row)
+    if not watch.enabled
+        statCell(0, 0, "Row " + str.tostring(tally.row + 1) + " of ② Sessions is off", DASH_TEXT, text.align_left)
+    else
+        statCell(0, 0, watch.title + " high / low  ·  " + str.tostring(tally.days) + (tally.days == 1 ? " day" : " days"), DASH_TEXT, text.align_left)
+        table.merge_cells(statistics, 0, 0, 2, 0)
+        statCell(0, 1, "First broken in", dim, text.align_left)
+        statCell(1, 1, "High", dim, text.align_right)
+        statCell(2, 1, "Low", dim, text.align_right)
+        int row = 2
+        for [i, z] in sessions
+            if z.enabled and i != tally.row
+                statRow(row, "● " + z.title, tally.ups.get(i), tally.downs.get(i), inkOf(z.col))
+                row += 1
+        statRow(row, "Between sessions", tally.ups.get(OUTSIDE), tally.downs.get(OUTSIDE), dim)
+        statRow(row + 1, "Not broken", tally.days - int(tally.ups.sum()), tally.days - int(tally.downs.sum()), dim)
+        statCell(0, row + 2, "Both " + shareText(tally.both) + "  ·  neither " + shareText(tally.none), dim, text.align_left)
+        table.merge_cells(statistics, 0, row + 2, 2, row + 2)
 
 //#endregion
 

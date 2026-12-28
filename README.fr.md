@@ -56,6 +56,7 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | ⑩ | **Dashboard** | Quelle session est ouverte, ses heures à votre propre heure, temps restant ou temps avant l'ouverture, amplitude en cours face à sa moyenne, amplitude du jour face à l'ADR |
 | ⑪ | **Style** | Taille du texte, style et épaisseur des lignes, options des étiquettes, filtre des niveaux éloignés |
 | ⑫ | **Alerts** | Début des sessions et des killzones, cassure des niveaux de session et de la veille, de la semaine ou du mois précédents, cassure des ranges — une seule alerte TradingView pour tout |
+| ⑬ | **Statistics** | Combien de fois le plus haut et le plus bas d'une session ont été cassés ensuite, et dans quelle session en premier — compté sur les barres de votre graphique |
 
 ## Captures d'écran
 
@@ -156,6 +157,17 @@ Chaque image ci-dessous montre le même indicateur avec quelques cases cochées.
 <a href="docs/images/previous-day-broken.png"><img src="docs/images/previous-day-broken.png" alt="Plus haut, plus bas et médiane de la veille sur EURUSD, les niveaux cassés en pointillé et arrêtés à la barre de la cassure"></a>
 <b>Les niveaux encore intacts</b><br>
 <sub>⑥ <i>Previous day high / low</i>, <i>Midline (50%)</i>, <i>Broken levels</i> = <code>Stop, faded</code> · <a href="docs/SETTINGS.md#levels-that-have-been-broken">le détail</a></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/statistics.png"><img src="docs/images/statistics.png" alt="Un tableau qui compte dans quelle session le plus haut et le plus bas de l'Asie ont été cassés en premier"></a>
+<b>Statistiques</b><br>
+<sub>⑬ <i>Show statistics</i> · ⑩ <i>Show dashboard</i></sub>
+</td>
+<td width="50%" valign="top">
+<b>Comment le lire</b><br>
+Le graphique contient 214 jours. Dans 43 % des cas, Londres a été la première à casser le plus haut de l'Asie, dans 48 % le plus bas. Dans 35 % des cas, le plus haut a tenu jusqu'à la session asiatique suivante. C'est un décompte du passé, pas une prévision : <a href="docs/SETTINGS.md#-statistics">la méthode</a>.
 </td>
 </tr>
 </table>
@@ -268,7 +280,6 @@ dans toutes les unités de temps, de 1 seconde à l'hebdomadaire. Le journal de 
 
 - Projections en écarts-types de l'amplitude d'une session choisie
 - Profil de volume par session
-- Statistiques : à quelle fréquence une session casse le range d'une autre
 - Quand la liste des niveaux est pleine, retirer d'abord les niveaux cassés, pas ceux encore valides
 - VWAP de session, recalculé à chaque session, jour, semaine ou mois — module écrit et testé sur des graphiques
   réels, présent dans les versions 1.0 à 1.4 : le tag [`v1.4.0`](https://github.com/DmytroPalahin/sessions-indicator/tree/v1.4.0) en garde le code jusqu'à

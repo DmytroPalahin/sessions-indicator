@@ -174,10 +174,11 @@ one place on TradingView where the indicator can be shown.
 | Published | Idea | Chart | Categories and tags |
 | --- | --- | --- | --- |
 | 2026-12-09 | [How to read a trading day by sessions: Asia, London, New York](https://www.tradingview.com/chart/EURUSD/FphEacgY-How-to-read-a-trading-day-by-sessions-Asia-London-New-York/) | `OANDA:EURUSD`, 15 minutes, one full day and the morning after it. *③ Session display → Label* = `Name + range`, everything else at its default | Volatility · Support and resistance; `sessions`, `forex`, `education` |
+| 2026-12-28 | [Killzones and opening prices: one clean intraday chart](https://www.tradingview.com/chart/NAS100USD/hAzMYkwU-Killzones-and-opening-prices-one-clean-intraday-chart/) | `OANDA:NAS100USD`, 15 minutes, 23 to 28 December. The rows of *② Sessions* off, *⑤ Show killzones*, *⑦ Midnight open*, *Custom open* (08:30) and *Custom open 2* (09:30 New York) on, everything else at its default | Support and resistance; `killzones`, `sessions`, `nasdaq`, `education` |
 
-The picture of the idea differs from the picture of the script on purpose. The page of the script shows what the
-script can do: killzones, levels and the dashboard. The idea explains sessions, so its chart shows the session
-boxes and their labels only.
+The picture of an idea differs from the picture of the script on purpose. The page of the script shows what the
+script can do: killzones, levels and the dashboard. An idea explains one thing, so its chart shows only that: the
+session boxes with their labels in the first one, the killzones and three opening prices in the second.
 
 To publish one:
 
@@ -191,7 +192,8 @@ To publish one:
 4. Press **Publish** in the toolbar, then **Publish idea**. Write the title, 64 characters at most, and the text,
    then **Continue**.
 5. On *Final touches* choose **Public** and the type **Tutorial**, up to three categories, and the tags under
-   *Show more*. Tick the House Rules box and press **Publish public idea**.
+   *Show more*. Confirm every tag with Enter: tags typed in one line with commas are lost. Tick the House Rules box
+   and press **Publish public idea**.
 6. Read the page of the idea at once: it can be edited or deleted for 15 minutes, and not after.
 7. Put the saved script back on the chart: the next [update of the script](#updating-a-published-script) needs
    it there.

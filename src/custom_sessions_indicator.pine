@@ -542,6 +542,11 @@ int    barEnd     = nz(time_close, time + tfMs)
 int    rightEdge  = time + (i_offset + 1) * tfMs
 float  viewHi     = nz(ta.highest(high, VIEW_BARS), high)
 float  viewLo     = nz(ta.lowest(low, VIEW_BARS), low)
+int    viewStart  = nz(time[VIEW_BARS], 0)
+
+// The latest lines that 'Keep past periods' has left on the chart. They are part of the price scale too.
+const int PAST_LINES = 120
+var array<line> pastLines = array.new<line>()
 int    prevTime   = time[1]
 bool   dayRolled  = (i_sepOn or i_wdOn) and not na(prevTime) and dayofmonth(time, DAY_TZ) != dayofmonth(prevTime, DAY_TZ)
 float  PIP        = syminfo.type == "forex" ? (syminfo.currency == "JPY" ? 0.01 : 0.0001) : syminfo.mintick
@@ -1011,6 +1016,10 @@ placeLabels(array<Tag> tags) =>
         if t.lb.get_x() > time
             top    := math.max(top, t.price)
             bottom := math.min(bottom, t.price)
+    for ln in pastLines
+        if ln.get_x2() > viewStart
+            top    := math.max(top, ln.get_y1())
+            bottom := math.min(bottom, ln.get_y1())
     float font = (top - bottom) * textShare(i_textSize)
     array<Tag> seated = array.new<Tag>()
     tags.reverse()
@@ -1248,7 +1257,9 @@ method freeze(Period this, float price, int stop, string style) =>
     bool over = not na(stop) and i_pBroken != Passed.kept
     if not over or i_pBroken == Passed.faded
         int until = over ? stop : time
-        line.new(this.startTime, price, until, price, xloc = xloc.bar_time, color = color.new(this.hlCol, 45), style = over ? line.style_dotted : style, width = i_lvWidth)
+        pastLines.push(line.new(this.startTime, price, until, price, xloc = xloc.bar_time, color = color.new(this.hlCol, 45), style = over ? line.style_dotted : style, width = i_lvWidth))
+        if pastLines.size() > PAST_LINES
+            pastLines.shift()
     true
 
 // @function Redraws the line of a previous high, low or middle: up to the right edge or, when the user wants broken

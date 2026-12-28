@@ -32,7 +32,7 @@ only uses what the regions above it define.
 | 8 | State | the long-lived objects | created once, with `var` |
 | 9 | Pipeline | the per-bar orchestration | reads top to bottom; draws only what has no state, the day separators and the weekday labels |
 | 10 | Plots | `bgcolor` and `plot` calls | global scope |
-| 11 | Dashboard | the table | runs on the last bar only |
+| 11 | Dashboard | the two tables | runs on the last bar only |
 | 12 | Alerts | the message of the tick | runs on the realtime bar only; reads the events, decides none |
 
 ## The per-bar pipeline

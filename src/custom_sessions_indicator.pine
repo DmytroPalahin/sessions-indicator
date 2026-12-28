@@ -91,6 +91,7 @@ const string TT_IB_EXT   = "Lines above the high and below the low of the initia
 const string TT_IB_SIZE  = "Prints the name and the size of an initial balance over its box and, once its window has closed, its share of the average of the last days: NY IB, 42.0 p, 78% of avg, one under the other. ⑩ Dashboard → Average length sets how many days the average takes."
 const string TT_FILL     = "Fills the area between the high and the low line after the window has closed, for as long as the lines extend, in the colour of the range. The number is the transparency: 0 is solid, 100 is invisible."
 const string TT_RG_KEEP  = "Keeps the opening ranges and the initial balances of past days on the chart. Switched off, only the latest one of each is shown: when its window starts again, the box, the lines, the labels, the fill and the breakout markers of the window before it are removed. The dashboard, the averages and the alerts stay the same."
+const string TT_INSIDE   = "Prints the name in the middle of the zone, large and pale. The text grows and shrinks with the zone and never leaves it. The number is its transparency: 0 is solid, 100 is invisible. It works with every Style, also with 'Background' and 'Hidden', and next to the label chosen in 'Label'."
 const string TT_AVG      = "Number of completed sessions (and days) used for the 'Avg' column."
 const string TT_DAY_CLK  = "The city at whose midnight a new day starts for the separators and the weekday labels."
 const string TT_DASH_HRS = "Shows the hours of every session on your own clock: the timezone set in ① General → My timezone. With the dashboard off this is a small table of its own in the corner chosen above, with enabled killzones under the sessions; with the dashboard on it is the 'Hours' column."
@@ -431,6 +432,12 @@ SessionSet i_sSet = input.enum(SessionSet.rows, "Session set", tooltip = TT_S_SE
 // Shown at the end of ①.
 bool i_note = input.bool(true, "Note when the timeframe hides everything", tooltip = TT_NOTE, group = G_GENERAL)
 
+// Shown at the end of ③ and of ⑤.
+bool i_sName     = input.bool(false, "Name inside the box", inline = "sn", group = G_SVIEW)
+int  i_sNameFade = input.int(70, "", minval = 0, maxval = 100, inline = "sn", group = G_SVIEW, tooltip = TT_INSIDE, display = display.none)
+bool i_kName     = input.bool(false, "Name inside the box", inline = "kn", group = G_KZ)
+int  i_kNameFade = input.int(70, "", minval = 0, maxval = 100, inline = "kn", group = G_KZ, tooltip = TT_INSIDE, display = display.none)
+
 //#endregion
 
 //#region ═════════════════════════════════════════ 4 · Environment ═══════════════════════════════════════
@@ -609,6 +616,7 @@ type Tracker
     int          key        = na
 
 // @type  How a family of zones (sessions or killzones) is drawn.
+// @field nameTransp Transparency of the name in the middle of the zone, na when it is not printed.
 type ZoneView
     ZoneStyle style
     int       fillTransp
@@ -621,6 +629,7 @@ type ZoneView
     bool      showOpen
     bool      showMid
     bool      captionBelow
+    int       nameTransp
 
 // @type  One slot of the settings panel: a session or a killzone.
 type Zone
@@ -1090,6 +1099,14 @@ method draw(Zone this, ZoneView v, bool visible) =>
         if visible
             if boxed
                 this.frame := box.new(t.startTime, t.hi, t.endTime, t.lo, xloc = xloc.bar_time, border_color = color.new(this.col, v.borderTransp), border_width = v.borderWidth, border_style = v.borderStyle, bgcolor = color.new(this.col, v.fillTransp))
+            if not na(v.nameTransp)
+                // A zone that is not drawn as a box gets an invisible one to hold its name. Its colours are fully transparent
+                // and not na: the text of a box without colours is not drawn.
+                if not boxed
+                    this.frame := box.new(t.startTime, t.hi, t.endTime, t.lo, xloc = xloc.bar_time, border_color = color.new(this.col, 100), bgcolor = color.new(this.col, 100))
+                this.frame.set_text(this.title)
+                this.frame.set_text_size(size.auto)
+                this.frame.set_text_color(color.new(inkOf(this.col), v.nameTransp))
             if v.caption != Caption.hidden
                 this.tag := label.new(this.captionX(v), v.captionBelow ? t.lo : t.hi, this.captionOf(v), xloc = xloc.bar_time, style = tagStyleOf(v.align, v.captionBelow), color = color(na), textcolor = inkOf(this.col), size = TEXT_SIZE)
             if v.showOpen
@@ -1570,8 +1587,8 @@ if barstate.isfirst
     killzones.push(newZone(KZ_USED and i_k4On, i_k4Name, i_k4Time, KZ_TZ, i_k4Col))
     killzones.push(newZone(KZ_USED and i_k5On, i_k5Name, i_k5Time, KZ_TZ, i_k5Col))
 
-var ZoneView sessionView  = ZoneView.new(i_sStyle, i_sFill, i_sBand, i_sBorder, i_sWidth, strokeOf(i_sStroke), i_sCaption, i_sAlign, i_sOpen, i_sMid, false)
-var ZoneView killzoneView = ZoneView.new(i_kzOn ? i_kStyle : ZoneStyle.hidden, i_kFill, i_kBand, 55, 1, line.style_dotted, i_kzOn ? i_kCaption : Caption.hidden, i_kAlign, false, false, true)
+var ZoneView sessionView  = ZoneView.new(i_sStyle, i_sFill, i_sBand, i_sBorder, i_sWidth, strokeOf(i_sStroke), i_sCaption, i_sAlign, i_sOpen, i_sMid, false, i_sName ? i_sNameFade : na)
+var ZoneView killzoneView = ZoneView.new(i_kzOn ? i_kStyle : ZoneStyle.hidden, i_kFill, i_kBand, 55, 1, line.style_dotted, i_kzOn ? i_kCaption : Caption.hidden, i_kAlign, false, false, true, i_kzOn and i_kName ? i_kNameFade : na)
 
 var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol, i_pcOn, i_pcCol)
 var Period weekPeriod  = newPeriod("W", i_pwOn, i_woOn, i_pwCol, i_woCol)
@@ -1723,7 +1740,7 @@ bool HOURS_ONLY = i_dashHrs and not i_dashOn
 // Above the limit of ① the default settings draw nothing, which looks like a broken indicator. EMPTY is true when the
 // timeframe hides everything that is switched on. A module added later has to be added to one of the two lists.
 bool SESSIONS_ON = i_sSet == SessionSet.usIndex or i_s1On or i_s2On or i_s3On or i_s4On or i_s5On
-bool SESSIONS_UP = SESSIONS_ON and (i_sStyle != ZoneStyle.hidden or i_sCaption != Caption.hidden or i_sOpen or i_sMid or i_lvOn)
+bool SESSIONS_UP = SESSIONS_ON and (i_sStyle != ZoneStyle.hidden or i_sCaption != Caption.hidden or i_sName or i_sOpen or i_sMid or i_lvOn)
 bool HIDDEN_HERE = not intradayOk and (SESSIONS_UP or i_kzOn or i_orOn or i_ibOn or HOURS_ONLY)
 bool DRAWN_DAY   = tfSec < timeframe.in_seconds("D") and (i_pdOn or i_pcOn or i_doOn)
 bool DRAWN_WEEK  = tfSec < timeframe.in_seconds("W") and (i_pwOn or i_woOn)

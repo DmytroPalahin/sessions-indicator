@@ -124,6 +124,11 @@ Previous day, week and month values come from `request.security` with `lookahead
 already final when the bar opened. The open and the start time of the current period are known from its first bar, so
 reading them is not a look-ahead either.
 
+The same requests return the high and the low of the current period, `high` and `low` without an offset. In history these
+are a look-ahead: they know the whole day on its first bar. Only `Period.redraw` reads them, and it runs on the last bar,
+where the period has not gone further than the chart. They answer one question: was a level broken before the first bar the
+chart has loaded? Everything after that bar comes from the bars of the chart.
+
 The previous close, `close[1]`, follows the same pattern in a request of its own, made only when its line is on. On
 futures that request goes to a symbol changed by `ticker.modify` with `settlement_as_close.on`, so the close is the
 settlement whatever the chart uses. `Period.feed` takes it on every bar and not only on the first bar of a day, because
@@ -277,7 +282,8 @@ is the one that stays, in the colour the reader sees.
 
 A script can read neither the zoom nor the height of the chart. The height of a text in price is therefore an estimate:
 a share of the range of the last `VIEW_BARS` bars, one share for each text size. The shares were measured on a chart
-785 pixels high.
+785 pixels high. The lines that *Keep past periods* has left over these bars belong to that range as well, because
+TradingView fits them into the price scale; `pastLines` holds the latest of them.
 
 ### 12. New inputs go last
 

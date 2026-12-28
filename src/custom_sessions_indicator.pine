@@ -74,6 +74,8 @@ const string TT_LEVELS   = "When a session ends, its high and low stay on the ch
 const string TT_LV_MAX   = "The oldest level is removed when this number is exceeded."
 const string TT_PD_CLOSE = "The price at which the previous day closed, labelled PDC. On futures it is the settlement price of the exchange, on every other symbol the close of the daily bar."
 const string TT_HISTORY  = "Keeps the lines of past days, weeks and months instead of showing only the current ones."
+const string TT_P_MID    = "A dashed line half-way between the previous high and low, labelled PD 50%, PW 50% and PM 50%. It is drawn for every period whose high and low are switched on above."
+const string TT_P_BROKEN = "What happens to the line of a previous high or low once price has traded through it. 'Extend': it runs on to the last bar. 'Stop, faded': it ends at the bar that broke it, dotted and pale, without its label. 'Remove': it is taken off the chart. The midline follows the same rule from the first bar that trades at it. With 'Keep past periods' the lines of past days, weeks and months follow the same rule. The alerts do not change."
 const string TT_CUSTOM_O = "Opening price at this time of day on the clock below: the open of the bar that starts then. On a chart above 1 minute it is read from the 1-minute bars, so a chart with no bar at that time shows the same price."
 const string TT_O_CLOCK  = "The city whose local time 'Midnight open' and 'Custom open' use. 'My time' is your own timezone, set in ① General. The two rows below have a city of their own."
 const string TT_O_ROW    = "Checkbox · hour · minute · city. One more opening price at a time of day, in the local time of the city in this row; it follows that city's daylight saving time. The label names the city: 09:30 New York Open. The price is found the same way as that of 'Custom open'."
@@ -91,6 +93,7 @@ const string TT_IB_EXT   = "Lines above the high and below the low of the initia
 const string TT_IB_SIZE  = "Prints the name and the size of an initial balance over its box and, once its window has closed, its share of the average of the last days: NY IB, 42.0 p, 78% of avg, one under the other. ⑩ Dashboard → Average length sets how many days the average takes."
 const string TT_FILL     = "Fills the area between the high and the low line after the window has closed, for as long as the lines extend, in the colour of the range. The number is the transparency: 0 is solid, 100 is invisible."
 const string TT_RG_KEEP  = "Keeps the opening ranges and the initial balances of past days on the chart. Switched off, only the latest one of each is shown: when its window starts again, the box, the lines, the labels, the fill and the breakout markers of the window before it are removed. The dashboard, the averages and the alerts stay the same."
+const string TT_INSIDE   = "Prints the name in the middle of the zone, large and pale. The text grows and shrinks with the zone and never leaves it. The number is its transparency: 0 is solid, 100 is invisible. It works with every Style, also with 'Background' and 'Hidden', and next to the label chosen in 'Label'."
 const string TT_AVG      = "Number of completed sessions (and days) used for the 'Avg' column."
 const string TT_DAY_CLK  = "The city at whose midnight a new day starts for the separators and the weekday labels."
 const string TT_DASH_HRS = "Shows the hours of every session on your own clock: the timezone set in ① General → My timezone. With the dashboard off this is a small table of its own in the corner chosen above, with enabled killzones under the sessions; with the dashboard on it is the 'Hours' column."
@@ -155,6 +158,11 @@ enum Corner
 
 enum Broken
     faded  = "Keep, faded"
+    erased = "Remove"
+
+enum Passed
+    kept   = "Extend"
+    faded  = "Stop, faded"
     erased = "Remove"
 
 // The timezone of the user's own chart. A script cannot read it, so the user picks it from this list.
@@ -431,6 +439,16 @@ SessionSet i_sSet = input.enum(SessionSet.rows, "Session set", tooltip = TT_S_SE
 // Shown at the end of ①.
 bool i_note = input.bool(true, "Note when the timeframe hides everything", tooltip = TT_NOTE, group = G_GENERAL)
 
+// Shown at the end of ③ and of ⑤.
+bool i_sName     = input.bool(false, "Name inside the box", inline = "sn", group = G_SVIEW)
+int  i_sNameFade = input.int(70, "", minval = 0, maxval = 100, inline = "sn", group = G_SVIEW, tooltip = TT_INSIDE, display = display.none)
+bool i_kName     = input.bool(false, "Name inside the box", inline = "kn", group = G_KZ)
+int  i_kNameFade = input.int(70, "", minval = 0, maxval = 100, inline = "kn", group = G_KZ, tooltip = TT_INSIDE, display = display.none)
+
+// Shown at the end of ⑥.
+bool   i_pMid    = input.bool(false, "Midline (50%)", tooltip = TT_P_MID, group = G_PERIODS)
+Passed i_pBroken = input.enum(Passed.kept, "Broken levels", tooltip = TT_P_BROKEN, group = G_PERIODS, display = display.none)
+
 //#endregion
 
 //#region ═════════════════════════════════════════ 4 · Environment ═══════════════════════════════════════
@@ -479,6 +497,9 @@ homeZoneOf(Home h) =>
         Home.exchange     => syminfo.timezone
         => "Etc/UTC"
 
+// Open time of the first bar of the chart.
+var int FIRST_TIME = time
+
 // The inputs cannot change while the script runs, so every timezone is resolved once, on the first bar.
 var string MY_TZ = homeZoneOf(i_home)
 
@@ -521,6 +542,11 @@ int    barEnd     = nz(time_close, time + tfMs)
 int    rightEdge  = time + (i_offset + 1) * tfMs
 float  viewHi     = nz(ta.highest(high, VIEW_BARS), high)
 float  viewLo     = nz(ta.lowest(low, VIEW_BARS), low)
+int    viewStart  = nz(time[VIEW_BARS], 0)
+
+// The latest lines that 'Keep past periods' has left on the chart. They are part of the price scale too.
+const int PAST_LINES = 120
+var array<line> pastLines = array.new<line>()
 int    prevTime   = time[1]
 bool   dayRolled  = (i_sepOn or i_wdOn) and not na(prevTime) and dayofmonth(time, DAY_TZ) != dayofmonth(prevTime, DAY_TZ)
 float  PIP        = syminfo.type == "forex" ? (syminfo.currency == "JPY" ? 0.01 : 0.0001) : syminfo.mintick
@@ -533,9 +559,11 @@ string FINE_TF    = timeframe.isminutes and timeframe.multiplier > 1 ? "1" : tim
 
 // Higher-timeframe data. Highs and lows are read with a one-bar offset, so only completed periods are used;
 // the open and the start time of the current period are known from its first bar, so reading them is not a look-ahead.
-[dStart, dOpen, pdh, pdl, adr] = request.security(syminfo.tickerid, "D", [time, open, high[1], low[1], ta.sma(high - low, i_avgLen)[1]], lookahead = barmerge.lookahead_on)
-[wStart, wOpen, pwh, pwl]      = request.security(syminfo.tickerid, "W", [time, open, high[1], low[1]], lookahead = barmerge.lookahead_on)
-[mStart, mOpen, pmh, pml]      = request.security(syminfo.tickerid, "M", [time, open, high[1], low[1]], lookahead = barmerge.lookahead_on)
+// The last two values are the high and the low of the current period itself. In history they know the whole period, so
+// they are read on the last bar only, where the period has not gone further than the chart.
+[dStart, dOpen, pdh, pdl, adr, dHi, dLo] = request.security(syminfo.tickerid, "D", [time, open, high[1], low[1], ta.sma(high - low, i_avgLen)[1], high, low], lookahead = barmerge.lookahead_on)
+[wStart, wOpen, pwh, pwl, wHi, wLo]      = request.security(syminfo.tickerid, "W", [time, open, high[1], low[1], high, low], lookahead = barmerge.lookahead_on)
+[mStart, mOpen, pmh, pml, mHi, mLo]      = request.security(syminfo.tickerid, "M", [time, open, high[1], low[1], high, low], lookahead = barmerge.lookahead_on)
 
 // The close of the previous day. On futures the daily bars are asked for with the settlement price as their close.
 float pdc = na
@@ -609,6 +637,7 @@ type Tracker
     int          key        = na
 
 // @type  How a family of zones (sessions or killzones) is drawn.
+// @field nameTransp Transparency of the name in the middle of the zone, na when it is not printed.
 type ZoneView
     ZoneStyle style
     int       fillTransp
@@ -621,6 +650,7 @@ type ZoneView
     bool      showOpen
     bool      showMid
     bool      captionBelow
+    int       nameTransp
 
 // @type  One slot of the settings panel: a session or a killzone.
 type Zone
@@ -649,6 +679,11 @@ type Level
     Tag    tag
 
 // @type  A higher-timeframe period (day, week or month) with its previous high / low / close and its open.
+// @field hiStop  Open time of the first bar of the running period that traded above the previous high, na before that.
+// @field loStop  Open time of the first bar of the running period that traded below the previous low, na before that.
+// @field midStop Open time of the first bar of the running period that traded at the middle of the previous one.
+// @field hiBreak The current bar is that bar for the high.
+// @field loBreak The current bar is that bar for the low.
 type Period
     string code
     bool   showHL
@@ -665,12 +700,14 @@ type Period
     float  prevClose = na
     float  curHi     = na
     float  curLo     = na
-    bool   hiTaken   = false
-    bool   loTaken   = false
+    int    hiStop    = na
+    int    loStop    = na
+    int    midStop   = na
     bool   hiBreak   = false
     bool   loBreak   = false
     Marker hiMk
     Marker loMk
+    Marker midMk
     Marker openMk
     Marker closeMk
 
@@ -979,6 +1016,10 @@ placeLabels(array<Tag> tags) =>
         if t.lb.get_x() > time
             top    := math.max(top, t.price)
             bottom := math.min(bottom, t.price)
+    for ln in pastLines
+        if ln.get_x2() > viewStart
+            top    := math.max(top, ln.get_y1())
+            bottom := math.min(bottom, ln.get_y1())
     float font = (top - bottom) * textShare(i_textSize)
     array<Tag> seated = array.new<Tag>()
     tags.reverse()
@@ -1090,6 +1131,14 @@ method draw(Zone this, ZoneView v, bool visible) =>
         if visible
             if boxed
                 this.frame := box.new(t.startTime, t.hi, t.endTime, t.lo, xloc = xloc.bar_time, border_color = color.new(this.col, v.borderTransp), border_width = v.borderWidth, border_style = v.borderStyle, bgcolor = color.new(this.col, v.fillTransp))
+            if not na(v.nameTransp)
+                // A zone that is not drawn as a box gets an invisible one to hold its name. Its colours are fully transparent
+                // and not na: the text of a box without colours is not drawn.
+                if not boxed
+                    this.frame := box.new(t.startTime, t.hi, t.endTime, t.lo, xloc = xloc.bar_time, border_color = color.new(this.col, 100), bgcolor = color.new(this.col, 100))
+                this.frame.set_text(this.title)
+                this.frame.set_text_size(size.auto)
+                this.frame.set_text_color(color.new(inkOf(this.col), v.nameTransp))
             if v.caption != Caption.hidden
                 this.tag := label.new(this.captionX(v), v.captionBelow ? t.lo : t.hi, this.captionOf(v), xloc = xloc.bar_time, style = tagStyleOf(v.align, v.captionBelow), color = color(na), textcolor = inkOf(this.col), size = TEXT_SIZE)
             if v.showOpen
@@ -1190,6 +1239,45 @@ updateLevels(array<Level> levels, array<string> broken) =>
 
 // ── Period ───────────────────────────────────────────────────────────────────────────────────────────────
 
+// @function Middle of the previous period.
+method halfway(Period this) =>
+    (this.prevHi + this.prevLo) / 2
+
+// @function True when the running period, which has traded between the given prices, has been at the middle of the
+//           previous one. It opened on one side of it, so only the other side has to be looked at.
+method crossedMid(Period this, float hi, float lo) =>
+    float mid = this.halfway()
+    this.openPrice >= mid ? lo <= mid : hi >= mid
+
+// @function Leaves the line of a previous high, low or middle on the chart when its period is over. It runs to the end
+//           of the period or, when the user wants broken levels to stop, to the bar that broke it.
+// @param stop  Open time of the bar that broke the level, na when none did.
+// @param style Style of a line that runs to the end.
+method freeze(Period this, float price, int stop, string style) =>
+    bool over = not na(stop) and i_pBroken != Passed.kept
+    if not over or i_pBroken == Passed.faded
+        int until = over ? stop : time
+        pastLines.push(line.new(this.startTime, price, until, price, xloc = xloc.bar_time, color = color.new(this.hlCol, 45), style = over ? line.style_dotted : style, width = i_lvWidth))
+        if pastLines.size() > PAST_LINES
+            pastLines.shift()
+    true
+
+// @function Redraws the line of a previous high, low or middle: up to the right edge or, when the user wants broken
+//           levels to stop, up to the bar that broke it, without its label.
+// @param shown False removes the line.
+// @param stop  Open time of the bar that broke the level, na when none did.
+// @param style Style of a line that runs to the right edge.
+method edge(Period this, Marker mk, bool shown, float price, int stop, string name, string style, bool below) =>
+    bool over = not na(stop) and i_pBroken != Passed.kept
+    bool gone = over and i_pBroken == Passed.erased
+    mk.place(this.startTime, over ? stop : rightEdge, shown and not gone ? price : na, name, over ? color.new(this.hlCol, 45) : this.hlCol, below)
+    if not na(mk.seg)
+        mk.seg.set_style(over ? line.style_dotted : style)
+        if over
+            mk.tag.erase()
+            mk.tag := na
+    true
+
 // @function Feeds the period with the higher-timeframe values of the current bar.
 // @param pStart  Start time of the current period.
 // @param pOpen   Open of the current period.
@@ -1204,8 +1292,10 @@ method feed(Period this, int pStart, float pOpen, float pHi, float pLo, float pC
         if i_pHistory and inWindow and visible and not na(this.startTime)
             // Freeze the lines of the period that has just ended.
             if this.showHL and not na(this.prevHi)
-                line.new(this.startTime, this.prevHi, time, this.prevHi, xloc = xloc.bar_time, color = color.new(this.hlCol, 45), style = LV_STYLE, width = i_lvWidth)
-                line.new(this.startTime, this.prevLo, time, this.prevLo, xloc = xloc.bar_time, color = color.new(this.hlCol, 45), style = LV_STYLE, width = i_lvWidth)
+                if i_pMid
+                    this.freeze(this.halfway(), this.midStop, line.style_dashed)
+                this.freeze(this.prevHi, this.hiStop, LV_STYLE)
+                this.freeze(this.prevLo, this.loStop, LV_STYLE)
             if this.showOpen and not na(this.openPrice)
                 line.new(this.startTime, this.openPrice, time, this.openPrice, xloc = xloc.bar_time, color = color.new(this.openCol, 45), style = LV_STYLE, width = i_lvWidth)
             if this.showClose and not na(this.prevClose)
@@ -1216,28 +1306,42 @@ method feed(Period this, int pStart, float pOpen, float pHi, float pLo, float pC
         this.prevLo    := pLo
         this.curHi     := high
         this.curLo     := low
-        this.hiTaken   := false
-        this.loTaken   := false
+        this.hiStop    := na
+        this.loStop    := na
+        this.midStop   := na
     else
         this.curHi := na(this.curHi) ? high : math.max(this.curHi, high)
         this.curLo := na(this.curLo) ? low : math.min(this.curLo, low)
     // Taken on every bar: an exchange can publish a settlement after the next day has begun.
     this.prevClose := pClose
-    this.hiBreak := not this.hiTaken and not na(this.prevHi) and high > this.prevHi
-    this.loBreak := not this.loTaken and not na(this.prevLo) and low < this.prevLo
+    this.hiBreak := na(this.hiStop) and not na(this.prevHi) and high > this.prevHi
+    this.loBreak := na(this.loStop) and not na(this.prevLo) and low < this.prevLo
     if this.hiBreak
-        this.hiTaken := true
+        this.hiStop := time
     if this.loBreak
-        this.loTaken := true
+        this.loStop := time
+    if na(this.midStop) and this.crossedMid(high, low)
+        this.midStop := time
     true
 
+// @function Open time of the bar at which a line of the running period ends, na when nothing has broken it.
+//           A period can be older than the first bar of the chart: a 1-minute chart may start in the middle of the month.
+//           A level that was broken before that bar has no bar of its own, so its line ends where the chart begins.
+// @param stop   Open time of the bar of the chart that broke the level, na when none did.
+// @param passed True when the period has been past the level at any time.
+method stopOf(Period this, int stop, bool passed) =>
+    na(stop) and passed and this.startTime < FIRST_TIME ? FIRST_TIME : stop
+
 // @function Redraws the lines of the current period. Called on the last bar only.
-method redraw(Period this) =>
+// @param hiNow High of the running period so far.
+// @param loNow Low of the running period so far.
+method redraw(Period this, float hiNow, float loNow) =>
     bool hl = this.visible and this.showHL
     bool op = this.visible and this.showOpen
     bool cl = this.visible and this.showClose
-    this.hiMk.place(this.startTime, rightEdge, hl ? this.prevHi : na, "P" + this.code + "H", this.hlCol, false)
-    this.loMk.place(this.startTime, rightEdge, hl ? this.prevLo : na, "P" + this.code + "L", this.hlCol, true)
+    this.edge(this.midMk, hl and i_pMid, this.halfway(), this.stopOf(this.midStop, this.crossedMid(hiNow, loNow)), "P" + this.code + " 50%", line.style_dashed, false)
+    this.edge(this.hiMk, hl, this.prevHi, this.stopOf(this.hiStop, hiNow > this.prevHi), "P" + this.code + "H", LV_STYLE, false)
+    this.edge(this.loMk, hl, this.prevLo, this.stopOf(this.loStop, loNow < this.prevLo), "P" + this.code + "L", LV_STYLE, true)
     this.openMk.place(this.startTime, rightEdge, op ? this.openPrice : na, this.code + " Open", this.openCol, false)
     this.closeMk.place(this.startTime, rightEdge, cl ? this.prevClose : na, "P" + this.code + "C", this.closeCol, false)
     true
@@ -1525,9 +1629,9 @@ newTracker() =>
 newZone(bool enabled, string title, string sess, string tz, color col) =>
     Zone.new(enabled, title, sess, tz, clockMinutes(sess, 0), clockMinutes(sess, 5), col, newTracker())
 
-// @function A period with its four markers ready. Only the day has a close to show.
+// @function A period with its markers ready. Only the day has a close to show.
 newPeriod(string code, bool showHL, bool showOpen, color hlCol, color openCol, bool showClose = false, color closeCol = na) =>
-    Period.new(code, showHL, showOpen, showClose, hlCol, openCol, closeCol, hiMk = Marker.new(), loMk = Marker.new(), openMk = Marker.new(), closeMk = Marker.new())
+    Period.new(code, showHL, showOpen, showClose, hlCol, openCol, closeCol, hiMk = Marker.new(), loMk = Marker.new(), midMk = Marker.new(), openMk = Marker.new(), closeMk = Marker.new())
 
 // @function An opening price at a time of day, with its marker ready. A daily, weekly or monthly bar has no time of
 //           day, so it is followed on intraday charts only.
@@ -1570,8 +1674,8 @@ if barstate.isfirst
     killzones.push(newZone(KZ_USED and i_k4On, i_k4Name, i_k4Time, KZ_TZ, i_k4Col))
     killzones.push(newZone(KZ_USED and i_k5On, i_k5Name, i_k5Time, KZ_TZ, i_k5Col))
 
-var ZoneView sessionView  = ZoneView.new(i_sStyle, i_sFill, i_sBand, i_sBorder, i_sWidth, strokeOf(i_sStroke), i_sCaption, i_sAlign, i_sOpen, i_sMid, false)
-var ZoneView killzoneView = ZoneView.new(i_kzOn ? i_kStyle : ZoneStyle.hidden, i_kFill, i_kBand, 55, 1, line.style_dotted, i_kzOn ? i_kCaption : Caption.hidden, i_kAlign, false, false, true)
+var ZoneView sessionView  = ZoneView.new(i_sStyle, i_sFill, i_sBand, i_sBorder, i_sWidth, strokeOf(i_sStroke), i_sCaption, i_sAlign, i_sOpen, i_sMid, false, i_sName ? i_sNameFade : na)
+var ZoneView killzoneView = ZoneView.new(i_kzOn ? i_kStyle : ZoneStyle.hidden, i_kFill, i_kBand, 55, 1, line.style_dotted, i_kzOn ? i_kCaption : Caption.hidden, i_kAlign, false, false, true, i_kzOn and i_kName ? i_kNameFade : na)
 
 var Period dayPeriod   = newPeriod("D", i_pdOn, i_doOn, i_pdCol, i_doCol, i_pcOn, i_pcCol)
 var Period weekPeriod  = newPeriod("W", i_pwOn, i_woOn, i_pwCol, i_woCol)
@@ -1642,9 +1746,9 @@ if i_dashOn and i_dashDay and tfSec > timeframe.in_seconds("D")
     dayAvg := latestAvg
 
 if barstate.islast
-    dayPeriod.redraw()
-    weekPeriod.redraw()
-    monthPeriod.redraw()
+    dayPeriod.redraw(dHi, dLo)
+    weekPeriod.redraw(wHi, wLo)
+    monthPeriod.redraw(mHi, mLo)
     midnightOpen.refresh()
     customOpen.refresh()
     customOpen2.refresh()
@@ -1660,7 +1764,7 @@ if (i_ibOn or i_alIb) and i_ib2On and intradayOk
 
 // 5. The labels of all levels, after every module has put its lines in place.
 if barstate.islast and i_tags
-    array<Marker> markers = array.from(dayPeriod.hiMk, dayPeriod.loMk, dayPeriod.openMk, dayPeriod.closeMk, weekPeriod.hiMk, weekPeriod.loMk, weekPeriod.openMk, monthPeriod.hiMk, monthPeriod.loMk, monthPeriod.openMk, midnightOpen.mk, customOpen.mk, customOpen2.mk, customOpen3.mk)
+    array<Marker> markers = array.from(dayPeriod.midMk, dayPeriod.hiMk, dayPeriod.loMk, dayPeriod.openMk, dayPeriod.closeMk, weekPeriod.midMk, weekPeriod.hiMk, weekPeriod.loMk, weekPeriod.openMk, monthPeriod.midMk, monthPeriod.hiMk, monthPeriod.loMk, monthPeriod.openMk, midnightOpen.mk, customOpen.mk, customOpen2.mk, customOpen3.mk)
     array<Tag>    tags    = array.new<Tag>()
     for lv in levels
         if lv.live and not na(lv.tag)
@@ -1723,7 +1827,7 @@ bool HOURS_ONLY = i_dashHrs and not i_dashOn
 // Above the limit of ① the default settings draw nothing, which looks like a broken indicator. EMPTY is true when the
 // timeframe hides everything that is switched on. A module added later has to be added to one of the two lists.
 bool SESSIONS_ON = i_sSet == SessionSet.usIndex or i_s1On or i_s2On or i_s3On or i_s4On or i_s5On
-bool SESSIONS_UP = SESSIONS_ON and (i_sStyle != ZoneStyle.hidden or i_sCaption != Caption.hidden or i_sOpen or i_sMid or i_lvOn)
+bool SESSIONS_UP = SESSIONS_ON and (i_sStyle != ZoneStyle.hidden or i_sCaption != Caption.hidden or i_sName or i_sOpen or i_sMid or i_lvOn)
 bool HIDDEN_HERE = not intradayOk and (SESSIONS_UP or i_kzOn or i_orOn or i_ibOn or HOURS_ONLY)
 bool DRAWN_DAY   = tfSec < timeframe.in_seconds("D") and (i_pdOn or i_pcOn or i_doOn)
 bool DRAWN_WEEK  = tfSec < timeframe.in_seconds("W") and (i_pwOn or i_woOn)

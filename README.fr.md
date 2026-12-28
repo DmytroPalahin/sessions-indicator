@@ -46,10 +46,10 @@ script, et les horaires des sessions suivent d'eux-mêmes le passage à l'heure 
 | --- | -------- | -------------- |
 | ① | **General** | Profondeur de l'historique, limite d'unité de temps et votre propre fuseau horaire, pour que le tableau affiche chaque session à votre heure |
 | ② | **Sessions** | 5 emplacements : Asia, Frankfurt, London, New York et un de réserve, chacun à l'heure locale de sa ville. Le nom, les heures, la ville et la couleur se modifient. Un jeu prêt à l'emploi existe pour les indices américains |
-| ③ | **Session display** | Boîte, fond, les deux ou masqué · étiquette avec le nom et l'amplitude · ligne d'ouverture · médiane à 50 % |
+| ③ | **Session display** | Boîte, fond, les deux ou masqué · étiquette avec le nom et l'amplitude, ou le nom dans la boîte · ligne d'ouverture · médiane à 50 % |
 | ④ | **Session high / low levels** | Les plus hauts et les plus bas restent sur le graphique jusqu'à ce que le prix les traverse |
 | ⑤ | **Killzones** | 5 emplacements de plus avec leur propre apparence, préréglés sur les fenêtres habituelles Asia / London / New York |
-| ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML et la clôture de la veille (PDC) — le cours de compensation sur les futures |
+| ⑥ | **Previous day / week / month** | PDH/PDL, PWH/PWL, PMH/PML, leurs médianes à 50 % et la clôture de la veille (PDC) — le cours de compensation sur les futures. Les niveaux cassés peuvent s'arrêter ou disparaître |
 | ⑦ | **Opening prices** | Ouverture du jour, de la semaine, du mois, de minuit et jusqu'à trois horaires de votre choix, dont deux avec leur propre ville |
 | ⑧ | **Opening range and initial balance** | Un opening range et deux initial balances — la première heure de Francfort et celle de New York — chacun avec son interrupteur : boîte du range, lignes prolongées avec étiquettes, médiane, projections, taille du range par rapport à sa moyenne, remplissage entre le haut et le bas et marqueurs de cassure en option ; les jours passés peuvent être masqués |
 | ⑨ | **Time tools** | Séparateurs de jours et étiquettes des jours de la semaine |
@@ -146,9 +146,21 @@ Chaque image ci-dessous montre le même indicateur avec quelques cases cochées.
 <sub>⑤ <i>Show killzones</i>, une ligne d'une minute : <code>0930-0931</code> · <a href="docs/SETTINGS.md#vertical-lines-at-chosen-hours">tous les réglages</a></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/images/name-inside-the-box.png"><img src="docs/images/name-inside-the-box.png" alt="Les noms Asia, London et New York écrits en grand et en pâle à l'intérieur de leurs boîtes"></a>
+<b>Le nom de la session dans sa boîte</b><br>
+<sub>③ <i>Name inside the box</i></sub>
+</td>
+<td width="50%" valign="top">
+<a href="docs/images/previous-day-broken.png"><img src="docs/images/previous-day-broken.png" alt="Plus haut, plus bas et médiane de la veille sur EURUSD, les niveaux cassés en pointillé et arrêtés à la barre de la cassure"></a>
+<b>Les niveaux encore intacts</b><br>
+<sub>⑥ <i>Previous day high / low</i>, <i>Midline (50%)</i>, <i>Broken levels</i> = <code>Stop, faded</code> · <a href="docs/SETTINGS.md#levels-that-have-been-broken">le détail</a></sub>
+</td>
+</tr>
 </table>
 
-<sub>EURUSD en 15 et 5 minutes, le future DAX et le Nasdaq 100 en 15 minutes, thème de graphique clair. Cliquez sur une image pour l'ouvrir en taille réelle.</sub>
+<sub>EURUSD en 30, 15 et 5 minutes, le future DAX et le Nasdaq 100 en 15 minutes, thème de graphique clair. Cliquez sur une image pour l'ouvrir en taille réelle.</sub>
 
 ## Démarrage rapide
 

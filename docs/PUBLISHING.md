@@ -153,9 +153,15 @@ This script is a charting tool, not financial advice.
 An update must describe what changed; the matching `CHANGELOG.md` section does that. Publish an update when the code
 changes, not to edit the page: the release notes are added under the first description, which stays as it is.
 
-An update does not change charts by itself. An indicator that is already on a chart, added from the publication
-or from the saved script, stays on the version it was added with until it is removed and added again. The new
-version is the one that gets added from then on — with one catch: the Indicators dialog keeps its Favorites list
+An update does not change charts by itself, and the author cannot push it. An indicator that is already on a chart keeps
+its version and gets an icon next to its name, *Update available*. A click on it and **Update to latest version** moves
+it to the new version in place, on the open layout only. Say so in the release notes, not "remove it and add it again",
+which loses the settings: `If the indicator is already on your chart, click "Update available" next to its name.`
+
+What the click does to the settings: a value the user changed stays, a value at the old default takes the new default,
+and a setting whose **name** changed goes back to its default. So the name of a setting is as fixed as its position.
+
+The new version is the one that gets added from then on — with one catch: the Indicators dialog keeps its Favorites list
 in the browser's cache, version included, so a browser that opened the dialog before the update can go on adding
 the previous version. A favourite already in that cache is not requested again, and the cache is written anew at
 every opening of the dialog; it is dropped only after 24 hours without being written, on sign-out, or when the

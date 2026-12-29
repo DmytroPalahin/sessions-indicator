@@ -13,6 +13,13 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+### Fixed
+
+- **The timeframe limit keeps its value when the indicator is updated.** 4.8.1 renamed the setting, and TradingView
+  drops the value of a renamed setting: whoever had changed the limit found `60` again. It is called *① Hide sessions
+  above, minutes* as before, and its tooltip still explains the empty chart. A limit typed in 4.8.1 itself has to be
+  typed once more.
+
 ## [4.8.1] - 2026-12-29
 
 An empty chart stays empty: the note that 4.8.0 wrote on it is off by default, and the settings explain it instead.

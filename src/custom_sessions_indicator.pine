@@ -61,8 +61,8 @@ const string G_STATS    = "⑬ Statistics"
 
 const string TT_HOME     = "The timezone your own chart shows - the clock in its bottom right corner. TradingView does not tell an indicator which one it is, so pick it here. It is used in three places: the hours table (⑩ Dashboard → Hours on my clock), which shows every session on your clock; every clock set to 'My time'; and every row of ② Sessions once 'Hours are local' is unticked there. With the settings the indicator starts with, nothing on the chart depends on it: sessions are drawn in the right place whatever is chosen here."
 const string TT_LOOKBACK = "Boxes, lines and labels older than this many days are skipped. 0 draws them on the whole loaded history, where TradingView still keeps only the newest 500 of each kind. A session or killzone background has no such limit and always covers the whole loaded history."
-const string TT_MAX_TF   = "Sessions, killzones, the opening range and the initial balance are hidden on chart timeframes above this many minutes, where they stop being meaningful."
-const string TT_NOTE     = "Sessions, killzones and ranges are hidden above the limit set in this group. When nothing else is switched on, the chart would stay empty without a word: this line says up to which timeframe they are shown. It is never there when the indicator draws anything. It sits in the corner set in ⑩ Dashboard → Position."
+const string TT_MAX_TF   = "Is the chart empty on 4 hours or higher? This is why. Sessions, killzones, the opening range and the initial balance are shown up to this timeframe and hidden above it: the bars there are too long to fit their hours. Switch the chart to 1 hour or lower, or type a higher number: 240 is 4 hours. Daily and higher charts never show them."
+const string TT_NOTE     = "Writes a small line on a chart that is empty because of 'Hide sessions above': it says up to which timeframe the sessions are shown. It is never there when the indicator draws anything. It sits in the corner set in ⑩ Dashboard → Position."
 const string TT_OFFSET   = "How far to the right of the last bar the level lines end: one bar more than this number, so 5 ends them six bars after it and 0 one bar after it. Their labels sit at that end. The lines of the opening range and of the initial balance end there too while they extend."
 const string TT_SESSION  = "Checkbox · name · hours · city. The hours are the local time of that city, not the time on your chart: London 08:00 - 16:00 is 8 to 16 o'clock in London, and it follows London's daylight saving time. Tick 'Hours on my clock' in ⑩ Dashboard to see the same session on your own clock. To type the hours as you see them on your chart, set the city to 'My time', or untick 'Hours are local' under the rows for all of them at once. Hours may cross midnight (1900-0400)."
 const string TT_S_COLS   = "Colours of the five rows above, in the same order."
@@ -239,7 +239,7 @@ enum Clock
 
 // ① General
 int    i_lookback = input.int(20, "History, days (0 = all)", minval = 0, tooltip = TT_LOOKBACK, group = G_GENERAL, display = display.none)
-int    i_maxTf    = input.int(60, "Hide sessions above, minutes", minval = 1, maxval = 1440, tooltip = TT_MAX_TF, group = G_GENERAL, display = display.none)
+int    i_maxTf    = input.int(60, "Hide sessions above, minutes (60 = 1 hour)", minval = 1, maxval = 1440, tooltip = TT_MAX_TF, group = G_GENERAL, display = display.none)
 int    i_offset   = input.int(5, "Level labels offset, bars", minval = 0, maxval = 200, tooltip = TT_OFFSET, group = G_GENERAL, display = display.none)
 // No window reads this by default: it serves the dashboard hours and every clock set to 'My time'.
 Home   i_home     = input.enum(Home.paris, "My timezone", tooltip = TT_HOME, group = G_GENERAL, display = display.none)
@@ -448,7 +448,7 @@ color i_pcCol = input.color(#A1887F, "", inline = "pc", group = G_PERIODS, toolt
 SessionSet i_sSet = input.enum(SessionSet.rows, "Session set", tooltip = TT_S_SET, group = G_SESSIONS, display = display.none)
 
 // Shown at the end of ①.
-bool i_note = input.bool(true, "Note when the timeframe hides everything", tooltip = TT_NOTE, group = G_GENERAL)
+bool i_note = input.bool(false, "Note when the timeframe hides everything", tooltip = TT_NOTE, group = G_GENERAL)
 
 // Shown at the end of ③ and of ⑤.
 bool i_sName     = input.bool(false, "Name inside the box", inline = "sn", group = G_SVIEW)
@@ -1918,8 +1918,8 @@ int DASH_SHIFT = i_dashHrs ? 1 : 0
 // With the dashboard off the hours get a small table of their own.
 bool HOURS_ONLY = i_dashHrs and not i_dashOn
 
-// Above the limit of ① the default settings draw nothing, which looks like a broken indicator. EMPTY is true when the
-// timeframe hides everything that is switched on. A module added later has to be added to one of the two lists.
+// Above the limit of ① the default settings draw nothing. EMPTY is true when the timeframe hides everything that is
+// switched on and the user asked for a note about it. A module added later has to be added to one of the two lists.
 bool SESSIONS_ON = i_sSet == SessionSet.usIndex or i_s1On or i_s2On or i_s3On or i_s4On or i_s5On
 bool SESSIONS_UP = SESSIONS_ON and (i_sStyle != ZoneStyle.hidden or i_sCaption != Caption.hidden or i_sName or i_sOpen or i_sMid or i_lvOn)
 bool HIDDEN_HERE = not intradayOk and (SESSIONS_UP or i_kzOn or i_orOn or i_ibOn or HOURS_ONLY or i_stOn)

@@ -13,6 +13,13 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+### Changed
+
+- **The note on an empty chart is off by default.** `Sessions are shown on 1 hour or lower` no longer appears on a chart
+  that the timeframe leaves empty. Tick *① Note when the timeframe hides everything* to have it back.
+- **The timeframe limit explains itself in the settings.** It is now called *① Hide sessions above, minutes
+  (60 = 1 hour)*, and its tooltip says what to do when the chart is empty on 4 hours or higher. Its value does not change.
+
 ## [4.8.0] - 2026-12-28
 
 Session names inside the boxes, levels of the previous day, week and month that stop where they are broken, statistics

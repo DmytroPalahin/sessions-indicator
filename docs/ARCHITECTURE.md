@@ -295,7 +295,11 @@ shifts every saved value after it into the wrong field. A new input is declared 
 its group sits earlier in the file — `i_tagSpot` is the example. Such an input still joins the group and the
 `inline` row it names, at the end of that row.
 
-A major version is the only place where inputs are reordered. 3.0.0 did it to put the city next to the hours of
+The name of an input is fixed as well. When an indicator on a chart is updated to a newer version, TradingView carries a
+changed value over only if the input still has the same name; a renamed one goes back to its default. 4.8.1 renamed
+*Hide sessions above, minutes* and lost its value that way. What a name does not say belongs in the tooltip.
+
+A major version is the only place where inputs are reordered or renamed. 3.0.0 did it to put the city next to the hours of
 each session row, 4.0.0 to give every module its own clock.
 
 ### 13. Text is adjusted for contrast, lines are not

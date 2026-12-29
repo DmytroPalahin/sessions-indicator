@@ -181,8 +181,11 @@ o'clock in the row's city*. Its title is read by everyone who opens the dialog, 
 capitals and a tooltip were not. Unticked, it reads every row in *My timezone*, for those who want to type the
 hours as their chart shows them. It is declared last and joins its group at the end, so no saved setting moved.
 
-The one text the default settings can put on a chart is the note of `EMPTY`, and only where they draw nothing: above the
-timeframe limit an empty chart cannot be told from a broken script. `EMPTY` is worked out from the inputs and the
+Above the timeframe limit the default settings draw nothing, and an empty chart cannot be told from a broken script. In
+4.8.0 a note in the corner said so by default. It was the one text nobody had asked for, on a chart that is meant to be
+clean, so it is a switch now, off by default, and the limit explains itself where people look for the reason: its name
+says that 60 is 1 hour, and its tooltip starts with the empty chart. The switch was kept because taking it out would move
+every setting after it (see [New inputs go last](#12-new-inputs-go-last)). `EMPTY` is worked out from the inputs and the
 timeframe before the first bar, not from what has been drawn, so it never flickers. That is why every module is named in
 one of two lists there, those the limit hides and those it does not, and why a new module has to be added to one of them.
 The note is a cell of the dashboard table, which is never needed at the same time.

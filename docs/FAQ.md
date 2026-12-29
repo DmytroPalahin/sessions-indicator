@@ -335,8 +335,9 @@ and the author of a script cannot do it for you.
 
 - **The publication.** Click the round purple icon, *Update available*, next to the name of the indicator at the top left
   of the chart, then **Update to latest version**. If the list of indicators there is folded, unfold it first with the
-  small arrow; if there is no icon, reload the page. *Update on all charts* means all charts of the open layout: other
-  layouts are updated one by one.
+  small arrow; if there is no icon, reload the page. The browser remembers the newest version for up to an hour, so
+  shortly after a release the icon can still be missing or lead to the version before. *Update on all charts* means all
+  charts of the open layout: other layouts are updated one by one.
 - **Your own saved script.** After saving a new version, press **Update on chart** in the editor (the button next
   to the script name).
 

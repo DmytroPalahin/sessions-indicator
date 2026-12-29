@@ -10,9 +10,9 @@ How a release goes from this repository to the TradingView community library.
 | Title | Sessions, Killzones, Opening Range and Dashboard with Auto DST |
 | Author | [dmitry_plhn](https://www.tradingview.com/u/dmitry_plhn/) |
 | Access | Public, open-source: everyone can add it to a chart and read the code on the page. It is the code of this repository. |
-| Code | Version 4.8.1 — the file at the tag `v4.8.1` |
+| Code | Version 4.8.2 — the file at the tag `v4.8.2` |
 | First published | 2026-11-27, from version 4.4.0 |
-| Last update | 2026-12-29, version 4.8.1: the note on an empty chart is off by default, and the timeframe limit explains itself in the settings. Version 4.8.0, with everything new since 4.7.0, went out earlier the same day. |
+| Last update | 2026-12-29, version 4.8.2: a changed timeframe limit is no longer lost in an update. Versions 4.8.0, with everything new since 4.7.0, and 4.8.1, without the note on an empty chart, went out earlier the same day. |
 | Categories | Multi-timeframe · Pivot points and levels |
 | Tags | `sessions`, `killzones`, `forex` |
 | Picture | `OANDA:EURUSD`, 15 minutes, the settings listed under [The chart is the picture](#the-chart-is-the-picture) |
@@ -160,6 +160,9 @@ which loses the settings: `If the indicator is already on your chart, click "Upd
 
 What the click does to the settings: a value the user changed stays, a value at the old default takes the new default,
 and a setting whose **name** changed goes back to its default. So the name of a setting is as fixed as its position.
+
+The icon asks for the newest version at `pine-facade/versions/<pine id>/last`, an answer the browser keeps for up to an
+hour. To try a fresh update at once, load that address anew first, or the click leads to the version before.
 
 The new version is the one that gets added from then on — with one catch: the Indicators dialog keeps its Favorites list
 in the browser's cache, version included, so a browser that opened the dialog before the update can go on adding

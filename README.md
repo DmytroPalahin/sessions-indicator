@@ -249,7 +249,7 @@ These come from how Pine Script and TradingView work. They are listed so that no
 
 - Sessions, killzones, the opening range and the initial balance are intraday tools. They hide above the timeframe
   set in *① General*, 1 hour by default, because the bars of higher timeframes do not start where sessions start.
-  When that leaves the chart empty, a line in the corner says up to which timeframe they are shown.
+  When nothing else is switched on, the chart is empty there.
   Up to that limit the levels of the ranges are exact on every timeframe; the box covers the bars that hold the window,
   so 09:30 – 10:30 on 1 hour has a box from 09:00 to 11:00. [docs/TIMEFRAMES.md](docs/TIMEFRAMES.md) shows every
   timeframe.

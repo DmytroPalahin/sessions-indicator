@@ -13,6 +13,10 @@ How versions are counted for an indicator:
 
 ## [Unreleased]
 
+## [4.8.2] - 2026-12-29
+
+One fix: a changed timeframe limit is no longer lost when the indicator is updated.
+
 ### Fixed
 
 - **The timeframe limit keeps its value when the indicator is updated.** 4.8.1 renamed the setting, and TradingView
@@ -492,7 +496,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.1...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.2...HEAD
+[4.8.2]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.1...v4.8.2
 [4.8.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.0...v4.8.1
 [4.8.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.7.0...v4.8.0
 [4.7.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.6.0...v4.7.0

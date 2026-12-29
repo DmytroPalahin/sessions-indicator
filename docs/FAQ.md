@@ -341,8 +341,9 @@ and the author of a script cannot do it for you.
   to the script name).
 
 The settings you changed stay as you set them, and a setting you never touched takes the default of the new version.
-There is one exception: 4.8.1 gave *① Hide sessions above, minutes* another name, and TradingView drops the value of a
-renamed setting. If you had changed that limit, type your number again after the update to 4.8.1.
+There is one exception, version 4.8.1: it gave *① Hide sessions above, minutes* another name, and TradingView drops the
+value of a renamed setting. 4.8.2 has the old name back. If you had changed that limit, type your number again after an
+update to 4.8.1 or from it; an update from 4.8.0 or older straight to 4.8.2 keeps it.
 
 Removing the indicator and adding it again works too, but then all your settings start from the defaults. If the
 indicator you just added from *Favorites* is still the old version, the Indicators dialog is the reason. It

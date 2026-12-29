@@ -9,9 +9,13 @@ How versions are counted for an indicator:
 
 - **Major** — a setting was removed or renamed, so saved settings stop applying.
 - **Minor** — a new module, a new setting or a changed default. Changed defaults are listed under *Changed*.
-- **Patch** — a fix that does not add settings.
+- **Patch** — a fix that does not add settings, or a default of the latest release that is taken back.
 
 ## [Unreleased]
+
+## [4.8.1] - 2026-12-29
+
+An empty chart stays empty: the note that 4.8.0 wrote on it is off by default, and the settings explain it instead.
 
 ### Changed
 
@@ -481,7 +485,8 @@ of [docs/TESTING.md](docs/TESTING.md).
 - Project documentation, contribution guide, issue and pull request templates.
 - `tools/check.py` and a CI workflow that run static checks on the script.
 
-[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.1...HEAD
+[4.8.1]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.8.0...v4.8.1
 [4.8.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.7.0...v4.8.0
 [4.7.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.6.0...v4.7.0
 [4.6.0]: https://github.com/DmytroPalahin/sessions-indicator/compare/v4.5.2...v4.6.0

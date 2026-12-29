@@ -93,8 +93,8 @@ chart twice a year. This is real: the markets do open at another time on your cl
 
 Versions 3.0.0 and 4.0.0 changed how hours are written and the order of the settings. Three things to know:
 
-- An indicator that is already on a chart keeps the version it was added with, so nothing moves until you add it
-  again.
+- An indicator that is already on a chart keeps its version, so nothing moves until you
+  [update it](#i-updated-the-script-but-the-chart-still-shows-the-old-version).
 - Settings saved as your defaults for an older version are applied by position and no longer fit. Open the
   settings and press **Defaults → Reset settings**.
 - Up to 2.1.1 the hours of every session were read in New York time. Now they are the local time of the city on
@@ -330,14 +330,22 @@ closed.
 
 ## I updated the script but the chart still shows the old version
 
-An indicator that is already on a chart keeps the version it was added with. That holds for a script you saved in
-the Pine Editor and for the publication alike: reloading the chart does not move it to a newer version.
+An indicator that is already on a chart keeps its version until you update it. TradingView does not do that by itself,
+and the author of a script cannot do it for you.
 
+- **The publication.** Click the round purple icon, *Update available*, next to the name of the indicator at the top left
+  of the chart, then **Update to latest version**. If the list of indicators there is folded, unfold it first with the
+  small arrow; if there is no icon, reload the page. *Update on all charts* means all charts of the open layout: other
+  layouts are updated one by one.
 - **Your own saved script.** After saving a new version, press **Update on chart** in the editor (the button next
-  to the script name), or remove the indicator and add it again from *Indicators → My scripts*.
-- **The publication.** Remove the indicator from the chart and add it again.
+  to the script name).
 
-If the indicator you just added from *Favorites* is still the old version, the Indicators dialog is the reason. It
+The settings you changed stay as you set them, and a setting you never touched takes the default of the new version.
+There is one exception: 4.8.1 gave *① Hide sessions above, minutes* another name, and TradingView drops the value of a
+renamed setting. If you had changed that limit, type your number again after the update to 4.8.1.
+
+Removing the indicator and adding it again works too, but then all your settings start from the defaults. If the
+indicator you just added from *Favorites* is still the old version, the Indicators dialog is the reason. It
 keeps its Favorites list in the browser's cache, versions included. A favourite that is already in that list is not
 asked for again, and each time the dialog opens the list is stored anew — so the old version stays for as long as
 you open the dialog at least once a day. The list is dropped, and the current version loaded, in three cases:
@@ -349,8 +357,7 @@ you open the dialog at least once a day. The list is dropped, and the current ve
 Each browser and the desktop app keep their own copy. Adding your own saved script from *My scripts* gives the
 newest version at once.
 
-Settings you changed by hand stay as you set them; *Settings → Defaults → Reset settings* brings back the defaults
-of the new version.
+*Settings → Defaults → Reset settings* brings back the defaults of the new version.
 
 ## Can I rename "Asia" to something else?
 

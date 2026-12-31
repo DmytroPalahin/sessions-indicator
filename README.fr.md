@@ -190,6 +190,9 @@ dépôt.
 
 Les sessions nécessitent un graphique intrajournalier (60 minutes ou moins par défaut).
 
+L'indicateur fonctionne avec l'abonnement gratuit de TradingView ; seules les alertes demandent un abonnement payant.
+[Ce qui change avec l'abonnement gratuit](docs/FAQ.md#does-it-work-on-the-free-tradingview-plan)
+
 ## Sessions par défaut
 
 Chaque session est écrite à l'heure locale de sa propre ville et suit le changement d'heure de cette ville. Le

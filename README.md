@@ -187,6 +187,9 @@ publication is open-source: TradingView shows its code on the page, and that cod
 
 The indicator needs an intraday chart for sessions (60 minutes or lower by default).
 
+It works on the free TradingView plan; only the alerts need a paid one.
+[What is different on the free plan](docs/FAQ.md#does-it-work-on-the-free-tradingview-plan)
+
 ## Default sessions
 
 Every session is written in the local time of its own city and follows that city's daylight saving time. The chart

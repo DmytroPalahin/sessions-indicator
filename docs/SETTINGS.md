@@ -479,6 +479,10 @@ names can share a label a little early or labels can come closer to each other.
 | Opening range breakout | off | A bar has closed outside the opening range, once per side, for as long as its lines extend. Uses the window and the clock of *⑧*, also while *Show opening range* is off. |
 | Initial balance breakout | off | The same for each initial balance ticked in *⑧*, also while *Show initial balance* is off. |
 
+> [!NOTE]
+> Alerts on an indicator need a paid TradingView plan. The free plan has price alerts only:
+> [what works on the free plan](FAQ.md#does-it-work-on-the-free-tradingview-plan).
+
 These switches choose the events. TradingView sends them only after you create an alert on the chart:
 
 1. Press **Alt + A** (**⌥ A** on a Mac), or the alarm clock in the top toolbar. If TradingView offers a text field,

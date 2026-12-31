@@ -218,6 +218,37 @@ them are exact.
 A market that is closed during a session has no bars there, so that session is not drawn. A US stock chart
 without extended hours has no Asia and no Frankfurt session, and its London session starts at the opening bell.
 
+## Does it work on the free TradingView plan?
+
+Yes. The sessions, the levels, the ranges, the dashboard and the statistics work there, and the indicator has no paid
+part of its own. **Only the alerts need a paid plan.** The free plan is called *Basic*; these limits are from the
+[plan table of TradingView](https://www.tradingview.com/pricing/) in December 2026:
+
+| Limit of Basic | What it means here |
+| ---------------- | -------------------- |
+| 2 indicators per chart | This indicator takes one of the two places. |
+| No technical alerts | *⑫ Alerts* cannot be used: for TradingView every alert on an indicator is a technical one. The 3 price alerts of the plan still work, set by hand at the price of a level. |
+| 5,000 bars of history | Drawings, averages and statistics reach less far back, see the table below. |
+| No Bar Replay by the minute | A replay covers daily bars and higher, and sessions are not drawn on those. |
+| Intraday charts for some exchanges only | Sessions need an intraday chart. A symbol that offers daily bars only has none. |
+
+This is how far 5,000 bars reach on `OANDA:EURUSD`:
+
+| Timeframe | History | Days counted in *⑬ Statistics* |
+| ----------- | --------- | -------------------------------- |
+| 1 minute | 3 days | 2 |
+| 5 minutes | 3 weeks | 16 |
+| 15 minutes | 10 weeks | 51 |
+| 30 minutes | 5 months | 103 |
+| 1 hour | 9 months | 207 |
+
+**TradingView says "You've reached the maximum number of indicators allowed per chart for your current plan".** The
+upgrade it offers is not needed for this indicator:
+
+- **You are not signed in.** Without an account TradingView runs no community script at all and shows this message
+  even on an empty chart. Sign in, a free account is enough.
+- **Both places are taken.** Remove an indicator you do not need from the chart and add this one again.
+
 ## What is the initial balance and how do I show it?
 
 The initial balance, IB for short, is the range of the first hour of a session. Which hour that is depends on the
@@ -288,7 +319,8 @@ Check these in order.
 Yes, since 4.6.0: the start and the end of a session, the start of a killzone, a broken session high or low, a broken
 previous day, week or month high or low, and the breakouts of the opening range and of the initial balance.
 *⑫ Alerts* chooses the events, and one TradingView alert receives them all. [SETTINGS.md](SETTINGS.md#-alerts) shows
-how to create it.
+how to create it. TradingView offers alerts on indicators on its paid plans only:
+[what works on the free plan](#does-it-work-on-the-free-tradingview-plan).
 
 ## I created an alert and nothing arrives
 
